@@ -954,7 +954,9 @@ input[type=email],input[type=password]{display:block;width:100%;margin-top:6px;p
 .move-msg{flex-basis:100%;font-size:.92rem}
 
 /* WhatsApp contact button */
-.wa-fab{position:fixed;inset-inline-start:20px;bottom:20px;z-index:30;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#168a4e;color:#fff;text-decoration:none;box-shadow:0 10px 26px rgba(22,138,78,.38);transition:transform .2s ease,box-shadow .2s ease}
+.wa-link{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
+.wa-link:focus-visible{outline:3px solid var(--sun,#fed325);outline-offset:2px;border-radius:4px}
+.wa-fab{position:fixed;border:0;cursor:pointer;inset-inline-start:20px;bottom:20px;z-index:30;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#168a4e;color:#fff;text-decoration:none;box-shadow:0 10px 26px rgba(22,138,78,.38);transition:transform .2s ease,box-shadow .2s ease}
 .wa-fab svg{width:27px;height:27px}
 .wa-fab:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 14px 32px rgba(22,138,78,.45)}
 .wa-fab:active{transform:scale(.96)}

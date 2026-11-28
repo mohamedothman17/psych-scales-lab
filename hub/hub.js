@@ -2,7 +2,9 @@
 (function () {
   'use strict';
   var BRAND = 'OSMO';
-  var WHATSAPP = 'https://wa.me/201027886089';
+  /* The contact number is assembled only when someone taps the button, so it never appears as text or in a link. */
+  var WA_PARTS = ['2', '01', '02', '788', '60', '89'];
+  function openWhatsApp() { window.open('https://wa.me/' + WA_PARTS.join('') + '?text=' + encodeURIComponent('السلام عليكم، جاي من منصة OSOM'), '_blank', 'noopener'); }
   var LABS = {
     scales: 'https://scales.osom.site/',
     stats: 'https://stats.osom.site/'
@@ -1206,11 +1208,12 @@
   })();
   /* Contact the owner on WhatsApp. Hidden on the intro and on the children's screens. */
   (function () {
-    var wa = document.createElement('a');
-    wa.className = 'wa-fab'; wa.href = WHATSAPP + '?text=' + encodeURIComponent('السلام عليكم، جاي من منصة OSOM');
-    wa.target = '_blank'; wa.rel = 'noopener noreferrer'; wa.setAttribute('aria-label', 'كلّمنا على واتساب');
+    var wa = document.createElement('button');
+    wa.type = 'button'; wa.className = 'wa-fab'; wa.setAttribute('aria-label', 'كلّمنا على واتساب'); wa.title = 'كلّمنا على واتساب';
+    wa.addEventListener('click', openWhatsApp);
     wa.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4a9.6 9.6 0 0 0-8.2 14.6L2.4 21.6l4.8-1.3A9.6 9.6 0 1 0 12 2.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.7 7.3c.3-.5.6-.6.9-.6h.6c.2 0 .5.1.6.4l.9 2.1c.1.3 0 .5-.1.7l-.6.7c-.2.2-.2.4-.1.6.5.9 1.2 1.7 2 2.3.5.4 1.1.7 1.6.9.2.1.4.1.6-.1l.8-.9c.2-.2.4-.3.7-.2l2 .9c.3.1.5.4.4.7-.1.9-.5 1.6-1.3 2-.7.3-1.6.4-3-.1-1.7-.6-3.3-1.9-4.4-3.4-.8-1.1-1.4-2.4-1.4-3.6 0-.7.3-1.3.7-1.8z" fill="currentColor"/></svg>';
     document.body.appendChild(wa);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wa]'), function (b) { b.addEventListener('click', openWhatsApp); });
   })();
   window.addEventListener('hashchange', go);
   route();
