@@ -14,6 +14,9 @@
   /* ---------- normalising names and titles ---------- */
   function latinFold(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function norm(s) { return C.foldAr(latinFold(C.normDigits(s))).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim(); }
+  /* family names: hyphens and apostrophes join the parts (Okonkwo-Bale, O'Brien) */
+  function nname(s) { return norm(String(s || '').replace(/[-‐'’]/g, '')).replace(/(^| )(عبد|ابو|ابن|بن) (?=\S)/g, '$1$2'); }
+  var PARTICLE = /^(?:van|von|de|der|den|del|da|di|la|le|du|dos|al|el)$/;
   var STOP = { the: 1, a: 1, an: 1, of: 1, and: 1, in: 1, on: 1, for: 1, to: 1, with: 1, 'في': 1, 'من': 1, 'على': 1, 'الى': 1, 'عن': 1, 'و': 1 };
   function words(s) { return norm(s).split(' ').filter(function (w) { return w && !STOP[w]; }); }
   function dice(a, b) {
@@ -26,7 +29,12 @@
   function triSim(a, b) { var A = tri(a), Bt = tri(b), n = 0, x = 0; Object.keys(A).forEach(function (k) { n++; if (Bt[k]) x++; }); var nb = Object.keys(Bt).length; return n + nb ? 2 * x / (n + nb) : 0; }
   /* loose: the work is already pinned by a DOI, so a short index title contained in the full title counts (subtitles are often dropped). */
   function contain(a, b, min) { var A = words(a), Bw = words(b), s = A.length <= Bw.length ? A : Bw, l = A.length <= Bw.length ? Bw : A; if (s.length < min) return 0; var hit = s.filter(function (w) { return l.indexOf(w) > -1; }).length; return hit / s.length; }
-  function titleSim(a, b, loose) { return Math.max(dice(a, b), triSim(a, b), contain(a, b, loose ? 2 : 4) >= 1 ? 0.95 : 0); }
+  function mainTitle(t) { return String(t || '').split(/\s*[:؟?]\s+|\s[–—-]\s/)[0]; }
+  function titleSim(a, b, loose) {
+    var s = Math.max(dice(a, b), triSim(a, b), contain(a, b, loose ? 2 : 4) >= 1 ? 0.95 : 0);
+    if (loose && s < 0.95 && norm(mainTitle(a)) && (norm(mainTitle(a)) === norm(b) || norm(mainTitle(b)) === norm(a))) s = 0.95;
+    return s;
+  }
 
   /* ---------- reference list ---------- */
   var HEAD = /^(?:\d+[.\-)]?\s*)?(?:references|reference list|bibliography|works cited|literature cited|sources|المراجع|قائمة المراجع|المصادر والمراجع|المصادر|مراجع البحث|ثبت المراجع|المراجع العربية|المراجع الأجنبية|المراجع الإنجليزية|أولا:? المراجع العربية|ثانيا:? المراجع الأجنبية)\s*[:：]?$/i;
@@ -80,14 +88,14 @@
     a = String(a || '');
     if (!ar || /[A-Za-z]/.test(a.slice(0, 3))) {
       var out = [], re = /([A-Z][A-Za-z'’\-]+(?:\s(?:van|de|der|von|del|da|la|le)\s[A-Z][A-Za-z'’\-]+)?(?:\s[A-Z][A-Za-z'’\-]{1,})?),\s*(?:[A-Z]\.[\s-]*)+/g, m;
-      while ((m = re.exec(a))) out.push(norm(m[1]).split(' ').pop());
-      if (!out.length) { var w = norm(a).split(' ').filter(Boolean); if (w.length) out.push(w[0]); }
+      while ((m = re.exec(a))) out.push(nname(m[1]).split(' ').pop());
+      if (!out.length) { var w = nname(a).split(' ').filter(Boolean); if (w.length) out.push(w[0]); }
       return out;
     }
     var parts = a.split(/[؛;]|\s+و(?=[؀-ۿ])|،\s*و\s*|\s&\s/).map(function (s) { return s.trim(); }).filter(Boolean);
     var names = [];
     parts.forEach(function (p) {
-      var segs = p.split('،').map(function (s) { return norm(s); }).filter(Boolean);
+      var segs = p.split('،').map(function (s) { return nname(s); }).filter(Boolean);
       if (segs.length >= 2 && segs[0].split(' ').length <= 3) names.push(segs[0].split(' ').filter(function (w) { return w.length > 1; }).slice(-1)[0] || segs[0]);
       else segs.forEach(function (s) { var w = s.split(' ').filter(function (x) { return x.length > 1; }); if (w.length) names.push(w[w.length - 1]); });
     });
@@ -127,9 +135,10 @@
   function mk(pi, who, Y, a, b, kind, text) {
     var ar = /[؀-ۿ]/.test(who);
     var clean = who.replace(/\bet\s+al\.?/i, '').replace(/وآخرون|وآخرين|وزملاؤه|وزملائه/, '');
-    var toks = norm(clean).split(' ').filter(function (w) { return w.length > 1 && !/^(and|و)$/.test(w); });
+    var toks = nname(clean).split(' ').filter(function (w) { return w.length > 1 && !/^(and|و)$/.test(w); });
+    while (!ar && toks.length > 1 && PARTICLE.test(toks[0])) toks.shift();
     var first = ar ? (toks.length ? toks[toks.length > 1 && clean.indexOf('،') < 0 && !/\s(?:و|&)/.test(clean) ? toks.length - 1 : 0] : '') : (toks.length ? toks[0] : '');
-    if (!ar && /\s(?:and|&)\s/.test(clean)) first = norm(clean.split(/\s(?:and|&)\s/)[0]).split(' ').pop();
+    if (!ar && /\s(?:and|&)\s/.test(clean)) first = nname(clean.split(/\s(?:and|&)\s/)[0]).split(' ').pop();
     return { para: pi, who: who.trim(), toks: toks, first: first, year: Y.y, suf: Y.s, nd: Y.nd, start: a, end: b, kind: kind, ar: ar, text: text.slice(a, b) };
   }
 
@@ -137,8 +146,8 @@
   function nameHit(c, r) {
     if (!c.first) return false;
     if (r.names.indexOf(c.first) > -1) return true;
-    if (c.ar) return c.toks.some(function (t) { return t.length > 2 && norm(r.authors).split(' ').indexOf(t) > -1; });
-    return norm(r.authors).split(' ').indexOf(c.first) > -1;
+    if (c.ar) return c.toks.some(function (t) { return t.length > 2 && nname(r.authors).split(' ').indexOf(t) > -1; });
+    return nname(r.authors).split(' ').indexOf(c.first) > -1;
   }
 
   function match(doc) {
@@ -199,8 +208,8 @@
     };
   }
   function compare(r, w, via) {
-    var ts = r.title ? titleSim(r.title, w.title, via === 'doi') : 0, diffs = [], au = w.authors.map(function (n) { return norm(n).split(' ').pop(); });
-    var firstOk = !r.first ? null : au.some(function (x) { return x === r.first; }) || w.authors.some(function (n) { return norm(n).split(' ').indexOf(r.first) > -1; });
+    var ts = r.title ? titleSim(r.title, w.title, via === 'doi') : 0, diffs = [], au = w.authors.map(function (n) { return nname(n).split(' ').pop(); });
+    var firstOk = !r.first ? null : au.some(function (x) { return x === r.first; }) || w.authors.some(function (n) { return nname(n).split(' ').indexOf(r.first) > -1; });
     var yd = r.year && w.year ? Math.abs(+r.year - w.year) : null;
     var vs = r.venue && w.venue ? titleSim(r.venue, w.venue) : null;
     if (r.title && ts < 0.9) diffs.push(ts < 0.5 ? 'العنوان مختلف تمامًا' : 'العنوان مختلف شوية (تشابه ' + Math.round(ts * 100) + '%)');
@@ -295,6 +304,6 @@
   }
 
   I.refs = { API: API, SELECT: SELECT, norm: norm, titleSim: titleSim, findList: findList, parseRef: parseRef, citations: citations, match: match, findings: findings,
-    work: work, compare: compare, query: query, verifyOne: verifyOne, verifyFindings: verifyFindings, cacheKeys: cacheKeys, ERR: ERR, nameTokens: nameTokens };
+    nname: nname, work: work, compare: compare, query: query, verifyOne: verifyOne, verifyFindings: verifyFindings, cacheKeys: cacheKeys, ERR: ERR, nameTokens: nameTokens };
   if (typeof module !== 'undefined' && module.exports) module.exports = I;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -316,15 +316,15 @@
     return parts.join(' · ');
   }
   function skyMap() {
-    var d = ses.doc, P = Math.max(1, d.paras.length), W = 1000, lanes = ORDER.length, Hh = 46 + lanes * 34;
+    var d = ses.doc, P = Math.max(1, d.paras.length), W = 1000, lanes = ORDER.length, Hh = 50 + lanes * 40;
     var g = '<line class="minteg-sky-base" x1="20" x2="980" y1="' + (Hh - 18) + '" y2="' + (Hh - 18) + '"/>';
     var step = Math.max(1, Math.ceil(P / 240));
     for (var i = 0; i < P; i += step) g += '<circle class="minteg-sky-dot" cx="' + (980 - (i + 0.5) / P * 960).toFixed(1) + '" cy="' + (Hh - 18) + '" r="1.6"/>';
     ORDER.forEach(function (m, li) {
-      var y = 26 + li * 34, fs = (ses.res[m] || { findings: [] }).findings, byP = {};
+      var y = 28 + li * 40, fs = (ses.res[m] || { findings: [] }).findings, byP = {};
       g += '<text class="minteg-sky-lane" x="994" y="' + (y + 5) + '">' + SHORT[m] + '</text><line class="minteg-sky-line" x1="20" x2="930" y1="' + y + '" y2="' + y + '"/>';
       fs.forEach(function (f) { var p = f.loc && f.loc.p >= 0 ? f.loc.p : -1; if (p < 0) return; byP[p] = byP[p] || { n: 0, hi: 0 }; byP[p].n++; if (f.conf === 'high') byP[p].hi = 1; });
-      Object.keys(byP).forEach(function (p) { var x = 930 - (+p + 0.5) / P * 900, s = Math.min(1.25, 0.55 + 0.18 * byP[p].n); var z = (14 * s).toFixed(1); g += '<use href="#star4" class="minteg-sky-star s-' + m + (byP[p].hi ? ' hi' : '') + '" x="' + (x - z / 2).toFixed(1) + '" y="' + (y - z / 2).toFixed(1) + '" width="' + z + '" height="' + z + '"/>'; });
+      Object.keys(byP).forEach(function (p) { var x = 930 - (+p + 0.5) / P * 900, s = Math.min(1.25, 0.55 + 0.18 * byP[p].n); var z = +(20 * s).toFixed(1); if (byP[p].hi) g += '<circle class="minteg-sky-halo" cx="' + x.toFixed(1) + '" cy="' + y + '" r="' + (z * 0.75).toFixed(1) + '"/>'; g += '<use href="#star4" class="minteg-sky-star s-' + m + (byP[p].hi ? ' hi' : '') + '" x="' + (x - z / 2).toFixed(1) + '" y="' + (y - z / 2).toFixed(1) + '" width="' + z + '" height="' + z + '"/>'; });
       var whole = fs.filter(function (f) { return !f.loc || f.loc.p == null || f.loc.p < 0; }).length;
       if (whole) g += '<circle class="minteg-sky-whole s-' + m + '" cx="955" cy="' + y + '" r="' + Math.min(9, 4 + whole) + '"/>';
     });

@@ -89,7 +89,8 @@ a.minteg-ck-a:hover .minteg-ck-t{text-decoration:underline;text-decoration-thick
 .minteg-sky-svg{display:block;width:100%;height:auto;padding:6px 18px 18px}
 .minteg-sky-base{stroke:var(--sky-edge);stroke-width:1}
 .minteg-sky-dot{fill:var(--sky-ink-3);opacity:.6}
-.minteg-sky-line{stroke:var(--sky-grid);stroke-width:1;stroke-dasharray:2 6}
+.minteg-sky-line{stroke:var(--sky-edge);stroke-width:1;stroke-dasharray:2 6}
+.minteg-sky-halo{fill:none;stroke:var(--gold);stroke-opacity:.45;stroke-width:1.2}
 .minteg-sky-lane{fill:var(--sky-ink-2);font-family:var(--text);font-size:14px;text-anchor:start;direction:rtl}
 .minteg-sky-star{opacity:.72}
 .minteg-sky-star.hi{opacity:1}
