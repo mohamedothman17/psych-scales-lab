@@ -144,6 +144,7 @@
     kids: { title: 'ألعاب وأنشطة الأطفال', short: 'الألعاب', say: 'ذاكرة، انتباه، استدلال، مرونة، إبداع', roles: ['parent', 'specialist'], ready: true },
     decide: { title: 'بحوث العمليات والقرار', short: 'القرار', say: 'توزيع العينة، الميزانية مقابل القوة، مقارنة البدائل', roles: ['researcher', 'student', 'specialist'], ready: true },
     explore: { title: 'مستكشف الأدبيات والفرص', short: 'الأدبيات', say: 'أبحاث بروابطها، وفرص متراجعة بتاريخها', roles: ['researcher', 'student', 'specialist'], ready: true },
+    integrity: { title: 'فحص قبل التسليم', short: 'الفحص', say: 'راجع ملفك ومراجعك وأرقامك قبل ما تسلّم', roles: ['researcher', 'student', 'specialist'], ready: false },
     cases: { title: 'محاكي الأخصائي', short: 'الحالات', say: 'احكي الحالة، وخد فروض وخطة تتأكد بيها', roles: ['specialist'], ready: true },
     assistant: { title: 'المساعد الذكي', short: 'المساعد', say: 'اسأله عن بحثك، أو خلّيه يشتغل معاك خطوة خطوة', roles: null, ready: true },
     account: { title: 'حسابي', short: 'حسابي', say: '', roles: null, ready: true, hidden: true },
@@ -1053,6 +1054,7 @@
     var dv = vs.filter(function (v) { return v.role === 'dv'; }), iv = vs.filter(function (v) { return v.role === 'iv'; });
     var med = vs.some(function (v) { return v.role === 'med'; }), mod = vs.some(function (v) { return v.role === 'mod'; }), cov = vs.some(function (v) { return v.role === 'cov'; });
     if (!dv.length || !iv.length) return null;
+    if (/الحالة الواحدة/.test(p.design || '')) return { recs: [{ test: 'تحليل الحالة الواحدة: الرسم البياني للمراحل، ومؤشرات عدم التداخل (NAP و Tau-U)', why: 'التصميم حالة واحدة أو سلسلة حالات بمراحل خط قاعدي وتدخّل، فاختبار t أو ANOVA مش مناسبين لأن القياسات متتالية لنفس الطفل ومش مستقلة.', alt: 'لو عندك مراحل كافية: نماذج متعددة المستويات للحالات المتعددة، أو اختبار التبديل العشوائي لو المراحل اتوزعت عشوائياً', check: ['ثبات الخط القاعدي (3 نقط على الأقل ومفيش اتجاه واضح)', 'الاتجاه داخل كل مرحلة (Tau-U بيصحّح اتجاه الخط القاعدي)', 'اتفاق بين ملاحظين على جزء من الجلسات', 'تكرار الأثر (ABAB أو خطوط قاعدية متعددة) قبل ما تستنتج سببية'] }], extra: [] };
     var out = [], d = dv[0], x = iv[0], rel = p.paired === 'rel', g = parseInt(x.groups, 10) || 0;
     function add(test, why, alt, check) { out.push({ test: test, why: why, alt: alt, check: check }); }
     if (dv.length > 1 && d.level === 'scale' && x.level !== 'scale') add('MANOVA (تحليل التباين المتعدد)', 'عندك أكتر من متغير تابع كمّي ومتغير مستقل فئوي.', 'ANOVA لكل متغير تابع مع تصحيح للمقارنات المتعددة', ['الاعتدالية المتعددة', 'تجانس مصفوفات التغاير (Box\'s M)', 'الارتباط بين المتغيرات التابعة']);
