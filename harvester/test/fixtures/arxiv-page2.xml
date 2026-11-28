@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" 
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+    <responseDate>2026-11-28T19:17:30Z</responseDate>
+                <request verb="ListRecords" metadataPrefix="arXiv" from="2026-11-20" set="q-bio:q-bio:NC">http://oaipmh.arxiv.org/oai</request>
+
+
+    <ListRecords>
+<record>
+                <header>
+        <identifier>oai:arXiv.org:2603.19139</identifier>
+        <datestamp>2026-11-20</datestamp>
+            <setSpec>cs:cs:LG</setSpec>
+            <setSpec>q-bio:q-bio:NC</setSpec>
+    </header>
+
+            <metadata>
+                        <arXiv xmlns="http://arxiv.org/OAI/arXiv/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXiv/ https://oaipmh.arxiv.org/OAI/arXiv.xsd">
+        <id>2603.19139</id>
+        <created>2026-11-18</created>
+            <updated>2026-11-20</updated>
+        <authors>
+                <author>
+                    <keyname>Aitsahalia</keyname>
+                        <forenames>Ines</forenames>
+                </author>
+                <author>
+                    <keyname>Iigaya</keyname>
+                        <forenames>Kiyohito</forenames>
+                </author>
+        </authors>
+        <title>Hierarchical Latent Structure Learning through Online Inference</title>
+            <categories>cs.LG q-bio.NC</categories>
+            <comments>4 figures, 6 supplementary figures under review Neural Computation</comments>
+            <license>http://creativecommons.org/licenses/by-nc-sa/4.0/</license>
+            <abstract>Learning systems must balance generalization across experiences with discrimination of task-relevant details. Effective learning therefore requires representations that support both. Online latent-cause models support incremental inference but assume flat partitions, whereas hierarchical Bayesian models capture multilevel structure but typically require offline inference. We introduce the \textbf{Hierarchical Online Learning of Multiscale Experience Structure (HOLMES) model}, a computational framework for hierarchical latent structure learning through online inference. HOLMES combines a variat</abstract>
+    </arXiv>
+
+            </metadata>
+        </record>
+<record><header status="deleted"><identifier>oai:arXiv.org:0000.00001</identifier><datestamp>2026-11-21</datestamp><setSpec>q-bio:q-bio:NC</setSpec></header></record>
+<record>
+                <header>
+        <identifier>oai:arXiv.org:2605.02365</identifier>
+        <datestamp>2026-11-20</datestamp>
+            <setSpec>math:math:DS</setSpec>
+            <setSpec>q-bio:q-bio:NC</setSpec>
+    </header>
+
+            <metadata>
+                        <arXiv xmlns="http://arxiv.org/OAI/arXiv/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXiv/ https://oaipmh.arxiv.org/OAI/arXiv.xsd">
+        <id>2605.02365</id>
+        <created>2026-11-19</created>
+            <updated>2026-11-20</updated>
+        <authors>
+                <author>
+                    <keyname>Bolelli</keyname>
+                        <forenames>M Virginia</forenames>
+                </author>
+                <author>
+                    <keyname>Greco</keyname>
+                        <forenames>Luca</forenames>
+                </author>
+                <author>
+                    <keyname>Prandi</keyname>
+                        <forenames>Dario</forenames>
+                </author>
+        </authors>
+        <title>Modeling sequential cognitive states via population level cortical dynamics</title>
+            <categories>math.DS q-bio.NC</categories>
+            <proxy>ccsd</proxy>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>In this work, we propose a mathematical framework for cyclic and sequential patterns of brain activity, combining heteroclinic dynamics with discrete neural-field models. Under explicit structural and positivity assumptions on the prescribed activity patterns, we show that the resulting spatially discrete neural-field system supports neither heteroclinic cycles nor nonconstant periodic orbits. Heteroclinic dynamics, on the other hand, arise in Lotka--Volterra-type systems, but these equations do not directly correspond to neuronal processes. To bridge these descriptions, we use a $C^1$ version</abstract>
+    </arXiv>
+
+            </metadata>
+        </record>
+<resumptionToken cursor="2" completeListSize="6">tok-3</resumptionToken>
+</ListRecords>
+</OAI-PMH>

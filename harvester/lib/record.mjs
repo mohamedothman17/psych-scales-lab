@@ -57,8 +57,8 @@ export function scrubPersonal(s) {
   return cleanText(String(s || '')
     .replace(/(?:e-?mail|electronic address)\s*:?\s*/gi, ' ')
     .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, ' ')
+    .replace(/(?:https?:\/\/)?orcid\.org\/[\d-]+X?/gi, ' ')
     .replace(/(?:\+?\d[\d\s().-]{8,}\d)/g, ' ')
-    .replace(/https?:\/\/orcid\.org\/[\d-]+X?/gi, ' ')
     .replace(/\s+([,;.])/g, '$1')
     .replace(/[,;]\s*[,;.]+/g, ',')
     .replace(/[\s,;.]+$/, ''));

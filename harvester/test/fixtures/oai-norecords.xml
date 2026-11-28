@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><responseDate>2026-11-28T10:00:00Z</responseDate><request verb="ListRecords">https://x.example/oai</request><error code="noRecordsMatch">No matching records</error></OAI-PMH>

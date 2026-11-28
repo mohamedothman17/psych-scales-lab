@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2025//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_250101.dtd">
+<PubmedArticleSet>
+<PubmedArticle>
+  <MedlineCitation Status="MEDLINE" Owner="NLM">
+    <PMID Version="1">16700394</PMID>
+    <Article PubModel="Print">
+      <Journal><ISSN IssnType="Print">1020-3397</ISSN><JournalIssue CitedMedium="Print"><Volume>11</Volume><Issue>4</Issue><PubDate><Year>2005</Year><Month>Jul</Month></PubDate></JournalIssue><Title>Eastern Mediterranean health journal</Title></Journal>
+      <ArticleTitle>[Swimming programme for mentally retarded children and its impact on skills development].</ArticleTitle>
+      <Abstract><AbstractText Label="OBJECTIVE">To assess a swimming programme.</AbstractText><AbstractText Label="RESULTS">Children showed significant improvement in agility, self-esteem and behaviour patterns.</AbstractText></Abstract>
+      <AuthorList CompleteYN="Y"><Author ValidYN="Y"><LastName>Seif Eldin</LastName><ForeName>A G</ForeName><Initials>AG</Initials><AffiliationInfo><Affiliation>Department of Community Medicine, Faculty of Medicine, University of Alexandria, Alexandria, Egypt. amira@contact.com.eg</Affiliation></AffiliationInfo></Author></AuthorList>
+      <Language>ara</Language>
+      <ELocationID EIdType="doi" ValidYN="Y">10.26719/2005.11.4.776</ELocationID>
+    </Article>
+    <MeshHeadingList><MeshHeading><DescriptorName UI="D004314" MajorTopicYN="N">Down Syndrome</DescriptorName></MeshHeading></MeshHeadingList>
+  </MedlineCitation>
+  <PubmedData><ArticleIdList><ArticleId IdType="pubmed">16700394</ArticleId></ArticleIdList></PubmedData>
+</PubmedArticle>
+</PubmedArticleSet>

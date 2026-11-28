@@ -112,7 +112,7 @@ export function mapOaiDc(dc) {
     journal: (src.find((s) => !/^\d{4}-\d{3}[\dXx]$/.test(s)) || '').split(';')[0].trim(),
     issns: findIssns(src, ids),
     languageDeclared: T('language')[0] || '',
-    keywords: T('subject').flatMap((s) => s.split(/\s*[;،]\s*/)),
+    keywords: T('subject').flatMap((s) => s.split(/\s*[;؛،]\s*/)),
     url: landing,
     pdfUrl: pdf ? ojsDownload(pdf) : '',
     licence,

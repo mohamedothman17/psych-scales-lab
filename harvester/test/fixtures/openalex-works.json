@@ -1,0 +1,16 @@
+{"meta":{"count":2,"db_response_time_ms":31,"page":null,"per_page":200,"next_cursor":null,"groups_count":null},
+ "results":[
+  {"id":"https://openalex.org/W4400000001","doi":"https://doi.org/10.21608/jfe.2024.998877","title":"فاعلية برنامج إرشادي معرفي سلوكي في خفض قلق المستقبل لدى طلاب الجامعة","display_name":"فاعلية برنامج إرشادي معرفي سلوكي في خفض قلق المستقبل لدى طلاب الجامعة","publication_year":2024,"publication_date":"2024-11-15","language":"ar",
+   "primary_location":{"is_oa":true,"landing_page_url":"https://jfe.journals.ekb.eg/article_998877.html","pdf_url":null,"license":"cc-by","source":{"id":"https://openalex.org/S4210000001","display_name":"مجلة كلية التربية - جامعة المثال","issn_l":"1110-2411","issn":["1110-2411","2682-3373"],"is_oa":true,"is_in_doaj":true,"host_organization_name":"Egyptian Knowledge Bank"}},
+   "best_oa_location":{"is_oa":true,"landing_page_url":"https://jfe.journals.ekb.eg/article_998877.html","pdf_url":"https://jfe.journals.ekb.eg/article_998877_abc.pdf","license":"cc-by","version":"publishedVersion"},
+   "open_access":{"is_oa":true,"oa_status":"gold","oa_url":"https://jfe.journals.ekb.eg/article_998877_abc.pdf"},
+   "authorships":[{"author_position":"first","author":{"id":"https://openalex.org/A1","display_name":"Mona Abdallah Hassan","orcid":null},"institutions":[{"id":"https://openalex.org/I1","display_name":"Example University","country_code":"EG"}],"raw_author_name":"منى عبد الله حسن","raw_affiliation_strings":["كلية التربية، جامعة المثال"]}],
+   "primary_topic":{"id":"https://openalex.org/T10000","display_name":"Anxiety and counselling","field":{"id":"https://openalex.org/fields/32","display_name":"Psychology"}},
+   "keywords":[{"id":"https://openalex.org/keywords/anxiety","display_name":"Anxiety","score":0.6}],
+   "abstract_inverted_index":{"هدف":[0],"البحث":[1],"إلى":[2],"التحقق":[3],"من":[4],"فاعلية":[5],"برنامج":[6],"إرشادي":[7]}},
+  {"id":"https://openalex.org/W4400000002","doi":null,"title":"Self-efficacy and test anxiety in Egyptian undergraduates","publication_year":2025,"publication_date":"2025-01-10","language":"en",
+   "primary_location":{"is_oa":false,"landing_page_url":"https://publisher.example.com/a/2","source":{"display_name":"International Journal of Example Psychology","issn_l":"1234-5679","issn":["1234-5679"],"is_oa":false,"is_in_doaj":false,"host_organization_name":"Example Publisher"}},
+   "best_oa_location":null,"open_access":{"is_oa":false,"oa_status":"closed"},
+   "authorships":[{"author":{"display_name":"Omar Youssef"},"institutions":[]}],
+   "abstract_inverted_index":null}
+ ]}

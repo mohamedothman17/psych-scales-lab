@@ -90,7 +90,7 @@ export function extractMeta(html, baseUrl = '') {
     journal: firstOf(m, 'citation_journal_title', 'citation_conference_title', 'prism.publicationname', 'dc.source') || (ld && ld.isPartOf ? ldText(ld.isPartOf) : ''),
     issns: allOf(m, 'citation_issn', 'prism.issn', 'prism.eissn'),
     language: firstOf(m, 'citation_language', 'dc.language', 'dcterms.language') || (ld && ldText(ld.inLanguage)) || document.documentElement?.getAttribute('lang') || '',
-    keywords: [...allOf(m, 'citation_keywords', 'dc.subject', 'keywords').flatMap((k) => k.split(/[;,،]\s*/)), ...(ld && ld.keywords ? [].concat(ld.keywords).flatMap((k) => String(k).split(/[;,،]\s*/)) : [])].map((k) => k.trim()).filter(Boolean),
+    keywords: [...allOf(m, 'citation_keywords', 'dc.subject', 'keywords').flatMap((k) => k.split(/[;,،؛]\s*/)), ...(ld && ld.keywords ? [].concat(ld.keywords).flatMap((k) => String(k).split(/[;,،؛]\s*/)) : [])].map((k) => k.trim()).filter(Boolean),
     pdfUrl: abs(firstOf(m, 'citation_pdf_url')),
     fulltextHtmlUrl: abs(firstOf(m, 'citation_fulltext_html_url')),
     licence: firstOf(m, 'dc.rights', 'dcterms.rights', 'dcterms.license', 'citation_license') || (licenceLink && licenceLink.getAttribute('href')) || (ld && ldText(ld.license)) || '',
@@ -115,9 +115,10 @@ export function extractMainText(html) {
   for (const el of document.querySelectorAll('article, main, section, div, td')) {
     const idc = (el.getAttribute('id') || '') + ' ' + (el.getAttribute('class') || '');
     if (BAD.test(idc)) continue;
-    const paras = [...el.querySelectorAll('p')];
-    if (!paras.length) continue;
-    const text = paras.map((p) => cleanText(p.textContent)).filter((t) => t.length > 40).join('\n');
+    const blocks = [...el.querySelectorAll('h1, h2, h3, h4, p, li')];
+    if (!blocks.some((b) => b.tagName === 'P')) continue;
+    const text = blocks.map((b) => ({ h: /^H\d$/.test(b.tagName), t: cleanText(b.textContent) }))
+      .filter((b) => (b.h ? b.t.length > 2 && b.t.length < 120 : b.t.length > 40)).map((b) => b.t).join('\n');
     if (text.length < 200) continue;
     const linkText = [...el.querySelectorAll('a')].reduce((n, a) => n + cleanText(a.textContent).length, 0);
     const density = linkText / Math.max(1, cleanText(el.textContent).length);

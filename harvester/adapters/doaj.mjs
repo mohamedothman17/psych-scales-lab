@@ -59,7 +59,7 @@ export function journalInfo(j) {
     languages: b.language || [],
     url: b.ref?.journal || '',
     subjects: (b.subject || []).map((s) => s.term).filter(Boolean),
-    licence: lic.type || lic.url || '',
+    licence: /creativecommons\.org/.test(lic.url || '') ? lic.url : lic.type || lic.url || '',
     licenceUrl: lic.url || '',
     doajId: j.id,
     seal: Boolean(j.admin?.seal),

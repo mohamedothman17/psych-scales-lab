@@ -54,9 +54,10 @@ function encodePath(s) {
   });
 }
 
-// Product token: the part of the User-Agent before '/' (e.g. "OSMO-Harvester").
+// Product token (RFC 9309: letters, '_' and '-'): the leading run of the User-Agent, e.g. "OSMO-Harvester".
 export function productToken(userAgent) {
-  return String(userAgent || '').split('/')[0].trim().toLowerCase();
+  const m = /^[A-Za-z_-]+/.exec(String(userAgent || '').trim());
+  return m ? m[0].toLowerCase() : '';
 }
 
 export function selectGroup(parsed, userAgent) {

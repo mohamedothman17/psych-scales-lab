@@ -1,0 +1,5 @@
+{"search-results":{"opensearch:totalResults":"2","opensearch:startIndex":"0","opensearch:itemsPerPage":"2","cursor":{"@current":"*","@next":"AoJ4"},
+ "entry":[
+  {"@_fa":"true","dc:identifier":"SCOPUS_ID:85100000001","eid":"2-s2.0-85100000001","dc:title":"Psychometric properties of an Arabic resilience scale","dc:creator":"Hassan M.","prism:publicationName":"Example Psychology Journal","prism:issn":"11102411","prism:eIssn":"26823373","prism:coverDate":"2024-05-01","prism:doi":"10.21608/pjp.2025.1520","openaccess":"1","openaccessFlag":true},
+  {"@_fa":"true","dc:identifier":"SCOPUS_ID:85100000002","eid":"2-s2.0-85100000002","dc:title":"Second item","prism:publicationName":"Other Journal","prism:issn":"12345679","prism:coverDate":"2023-01-01","openaccess":"0","openaccessFlag":false}
+ ]}}
