@@ -38,7 +38,7 @@
     { "name": "scopus-serials", "source": "scopus", "mode": "serials", "max": 300, "enabled": true },
     { "name": "scopus-dois", "source": "scopus", "mode": "dois", "max": 300, "enabled": false },
     { "name": "wos-journals", "source": "wos", "mode": "journals", "max": 40, "enabled": true },
-    { "name": "doaj-oai-psychology", "source": "oai", "endpoint": "https://doaj.org/oai.article", "set": "TENDOlBzeWNob2xvZ3k~", "lang": "ar", "max": 2000, "enabled": false },
+    { "name": "doaj-oai-psychology", "source": "oai", "endpoint": "https://doaj.org/oai.article", "set": "TENDOlBzeWNob2xvZ3k~", "oa": true, "lang": "ar", "max": 2000, "enabled": false },
     { "name": "ekb-site", "source": "site", "site": "sites/journals.ekb.eg.json", "enabled": false }
   ]
 }

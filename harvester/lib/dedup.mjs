@@ -17,8 +17,11 @@ export function authorKey(name) {
 export function dedupKeys(r) {
   const keys = [];
   if (r.doi) keys.push('doi:' + r.doi);
+  // Title + year + first author, only when all three exist: front matter such as "Editorial" or
+  // "المحتويات" repeats every issue without authors and must not collapse into one record.
   const t = titleKey(r.title);
-  if (t && t.length >= 12) keys.push('tya:' + t + '|' + (r.year || '') + '|' + authorKey(r.authors?.[0]?.name || ''));
+  const a = authorKey(r.authors?.[0]?.name || '');
+  if (t && t.length >= 12 && r.year && a) keys.push('tya:' + t + '|' + r.year + '|' + a);
   return keys;
 }
 

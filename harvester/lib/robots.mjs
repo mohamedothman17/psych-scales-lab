@@ -130,7 +130,7 @@ export class RobotsCache {
       entry = { at: this.now(), status, kind: p.kind, parsed: p.parsed, group: selectGroup(p.parsed, this.userAgent) };
     } catch (e) {
       const p = policyFromStatus(0, '');
-      entry = { at: this.now(), status: 0, kind: 'unreachable', error: String(e && e.message || e), parsed: p.parsed, group: selectGroup(p.parsed, this.userAgent) };
+      entry = { at: this.now(), status: 0, kind: 'unreachable', error: String(e && e.message || e), errorType: e && e.type, parsed: p.parsed, group: selectGroup(p.parsed, this.userAgent) };
     }
     this.map.set(origin, entry);
     return entry;
@@ -139,6 +139,6 @@ export class RobotsCache {
   async check(url) {
     const p = await this.policy(url);
     const r = isAllowed(p.group, url);
-    return { allowed: r.allowed, rule: r.rule, kind: p.kind, crawlDelay: p.group.crawlDelay, sitemaps: p.parsed.sitemaps };
+    return { allowed: r.allowed, rule: r.rule, kind: p.kind, status: p.status, error: p.error, errorType: p.errorType, crawlDelay: p.group.crawlDelay, sitemaps: p.parsed.sitemaps };
   }
 }

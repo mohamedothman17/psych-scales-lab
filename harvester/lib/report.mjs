@@ -20,13 +20,15 @@ export function summarise(stats) {
   return t;
 }
 
+const label = (s) => (s.job && s.job !== s.source && !s.source.startsWith('site:') ? `${s.job} (${s.source})` : s.source);
+
 function errStr(e) { const k = Object.entries(e); return k.length ? k.map(([a, b]) => `${a}:${b}`).join(' ') : '-'; }
 
 export function textReport(stats, { dryRun = false, manifest = null } = {}) {
   const rows = [['source', 'req', 'seen', 'new', 'dup', 'upd', 'abstr', 'arabic', 'OA-FT', 'robots', 'status', 'errors']];
   for (const s of stats) {
     const status = s.skipped ? 'skipped' : s.completed ? 'complete' : s.stoppedAtMax ? 'at --max' : 'stopped';
-    rows.push([s.source, s.requests, s.records.seen, s.records.new, s.records.duplicate, s.records.updated, pct(s.abstracts, s.records.seen),
+    rows.push([label(s), s.requests, s.records.seen, s.records.new, s.records.duplicate, s.records.updated, pct(s.abstracts, s.records.seen),
       pct((s.byLanguage.ar || 0), s.records.seen), s.fulltext.fingerprinted, s.robotsSkipped, status, errStr(s.errors)].map(String));
   }
   const t = summarise(stats);
@@ -49,7 +51,7 @@ export function textReport(stats, { dryRun = false, manifest = null } = {}) {
     if (s.records.deleted) notes.push(`deleted upstream: ${s.records.deleted}`);
     if (s.journals) notes.push(`journals checked/registered: ${s.journals}`);
     for (const e of s.errorSamples.slice(0, 3)) notes.push(`${e.type}: ${e.message}`);
-    if (notes.length) out.push('', `  ${s.source}`, ...notes.map((n) => '    ' + n));
+    if (notes.length) out.push('', `  ${label(s)}`, ...notes.map((n) => '    ' + n));
   }
   if (manifest) out.push('', `Index now holds ${manifest.counts.records} records (${manifest.counts.abstracts} with abstracts, ${manifest.counts.bodyFingerprintSets} OA full texts fingerprinted); by language: ${Object.entries(manifest.counts.byLanguage).map(([k, v]) => `${k} ${v}`).join(', ')}`);
   return out.join('\n');
@@ -57,7 +59,7 @@ export function textReport(stats, { dryRun = false, manifest = null } = {}) {
 
 export function markdownReport(stats, { manifest = null } = {}) {
   const head = '| source | requests | seen | new | duplicate | updated | abstracts | Arabic | OA full texts | robots-skipped | status | errors |\n|---|---|---|---|---|---|---|---|---|---|---|---|';
-  const rows = stats.map((s) => `| ${s.source} | ${s.requests} | ${s.records.seen} | ${s.records.new} | ${s.records.duplicate} | ${s.records.updated} | ${pct(s.abstracts, s.records.seen)} | ${pct(s.byLanguage.ar || 0, s.records.seen)} | ${s.fulltext.fingerprinted} | ${s.robotsSkipped} | ${s.skipped ? 'skipped: ' + s.skipped : s.completed ? 'complete' : s.stoppedAtMax ? 'at max' : 'stopped'} | ${errStr(s.errors)} |`);
+  const rows = stats.map((s) => `| ${label(s)} | ${s.requests} | ${s.records.seen} | ${s.records.new} | ${s.records.duplicate} | ${s.records.updated} | ${pct(s.abstracts, s.records.seen)} | ${pct(s.byLanguage.ar || 0, s.records.seen)} | ${s.fulltext.fingerprinted} | ${s.robotsSkipped} | ${s.skipped ? 'skipped: ' + s.skipped : s.completed ? 'complete' : s.stoppedAtMax ? 'at max' : 'stopped'} | ${errStr(s.errors)} |`);
   const tail = manifest ? `\n\nIndex: ${manifest.counts.records} records, ${manifest.counts.abstracts} with abstracts, ${manifest.counts.bodyFingerprintSets} OA full texts fingerprinted.` : '';
   return '## Harvest report\n\n' + head + '\n' + rows.join('\n') + tail + '\n';
 }

@@ -2,11 +2,10 @@ Sitemap: https://doaj.org/sitemap_index_0.xml
 Sitemap: https://doaj.org/sitemap_index_1.xml
 Sitemap: https://doaj.org/sitemap_index_2.xml
 
-# The DOAJ aims to make its content accessible without restriction including for AI use. This may
-# need to change if site load becomes untenable.
+# Trimmed copy of https://doaj.org/robots.txt (28 Nov 2026); an unknown directive is kept to test that it is ignored.
 
 User-Agent: *
-Content-signal: search=yes, ai-train=yes, ai-input=yes, use=reference
+Host: doaj.org
 Disallow: /search
 Disallow: /account
 Disallow: /en/account

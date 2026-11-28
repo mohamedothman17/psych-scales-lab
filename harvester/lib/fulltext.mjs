@@ -5,16 +5,17 @@ import { parseXml, findAll, txt, attr, first } from './xml.mjs';
 import { cleanText, stripTags } from './text.mjs';
 import { extractMainText } from './meta.mjs';
 
-// Body text of a JATS article; references, tables and figures are left out.
+// Body text of a JATS article; references, tables, figures, formulas and citation markers are left out.
+// The body is cut out first, so elements such as <fig-count/> in the front matter cannot confuse the cleaning.
 export function jatsBodyText(xml) {
-  const cleaned = String(xml || '')
-    .replace(/<ref-list[\s\S]*?<\/ref-list>/g, ' ')
-    .replace(/<table-wrap[\s\S]*?<\/table-wrap>/g, ' ')
-    .replace(/<fig[\s\S]*?<\/fig>/g, ' ')
-    .replace(/<disp-formula[\s\S]*?<\/disp-formula>/g, ' ')
-    .replace(/<xref[^>]*>[\s\S]*?<\/xref>/g, ' ');
-  const m = /<body[\s>][\s\S]*<\/body>/.exec(cleaned);
-  return m ? stripTags(m[0]) : '';
+  const m = /<body[\s>][\s\S]*<\/body>/.exec(String(xml || ''));
+  if (!m) return '';
+  const body = m[0]
+    .replace(/<(ref-list|table-wrap|fig|fig-group|disp-formula|inline-formula|supplementary-material)(\s[^>]*)?\/>/g, ' ')
+    .replace(/<(ref-list|table-wrap|fig-group|fig|disp-formula|supplementary-material)(\s[^>]*)?>[\s\S]*?<\/\1>/g, ' ')
+    .replace(/<xref(\s[^>]*)?\/>/g, '')
+    .replace(/<xref(\s[^>]*)?>[\s\S]*?<\/xref>/g, '');
+  return stripTags(body);
 }
 
 export function jatsLicence(xml) {

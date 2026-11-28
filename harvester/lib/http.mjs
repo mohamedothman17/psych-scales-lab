@@ -151,10 +151,16 @@ export function createHttp(opts = {}) {
         if (!r.allowed) {
           // 'robots': the site's robots.txt disallows the URL. 'robots-unreachable': robots.txt could not be
           // fetched (network error, 5xx, 429) or was refused (401/403), so RFC 9309 says assume full disallow.
-          const t = r.kind === 'parsed' ? 'robots' : 'robots-unreachable';
+          // When robots.txt could not be fetched because the host itself is unreachable (proxy refusal,
+          // connection reset, DNS), report that cause rather than a robots problem.
+          const netCause = r.kind === 'unreachable' && ['proxy-blocked', 'conn-reset', 'dns', 'conn-refused', 'tls', 'timeout', 'network'].includes(r.errorType);
+          const t = r.kind === 'parsed' ? 'robots' : netCause ? r.errorType : 'robots-unreachable';
           if (t === 'robots') stats.robotsSkipped += 1;
           bump(t);
-          throw new HarvestError(t, `robots.txt (${r.kind}) disallows ${current}${r.rule ? ' by ' + r.rule : ''}`, { url: current, robotsKind: r.kind });
+          const why = r.kind === 'parsed' ? `robots.txt disallows ${current}${r.rule ? ' by ' + r.rule : ''}`
+            : netCause ? `${host} unreachable (${r.error}); nothing fetched`
+            : `robots.txt ${r.kind}${r.status ? ' (HTTP ' + r.status + ')' : ''}, so ${current} is treated as disallowed`;
+          throw new HarvestError(t, why, { url: current, robotsKind: r.kind });
         }
       }
       let attempt = 0;

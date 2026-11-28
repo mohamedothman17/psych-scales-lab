@@ -97,7 +97,8 @@ export async function runSource(p) {
 
       // journal registry and indexing flags
       let j = null;
-      if (item.journal && (item.journal.title || (item.journal.issns || []).length)) {
+      // Journals enter the registry by ISSN; title-only entries only from configured journal sites.
+      if (item.journal && ((item.journal.issns || []).length || (item.journal.title && item.journal.url))) {
         j = upsertJournal(registry, item.journal, st.source);
         if (j && item.journal.isInDoaj != null && j.doaj?.source !== 'doaj-api') setFlag(j, 'doaj', Boolean(item.journal.isInDoaj), 'openalex', 'OpenAlex source.is_in_doaj');
       }
@@ -137,7 +138,7 @@ export async function runSource(p) {
             }
           } catch (e) {
             if (e.type === 'robots') { rec.fulltextStatus = 'robots-disallowed'; st.fulltext.robotsDisallowed += 1; }
-            else if (e.type === 'robots-unreachable' || e.type === 'proxy-blocked' || e.type === 'host-blocked') { rec.fulltextStatus = 'error'; st.fulltext.unreachable = (st.fulltext.unreachable || 0) + 1; }
+            else if (['robots-unreachable', 'proxy-blocked', 'host-blocked', 'conn-reset', 'dns', 'conn-refused', 'tls', 'timeout'].includes(e.type)) { rec.fulltextStatus = 'error'; st.fulltext.unreachable = (st.fulltext.unreachable || 0) + 1; }
             else { rec.fulltextStatus = 'error'; st.fulltext.errors += 1; }
             noteError(st, e, item.fulltext.url);
           }
@@ -165,7 +166,8 @@ export async function runSource(p) {
       }
       if (st.records.seen >= max) { st.stoppedAtMax = true; break; }
     }
-    if (!st.stoppedAtMax && !st.skipped && !Object.keys(st.errors).some((t) => ['quota'].includes(t))) {
+    const nothingButErrors = st.records.seen === 0 && st.journals === 0 && Object.keys(st.errors).length > 0;
+    if (!st.stoppedAtMax && !st.skipped && !nothingButErrors && !Object.keys(st.errors).some((t) => ['quota'].includes(t))) {
       st.completed = true;
       cp.complete(st.startedAt);
     }

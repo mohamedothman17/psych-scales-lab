@@ -215,3 +215,12 @@ test('Semantic Scholar, PubMed and ERIC mappings', async () => {
   assert.deepEqual(er[0].issns, ['1694-609X']);
   assert.equal(er[1].pdfUrl, '');
 });
+
+test('JATS body extraction is not confused by <fig-count/> in the front matter or self-closing xrefs', () => {
+  const x = '<article><front><article-meta><counts><fig-count count="2"/><table-count count="1"/></counts></article-meta></front>'
+    + '<body><sec><title>Introduction</title><p>Trichotillomania is a body-focused repetitive behaviour <xref ref-type="bibr" rid="r1"/>studied here.</p>'
+    + '<fig id="f1"><caption><p>Figure caption text</p></caption></fig><p>Second paragraph <xref rid="r2">[2]</xref>continues.</p></sec></body>'
+    + '<back><ref-list><ref id="r1">Reference</ref></ref-list></back></article>';
+  const t = jatsBodyText(x);
+  assert.match(t, /^Introduction Trichotillomania is a body-focused repetitive behaviour studied here\. Second paragraph continues\.$/);
+});

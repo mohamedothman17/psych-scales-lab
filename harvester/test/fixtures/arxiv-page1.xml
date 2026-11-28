@@ -56,7 +56,7 @@
             <categories>cs.NE cs.AI cs.CV q-bio.NC</categories>
             <doi>10.1073/pnas.2426883123</doi>
             <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
-            <abstract>Uncovering the fundamental neural correlates of biological intelligence, developing mathematical models, and conducting computational simulations are critical for advancing new paradigms in artificial intelligence (AI). In this study, we implemented a comprehensive visual decision-making model that spans from visual input to behavioral output, using a neural dynamics modeling approach. Drawing inspiration from the key components of the dorsal visual pathway in primates, our model not only aligns closely with human behavior but also reflects neural activities in primates, and achieving accuracy</abstract>
+            <abstract>In this study, we implemented a comprehensive visual decision-making model that spans from visual input to behavioral output, using a neural dynamics modeling approach. Drawing inspiration from the key components of the dorsal visual pathway in primates, our model not only aligns closely with human behavior but also reflects neural activities in primates, and achieving accuracy</abstract>
     </arXiv>
 
             </metadata>

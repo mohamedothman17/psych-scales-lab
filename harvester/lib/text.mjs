@@ -1,5 +1,5 @@
 // Text normalisation, language detection and tokenisation.
-// The Arabic folding matches OSMO's hub code (hub/mod-cases.js normCh, hub/data/assistant-core.js norm):
+// The Arabic folding matches OSMO's hub code (hub/mod-cases.js normCh and the hub's other norm helpers):
 // strip harakat U+064B-U+065F, superscript alef U+0670 and tatweel U+0640; أ إ آ ٱ -> ا; ى -> ي; ة -> ه;
 // ؤ -> و; ئ -> ي; Arabic-Indic and Persian digits -> ASCII; lower case.
 // NFKC runs first so that presentation forms from PDF text (U+FB50-U+FEFF) fold to ordinary letters.

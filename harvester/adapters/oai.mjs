@@ -218,7 +218,7 @@ export function mapArxiv(a) {
     abstract: txt(a.abstract),
     doi: txt(a.doi),
     date: txt(a.created) || txt(a.updated),
-    journal: txt(a['journal-ref']) ? 'arXiv (' + txt(a['journal-ref']).slice(0, 120) + ')' : 'arXiv',
+    journal: 'arXiv',
     issns: [],
     languageDeclared: 'en',
     keywords: txt(a.categories).split(/\s+/).filter(Boolean),

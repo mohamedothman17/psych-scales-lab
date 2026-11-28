@@ -128,3 +128,9 @@ test('network error classification includes proxy refusals and resets', () => {
   const reset = new TypeError('fetch failed', { cause: Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' }) });
   assert.equal(classifyNetworkError(reset), 'conn-reset');
 });
+
+test('a host that resets connections is reported as conn-reset, not as a robots problem', async () => {
+  const reset = () => { throw new TypeError('fetch failed', { cause: Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' }) }); };
+  const { http } = testHttp([['/robots.txt', reset]]);
+  await assert.rejects(http.getText('https://journals.example.eg/'), (e) => e.type === 'conn-reset' && /unreachable/.test(e.message));
+});
