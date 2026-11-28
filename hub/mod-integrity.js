@@ -173,7 +173,7 @@
   };
 
   /* ---------- shell ---------- */
-  function shell(cls, inner) { return '<div class="minteg ' + cls + (H.calm() ? ' minteg-calm' : '') + '">' + inner + '</div>'; }
+  function shell(cls, inner) { return '<div class="minteg ' + cls + (H.calm() ? ' minteg-calm' : '') + '" data-at="' + esc(location.hash || '#integrity') + '">' + inner + '</div>'; }
   function status(main, msg) { var s = $('#mi-status', main); if (s) { s.hidden = !msg; s.textContent = msg || ''; } }
 
   /* ================= home ================= */
@@ -303,7 +303,9 @@
     if (m === 'stats') { var s = ses.st; return 'قرينا ' + s.results.length + ' نتيجة اختبار، و' + s.means.length + ' متوسط، و' + s.pcts.length + ' نسبة مئوية من الجمل. الجداول بنقرا نصها بس.'; }
     if (m === 'sim') {
       var n = ses.sim ? ses.sim.sources.filter(function (x) { return x.kind !== 'project'; }).length : 0, pj = ses.sim && ses.sim.sources.some(function (x) { return x.kind === 'project'; });
-      return ses.sim ? 'قارنّا بـ ' + pl(n, 'ملف واحد', 'ملفين', 'ملفات', 'ملف') + ' رفعتها إنت بس' + (pj ? ' ومشاريعك المحفوظة' : '') + '، مش بالإنترنت ولا بقواعد الجامعات. الترجمة من لغة للغة وإعادة الصياغة بالمعنى مش متاحين في النسخة دي.' : 'لسه ما قارنتش بأي ملف. المقارنة بتبقى بس مع ملفات إنت ترفعها، مش بالإنترنت ولا بقواعد الجامعات.';
+      var which = n === 1 ? 'بملف واحد رفعته' : n === 2 ? 'بملفين رفعتهم' : 'بـ ' + n + ' ' + (n <= 10 ? 'ملفات' : 'ملف') + ' رفعتها';
+      if (!n && pj) which = 'بمشاريعك المحفوظة على المنصة';
+      return ses.sim ? 'قارنّا ' + which + (n ? ' إنت بس' : ' بس') + (pj && n ? ' ومشاريعك المحفوظة' : '') + '، مش بالإنترنت ولا بقواعد الجامعات. الترجمة من لغة للغة وإعادة الصياغة بالمعنى مش متاحين في النسخة دي.' : 'لسه ما قارنتش بأي ملف. المقارنة بتبقى بس مع ملفات إنت ترفعها، مش بالإنترنت ولا بقواعد الجامعات.';
     }
     return '';
   }
@@ -367,6 +369,7 @@
   function modView(main, m, focusId) {
     if (!ses.doc) return empty(main);
     if (ORDER.indexOf(m) < 0) m = 'text';
+    if (ses.filterMod !== m) { ses.filter = 'all'; ses.filterMod = m; }
     var M = I.core.MODS[m], res = ses.res[m], n = res.findings.length;
     var head = !res.ran ? (m === 'sim' ? 'قارن ملفك <em>بملفات إنت تختارها</em>' : 'الفحص ده مش متاح هنا') : n ? esc(fcount(n)) + ' <em>تستحق المراجعة</em>' : 'مفيش ملاحظات <em>في الفحص ده</em>';
     main.innerHTML = shell('minteg-modv minteg-modv-' + m, crumb('#integrity/doc', 'نتايج الملف') +
@@ -383,6 +386,8 @@
     $$('[data-filter]', main).forEach(function (b) { b.addEventListener('click', function () { ses.filter = b.getAttribute('data-filter'); $$('[data-filter]', main).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); drawFindings(main, m); }); });
     if (focusId) { var el = document.getElementById('f-' + focusId); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('is-focus'); var h3 = $('h3', el); if (h3) { h3.tabIndex = -1; h3.focus({ preventScroll: true }); } } }
   }
+  /* Re-render a module after a settings change, outside the event that caused it and only if we are still there. */
+  function later(main, m) { var at = location.hash; setTimeout(function () { if (location.hash === at) modView(main, m); }, 0); }
   function fCard(f, R) {
     var r = R[f.id] || {}, p = f.passage;
     var side = f.side ? '<div class="minteg-side"><figure><figcaption>في ملفك</figcaption><blockquote dir="auto">' + hl(f.side.docText, f.side.hl, 0) + '</blockquote></figure><figure><figcaption>في «' + esc(f.side.name) + '»</figcaption><blockquote dir="auto"><span class="minteg-ctx">' + (f.side.srcBefore ? '…' : '') + esc(f.side.srcBefore) + '</span>' + hl(f.side.srcText, f.side.hl, 2) + '<span class="minteg-ctx">' + esc(f.side.srcAfter) + (f.side.srcAfter ? '…' : '') + '</span></blockquote></figure></div>' : '';
@@ -463,7 +468,7 @@
       '<p class="muted small">لكل مرجع: هل له استشهاد في النص، وحالته في فهرس OpenAlex. «ملقيناهوش» مش دليل إنه مش موجود: الدوريات العربية والكتب والرسائل متغطية بشكل ضعيف.</p></div>' +
       (M.refs.length ? '<div class="minteg-verify"><button class="btn primary" type="button" id="mi-verify"' + (ses.vr.on ? ' disabled' : '') + '>' + ic('redo') + (done ? 'تحقّق تاني من OpenAlex' : 'تحقّق من المراجع في OpenAlex') + '</button>' +
         '<p class="small muted">بيتبعت لـ OpenAlex العنوان أو الـ DOI بتاع كل مرجع بس، مش نص بحثك. ' + (key ? 'بنستخدم مفتاح OpenAlex اللي حفظته في مستكشف الأدبيات.' : 'لو عندك مفتاح OpenAlex مجاني، احفظه في <a href="#explore">مستكشف الأدبيات</a> علشان الحد اليومي يبقى أكبر.') + '</p>' +
-        '<p class="minteg-status" id="mi-vstat" role="status" aria-live="polite"' + (ses.vr.on || ses.vr.err ? '' : ' hidden') + '>' + esc(ses.vr.err || (ses.vr.on ? 'بنتحقق: ' + ses.vr.n + ' من ' + ses.vr.of : '')) + '</p>' +
+        '<p class="minteg-status' + (ses.vr.on ? '' : ' is-done') + '" id="mi-vstat" role="status" aria-live="polite"' + (ses.vr.on || ses.vr.err || ses.vr.done ? '' : ' hidden') + '>' + esc(ses.vr.err || (ses.vr.on ? 'بنتحقق: ' + ses.vr.n + ' من ' + ses.vr.of : ses.vr.done || '')) + '</p>' +
         (ses.vr.on ? '<button class="btn ghost" type="button" id="mi-vstop">وقّف</button>' : '') + '</div>' : '') + '</div>' +
       (M.refs.length ? '<ol class="minteg-reflist">' + list + '</ol>' : '<p class="minteg-cover">ملقيناش قايمة مراجع. بندوّر على عنوان زي «المراجع» أو «References» في سطر لوحده، وبعده المراجع كل واحد في سطر.</p>') + '</section>';
     var vb = $('#mi-verify', box); if (vb) vb.addEventListener('click', function () { verifyAll(main); });
@@ -473,13 +478,13 @@
     if (ses.vr.on) return;
     if (navigator.onLine === false) { ses.vr.err = I.refs.ERR.net; modView(main, 'refs'); return; }
     var refs = ses.M.refs.slice(0, 120), key = (H.data('explore') || {}).key || '';
-    ses.vr = { on: true, n: 0, of: refs.length, err: '', stop: false };
+    ses.vr = { on: true, n: 0, of: refs.length, err: '', stop: false, done: '' };
+    var at = location.hash;
     var mem = {}, keys = [];
     var cache = { get: function (k) { return mem[k]; }, set: function (k, v) { mem[k] = v; DB.put('oa', k, v); } };
     refs.forEach(function (r) { keys = keys.concat(I.refs.cacheKeys(r)); });
     Promise.all(keys.map(function (k) { return DB.get('oa', k).then(function (v) { if (v) mem[k] = v; }); })).then(function () {
-      var at = location.hash;
-      modView(main, 'refs');
+      if (location.hash === at) modView(main, 'refs');
       var i = 0;
       function wait() { return new Promise(function (res) { setTimeout(res, 220); }); }
       function next() {
@@ -495,10 +500,10 @@
       }
       function end() {
         ses.vr.on = false;
+        if (!ses.vr.err) ses.vr.done = 'خلص التحقق من ' + ses.vr.n + ' مرجع' + (ses.vr.stop ? ' (وقفته قبل الآخر)' : '') + '.';
         ses.res.refs.findings = I.refs.findings(ses.doc, ses.M).concat(I.refs.verifyFindings(ses.doc, ses.M, ses.V));
         saveRec();
         if (location.hash === at) modView(main, 'refs');
-        if (!ses.vr.err) H.toast('خلص التحقق');
       }
       next();
     });
@@ -531,8 +536,8 @@
         '<label for="mi-cn">العدد n<input type="number" id="mi-cn" min="1" inputmode="numeric" dir="ltr" placeholder="25"></label>' +
         '<label for="mi-ci">عدد البنود<input type="number" id="mi-ci" min="1" value="1" inputmode="numeric" dir="ltr"></label></div>' +
         '<p class="minteg-calc-r" id="mi-cr" role="status" aria-live="polite"></p></details></section>';
-    $('#mi-alpha', box).addEventListener('change', function () { D().opt.alpha = +this.value; H.save(); runAll(); modView(main, 'stats'); });
-    $$('[data-items]', box).forEach(function (inp) { inp.addEventListener('change', function () { var v = Math.max(1, Math.min(500, parseInt(inp.value, 10) || 1)); items[inp.getAttribute('data-items')] = v; H.save(); runAll(); modView(main, 'stats'); }); });
+    $('#mi-alpha', box).addEventListener('change', function () { D().opt.alpha = +this.value; H.save(); runAll(); later(main, 'stats'); });
+    $$('[data-items]', box).forEach(function (inp) { inp.addEventListener('change', function () { var v = Math.max(1, Math.min(500, parseInt(inp.value, 10) || 1)); items[inp.getAttribute('data-items')] = v; H.save(); runAll(); later(main, 'stats'); }); });
     $$('[data-goto]', box).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); var p = +a.getAttribute('data-goto'), f = ses.res.stats.findings.filter(function (x) { return x.loc && x.loc.p === p; })[0]; if (f) { var el = document.getElementById('f-' + f.id); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('is-focus'); } } else H.toast('مفيش ملاحظة على النتيجة دي'); }); });
     function calc() {
       var m = $('#mi-cm', box).value.trim().replace('٫', '.'), sd = $('#mi-cs', box).value.trim().replace('٫', '.'), n = parseInt($('#mi-cn', box).value, 10), it = Math.max(1, parseInt($('#mi-ci', box).value, 10) || 1), out = $('#mi-cr', box);
@@ -582,7 +587,7 @@
       if (I.sim.tokens(t).length < I.sim.MIN) { err.textContent = 'النص قصير: محتاجين ' + I.sim.MIN + ' كلمات على الأقل.'; return; }
       addSource($('#mi-sname', box).value.trim() || 'نص ملصوق ' + (ses.sources.length + 1), $('#mi-skind', box).value, t); simRun(); modView(main, 'sim');
     });
-    var pj = $('#mi-proj', box); if (pj) pj.addEventListener('change', function () { D().opt.projects = pj.checked; H.save(); simRun(); modView(main, 'sim'); });
+    var pj = $('#mi-proj', box); if (pj) pj.addEventListener('change', function () { D().opt.projects = pj.checked; H.save(); simRun(); later(main, 'sim'); });
     var rn = $('#mi-srun', box); if (rn) rn.addEventListener('click', function () { simRun(); modView(main, 'sim'); H.toast('خلصت المقارنة'); });
     $$('[data-rm]', box).forEach(function (b) { b.addEventListener('click', function () { ses.sources.splice(+b.getAttribute('data-rm'), 1); simRun(); modView(main, 'sim'); }); });
   }

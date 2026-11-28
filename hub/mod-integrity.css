@@ -13,6 +13,7 @@
 .minteg-status{margin:14px 0 0;font-weight:600;color:var(--status);display:flex;align-items:center;gap:10px}
 .minteg-status:not([hidden])::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:minteg-spin .9s linear infinite;flex:none}
 .minteg-calm .minteg-status::before{animation:none}
+.minteg-status.is-done::before{animation:none;border-top-color:currentColor;border-radius:4px;width:10px;height:10px;transform:rotate(45deg)}
 @keyframes minteg-spin{to{transform:rotate(360deg)}}
 
 /* the fixed note: on every screen, same place, same words */
@@ -258,10 +259,11 @@ a.minteg-ck-a:hover .minteg-ck-t{text-decoration:underline;text-decoration-thick
 .minteg-snap div{display:flex;flex-direction:column;min-width:0}
 .minteg-snap strong{overflow-wrap:anywhere}
 .minteg-diffsel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-bottom:18px}
-.minteg-diffsel label{margin-top:0}
+.minteg-diffsel label{margin-top:0;min-width:0}
+.minteg-diffsel select{min-width:0;text-overflow:ellipsis}
 .minteg-dstats{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:600;margin:0 0 6px}
 .minteg-dstats b{font-family:var(--display);font-size:1.4rem}
-.minteg-dtext{margin-top:14px;padding:20px 22px;border-radius:20px;background:var(--surface);border:1px solid var(--line);line-height:2}
+.minteg-dtext{margin-top:14px;padding:20px 22px;border-radius:20px;background:var(--surface);border:1px solid var(--line);line-height:2;overflow-wrap:anywhere}
 .minteg-dp{margin:0 0 14px;padding-inline-start:14px;border-inline-start:3px solid var(--line-2)}
 .minteg-dp.dp-add{border-inline-start-color:var(--status)}
 .minteg-dp.dp-del{border-inline-start-color:var(--bad)}
