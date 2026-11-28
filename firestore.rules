@@ -10,8 +10,10 @@ service cloud.firestore {
     function isStr(v, max) { return v is string && v.size() <= max; }
     function isInt(v, max) { return v is int && v >= 0 && v <= max; }
     // write throttle: a document may change at most once every 2 seconds
-    // admin = a document admins/{uid} created by hand in the Firebase console (no email or secret in this file)
-    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    // admin = a document admins/{uid} created by hand in the Firebase console (no email or secret in this file).
+    // Documents with role 'hub' belong to the hub's admin roles below and give no rights in the two labs.
+    function adminDoc() { return /databases/$(database)/documents/admins/$(request.auth.uid); }
+    function isAdmin() { return signedIn() && exists(adminDoc()) && get(adminDoc()).data.get('role', 'admin') == 'admin'; }
     function throttled() { return resource == null || !('updated' in resource.data) || request.time > resource.data.updated + duration.value(2, 's'); }
 
     // ---- per-user progress (one document per account; only its owner can read or write it) ----
@@ -87,24 +89,38 @@ service cloud.firestore {
 
     // ---- admins: the site owner (email set at deploy time, never committed) or anyone holding an invite ----
     function ownerEmail() { return '__OWNER_EMAIL__'; }
+    function inviteDoc() { return /databases/$(database)/documents/invites/$(request.auth.token.email); }
     match /admins/{uid} {
-      allow read: if isUser(uid) || isAdmin();
+      allow read: if isUser(uid) || isAdmin() || hubAdmin(['owner']);
+      // labs admin (role 'admin'): the owner, or a lab invite (an invite without hubRole)
       allow create: if isUser(uid) && verified()
-        && (request.auth.token.email == ownerEmail() || exists(/databases/$(database)/documents/invites/$(request.auth.token.email)))
         && request.resource.data.keys().hasOnly(['role', 'email', 'name', 'added'])
+        && (request.auth.token.email == ownerEmail() || (exists(inviteDoc()) && !('hubRole' in get(inviteDoc()).data)))
         && request.resource.data.email == request.auth.token.email
         && isStr(request.resource.data.name, 60) && request.resource.data.role == 'admin'
         && request.resource.data.added == request.time;
-      allow delete: if isAdmin();
+      // hub admin (role 'hub'): only through a hub invite for exactly this hub role; never a parent account
+      allow create: if isUser(uid) && verified()
+        && request.resource.data.keys().hasOnly(['role', 'email', 'name', 'added', 'hubRole'])
+        && request.resource.data.role == 'hub'
+        && request.resource.data.hubRole in ['supervisor', 'support', 'content']
+        && exists(inviteDoc()) && get(inviteDoc()).data.get('hubRole', '') == request.resource.data.hubRole
+        && !('parent' in hubRolesOf(uid))
+        && request.resource.data.email == request.auth.token.email
+        && isStr(request.resource.data.name, 60)
+        && request.resource.data.added == request.time;
+      allow delete: if (isAdmin() && resource.data.get('role', 'admin') == 'admin') || hubAdmin(['owner']) || isUser(uid);
       allow update: if false;
     }
     // ---- admin invitations, one document per invited email (lower case) ----
     match /invites/{em} {
-      allow read: if isAdmin() || (signedIn() && request.auth.token.email == em);
-      allow create: if isAdmin() && em == em.lower() && em.matches('^[^@\\s]+@[^@\\s]+$')
-        && request.resource.data.keys().hasOnly(['by', 'created'])
-        && request.resource.data.by == request.auth.uid && request.resource.data.created == request.time;
-      allow delete: if isAdmin() || (signedIn() && request.auth.token.email == em);
+      allow read: if isAdmin() || hubAdmin(['owner']) || (signedIn() && request.auth.token.email == em);
+      allow create: if em == em.lower() && em.matches('^[^@\\s]+@[^@\\s]+$')
+        && request.resource.data.by == request.auth.uid && request.resource.data.created == request.time
+        && ((isAdmin() && request.resource.data.keys().hasOnly(['by', 'created']))
+          || (hubAdmin(['owner']) && request.resource.data.keys().hasOnly(['by', 'created', 'hubRole'])
+              && request.resource.data.hubRole in ['supervisor', 'support', 'content']));
+      allow delete: if isAdmin() || hubAdmin(['owner']) || (signedIn() && request.auth.token.email == em);
       allow update: if false;
     }
 
@@ -165,6 +181,187 @@ service cloud.firestore {
         && isStr(request.resource.data.model, 60) && isStr(request.resource.data.scr, 20) && isStr(request.resource.data.lang, 20)
         && isStr(request.resource.data.tz, 60) && isStr(request.resource.data.ref, 200) && isStr(request.resource.data.ua, 400)
         && isStr(request.resource.data.uid, 40) && isStr(request.resource.data.name, 60) && isStr(request.resource.data.email, 120);
+    }
+
+    // =================== OSMO hub (hub/): accounts, per-user data, parent-specialist links, admin roles ===================
+    // Roles: a parent account is exactly ['parent'] for its whole life; professional accounts hold 1 to 3 of
+    // researcher / specialist / student. Admin roles: owner (the email above), supervisor, support, content.
+    function hubUserDoc(uid) { return /databases/$(database)/documents/hubUsers/$(uid); }
+    function hubRolesOf(uid) { return exists(hubUserDoc(uid)) ? get(hubUserDoc(uid)).data.roles : []; }
+    function isOwner() { return verified() && request.auth.token.email == ownerEmail(); }
+    function hubAdminRole() { return isOwner() ? 'owner' : (exists(adminDoc()) ? get(adminDoc()).data.get('hubRole', '') : ''); }
+    function hubAdmin(roles) { return verified() && hubAdminRole() in roles; }
+    function isParentAcct() { return signedIn() && hubRolesOf(request.auth.uid) == ['parent']; }
+    function isSpecialistAcct() { return verified() && 'specialist' in hubRolesOf(request.auth.uid); }
+    // Reading another account's data needs an audit record made by the reader for that account in the last day or so.
+    function hubDay() { return request.time.toMillis() / 86400000; } // integer division: whole days since 1970
+    function gateFor(uid, d) { return exists(/databases/$(database)/documents/hubAudit/$(request.auth.uid + '_' + uid + '_' + string(d))); }
+    function audited(uid) { return gateFor(uid, hubDay()) || gateFor(uid, hubDay() - 1) || gateFor(uid, hubDay() + 1); }
+
+    function okRoles(r) {
+      return r is list && r.size() >= 1 && r.size() <= 3 && r.toSet().size() == r.size()
+        && (r == ['parent'] || r.hasOnly(['researcher', 'specialist', 'student']));
+    }
+    function okConsents(c, r) {
+      return c is map && c.keys().toSet() == r.toSet()
+        && (!('researcher' in c) || isStr(c.researcher, 20)) && (!('specialist' in c) || isStr(c.specialist, 20))
+        && (!('student' in c) || isStr(c.student, 20)) && (!('parent' in c) || isStr(c.parent, 20));
+    }
+    function okProfile(p, r) {
+      return p is map && p.keys().hasOnly(r)
+        && (!('researcher' in p) || (p.researcher.keys().hasOnly(['level', 'field', 'institution'])
+              && isStr(p.researcher.get('level', ''), 40) && isStr(p.researcher.get('field', ''), 80) && isStr(p.researcher.get('institution', ''), 120)))
+        && (!('specialist' in p) || (p.specialist.keys().hasOnly(['profession', 'workplace', 'qualified'])
+              && isStr(p.specialist.get('profession', ''), 60) && isStr(p.specialist.get('workplace', ''), 120) && p.specialist.qualified == true))
+        && (!('student' in p) || (p.student.keys().hasOnly(['university', 'year'])
+              && isStr(p.student.get('university', ''), 120) && isStr(p.student.get('year', ''), 30)))
+        && (!('parent' in p) || (p.parent.keys().hasOnly(['relation']) && isStr(p.parent.relation, 30)));
+    }
+    function okHubUser(d) {
+      return d.keys().hasOnly(['roles', 'activeRole', 'name', 'email', 'createdAt', 'updatedAt', 'consentVersion', 'consents', 'profile'])
+        && d.keys().hasAll(['roles', 'activeRole', 'name', 'createdAt', 'updatedAt', 'consentVersion', 'consents'])
+        && okRoles(d.roles) && d.activeRole in d.roles
+        && isStr(d.name, 60) && d.name.size() > 0
+        && (!('email' in d) || d.email == request.auth.token.get('email', ''))
+        && isStr(d.consentVersion, 20) && okConsents(d.consents, d.roles)
+        && (!('profile' in d) || okProfile(d.profile, d.roles))
+        && d.updatedAt == request.time;
+    }
+    match /hubUsers/{uid} {
+      allow read: if isUser(uid) || hubAdmin(['owner', 'supervisor', 'support']);
+      allow create: if isUser(uid) && okHubUser(request.resource.data) && request.resource.data.createdAt == request.time;
+      // a parent account never changes its roles; a professional account never gains 'parent'
+      allow update: if isUser(uid) && okHubUser(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (resource.data.roles == ['parent'] ? request.resource.data.roles == ['parent'] : !('parent' in request.resource.data.roles))
+        && request.time > resource.data.updatedAt + duration.value(1, 's');
+      allow delete: if isUser(uid) || (hubAdmin(['owner']) && audited(uid));
+    }
+
+    // One small manifest per account (sync time and size, no content), and the content split into parts.
+    match /hubData/{uid} {
+      allow read: if isUser(uid) || hubAdmin(['owner', 'supervisor', 'support']);
+      allow create, update: if isUser(uid) && exists(hubUserDoc(uid))
+        && request.resource.data.keys().hasOnly(['at', 'n', 'bytes', 'updatedAt'])
+        && request.resource.data.at is int && isInt(request.resource.data.n, 400) && isInt(request.resource.data.bytes, 50000000)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isUser(uid) || (hubAdmin(['owner']) && audited(uid));
+
+      // part ids: core, projects, kids, mods-<section>, each optionally chunked as <id>.<n>
+      match /parts/{pid} {
+        allow read: if isUser(uid)
+          || (hubAdmin(['owner']) && audited(uid))
+          || (hubAdmin(['supervisor']) && audited(uid) && !('parent' in hubRolesOf(uid)));
+        allow create, update: if isUser(uid)
+          && pid.matches('^(core|projects|kids|mods-[a-z0-9]{1,24})([.][0-9]{1,2})?$')
+          && exists(hubUserDoc(uid))
+          && (!(hubRolesOf(uid) == ['parent']) || pid.split('[.]')[0] in ['core', 'kids', 'mods-kids', 'mods-cases'])
+          && request.resource.data.keys().hasOnly(['v', 'at', 'n', 'i', 'data', 'updatedAt'])
+          && request.resource.data.v == 1 && request.resource.data.at is int
+          && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 20
+          && request.resource.data.i is int && request.resource.data.i >= 0 && request.resource.data.i < request.resource.data.n
+          && isStr(request.resource.data.data, 200000)
+          && request.resource.data.updatedAt == request.time
+          && (resource == null || request.time > resource.data.updatedAt + duration.value(1, 's'));
+        allow delete: if isUser(uid) || (hubAdmin(['owner']) && audited(uid));
+      }
+    }
+
+    // ---- linking a child to a specialist: the parent makes a one-time code; the link id is that code ----
+    match /hubLinkCodes/{code} {
+      allow get: if isSpecialistAcct() || (signedIn() && resource != null && resource.data.parentUid == request.auth.uid);
+      allow list: if signedIn() && resource.data.parentUid == request.auth.uid;
+      allow create: if verified() && isParentAcct()
+        && code.matches('^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{10}$')
+        && request.resource.data.keys().hasOnly(['parentUid', 'childId', 'child', 'scopes', 'createdAt', 'expiresAt'])
+        && request.resource.data.parentUid == request.auth.uid
+        && isStr(request.resource.data.childId, 40) && request.resource.data.childId.size() > 0 && isStr(request.resource.data.child, 40)
+        && request.resource.data.scopes is list && request.resource.data.scopes.hasOnly(['record', 'activity', 'progress']) && request.resource.data.scopes.size() >= 1
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(2, 'd');
+      allow delete: if (signedIn() && resource.data.parentUid == request.auth.uid)
+        || (signedIn() && exists(/databases/$(database)/documents/hubLinks/$(code))
+            && get(/databases/$(database)/documents/hubLinks/$(code)).data.specialistUid == request.auth.uid)
+        || hubAdmin(['owner']);
+      allow update: if false;
+    }
+    function linkDoc(id) { return get(/databases/$(database)/documents/hubLinks/$(id)).data; }
+    function codeDoc(id) { return get(/databases/$(database)/documents/hubLinkCodes/$(id)).data; }
+    match /hubLinks/{id} {
+      allow read: if (signedIn() && (resource.data.parentUid == request.auth.uid || resource.data.specialistUid == request.auth.uid)) || hubAdmin(['owner']);
+      allow create: if isSpecialistAcct()
+        && exists(/databases/$(database)/documents/hubLinkCodes/$(id))
+        && request.resource.data.keys().hasOnly(['parentUid', 'specialistUid', 'childId', 'child', 'scopes', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.specialistUid == request.auth.uid
+        && request.resource.data.parentUid == codeDoc(id).parentUid
+        && request.resource.data.parentUid != request.auth.uid
+        && request.resource.data.childId == codeDoc(id).childId
+        && request.resource.data.child == codeDoc(id).child
+        && request.resource.data.scopes == codeDoc(id).scopes
+        && request.time < codeDoc(id).expiresAt
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      // either side can revoke; a revoked link never comes back
+      allow update: if signedIn()
+        && (request.auth.uid == resource.data.parentUid || request.auth.uid == resource.data.specialistUid)
+        && resource.data.status == 'active'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'revokedBy'])
+        && request.resource.data.status == 'revoked' && request.resource.data.revokedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if hubAdmin(['owner']);
+
+      // what the parent hands to the specialist: the child's record, the activity log, and narratives the parent sends
+      match /child/{doc} {
+        allow read: if signedIn() && (
+            request.auth.uid == linkDoc(id).parentUid
+            || (request.auth.uid == linkDoc(id).specialistUid && linkDoc(id).status == 'active'
+                && (doc == 'activity' ? 'activity' in linkDoc(id).scopes : 'record' in linkDoc(id).scopes)))
+          || (hubAdmin(['owner']) && audited(linkDoc(id).parentUid));
+        allow create, update: if signedIn() && request.auth.uid == linkDoc(id).parentUid && linkDoc(id).status == 'active'
+          && (doc == 'activity' ? 'activity' in linkDoc(id).scopes : 'record' in linkDoc(id).scopes)
+          && (doc in ['record', 'activity'] || doc.matches('^acc-[a-z0-9]{4,32}$'))
+          && request.resource.data.keys().hasOnly(['v', 'data', 'at'])
+          && request.resource.data.v == 1 && isStr(request.resource.data.data, 200000)
+          && request.resource.data.at == request.time;
+        allow delete: if (signedIn() && request.auth.uid == linkDoc(id).parentUid) || hubAdmin(['owner']);
+      }
+      // what the specialist explicitly shares with the parent: the parent-friendly progress report, nothing else
+      match /shared/{doc} {
+        allow read: if signedIn() && (request.auth.uid == linkDoc(id).parentUid || request.auth.uid == linkDoc(id).specialistUid)
+          || (hubAdmin(['owner']) && audited(linkDoc(id).parentUid));
+        allow create, update: if signedIn() && request.auth.uid == linkDoc(id).specialistUid && linkDoc(id).status == 'active'
+          && 'progress' in linkDoc(id).scopes
+          && doc.matches('^progress-[a-z0-9]{4,32}$')
+          && request.resource.data.keys().hasOnly(['kind', 'title', 'text', 'at'])
+          && request.resource.data.kind == 'progress'
+          && isStr(request.resource.data.title, 120) && isStr(request.resource.data.text, 8000)
+          && request.resource.data.at == request.time;
+        allow delete: if (signedIn() && request.auth.uid == linkDoc(id).specialistUid) || hubAdmin(['owner']);
+      }
+    }
+
+    // ---- append-only audit log of admin access: who, whom, what, when. Ids start with the author's uid;
+    //      <uid>_<target>_<day> is the daily access record that the read rules above look for. ----
+    match /hubAudit/{id} {
+      allow read: if hubAdmin(['owner']);
+      allow create: if hubAdmin(['owner', 'supervisor', 'support', 'content'])
+        && request.resource.data.keys().hasOnly(['by', 'email', 'target', 'what', 'day', 'at'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && isStr(request.resource.data.target, 128)
+        && isStr(request.resource.data.what, 60) && request.resource.data.what.size() > 0
+        && request.resource.data.at == request.time
+        && request.resource.data.day is int && request.resource.data.day >= hubDay() - 1 && request.resource.data.day <= hubDay() + 1
+        && id.split('_')[0] == request.auth.uid
+        && ((id.split('_').size() == 3 && id.split('_')[1] == request.resource.data.target && id.split('_')[2] == string(request.resource.data.day))
+            || (id.split('_').size() == 2 && id.split('_')[1].matches('^[a-z0-9]{6,32}$')));
+      allow update, delete: if false;
+    }
+
+    // ---- a public, empty document the hub reads to learn whether these rules are published ----
+    match /hubMeta/{id} {
+      allow get: if id == 'probe';
     }
 
     // everything else is closed
