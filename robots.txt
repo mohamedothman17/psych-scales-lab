@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://scales.osom.site/sitemap.xml
