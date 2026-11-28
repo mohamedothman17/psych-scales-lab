@@ -923,3 +923,24 @@ html.lenis,html.lenis body{height:auto}
 /* Latin wordmark: OSMO */
 .wordmark,.s1-brand{direction:ltr;unicode-bidi:isolate;letter-spacing:.02em}
 .s1-brand{font-size:clamp(5.5rem,26vw,24rem);line-height:1.05;margin:0 0 .05em}
+
+/* ---------- accounts: shared pieces (account chip, sync state, the page outside an account's area) ---------- */
+input[type=email],input[type=password]{display:block;width:100%;margin-top:6px;padding:10px 14px;border:1px solid var(--field-line);border-radius:var(--r-s);background-color:var(--well);min-height:48px;line-height:1.6;color:var(--ink);font:inherit}
+.sync-dot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;margin-inline-start:auto;background:var(--status-fill);box-shadow:0 0 0 2px var(--bg)}
+.sync-dot.s-pending,.sync-dot.s-saving{background:var(--accent)}
+.sync-dot.s-offline,.sync-dot.s-paused{background:transparent;border:2px solid var(--ink-3)}
+.sync-dot.s-error{background:var(--bad)}
+.sync-dot.s-saving{animation:syncpulse 1.2s ease-in-out infinite}
+@keyframes syncpulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.sync-dot.s-saving{animation:none}}
+.blocked{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:36px;align-items:center;max-width:860px;padding:40px 0}
+.blocked h1{font-size:clamp(1.7rem,1.1rem + 2vw,2.6rem);margin-bottom:12px}
+.blocked .row{margin-top:20px}
+.blocked-art{width:100%;max-width:180px;height:auto;overflow:visible}
+.bl-ring{fill:none;stroke:var(--line-2);stroke-width:2;stroke-dasharray:4 7}
+.bl-ring.b2{stroke:var(--accent);stroke-dasharray:none;stroke-width:3}
+.blocked-art use{fill:var(--accent)}
+.guest-roles{margin:8px 0 36px}
+.guest-roles .sec-t{font-size:1.25rem;margin:0 0 16px}
+.role-add{margin-top:24px}
+@media (max-width:860px){.blocked{grid-template-columns:1fr;gap:20px;padding:12px 0}.blocked-art{max-width:110px}}

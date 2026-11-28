@@ -30,7 +30,8 @@
     if (!Array.isArray(d.kids)) d.kids = [];
     return d;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('مقدرناش نحفظ على الجهاز. المساحة ممكن تكون مليانة.'); return false; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); if (window.HubAccounts) window.HubAccounts.changed(); return true; } catch (e) { toast('مقدرناش نحفظ على الجهاز. المساحة ممكن تكون مليانة.'); return false; } }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
   /* ---------- helpers ---------- */
@@ -89,6 +90,46 @@
 
   /* ---------- roles & nav ---------- */
   var ROLES = { researcher: 'باحث', specialist: 'أخصائي', parent: 'ولي أمر', student: 'طالب' };
+  var ADMIN_ROLES = { owner: 'صاحب المنصة', supervisor: 'مشرف', support: 'دعم فني', content: 'محرر محتوى' };
+
+  /* ---------- who may open what: one table for navigation, home tiles, deep links and the assistant's tools ----------
+     Audiences: 'local' = accounts are not active on this copy (everything stays on this device, as before);
+     'guest' = accounts are active and nobody is signed in; 'new' = signed in, registration not finished;
+     otherwise the account's active role, plus its admin role if it has one. '*' = everyone. */
+  var PROS = ['researcher', 'student', 'specialist'], OPEN = ['local', 'guest', 'new'].concat(PROS);
+  var ACCESS = {
+    home: ['*'], account: ['*'],
+    role: OPEN, labs: OPEN, theories: OPEN, decide: OPEN, explore: OPEN, assistant: OPEN,
+    'assistant/online': ['local'].concat(PROS),
+    projects: ['local'].concat(PROS), project: ['local'].concat(PROS), profile: ['local'].concat(PROS),
+    family: ['local', 'parent', 'specialist'], kids: ['local', 'parent', 'specialist'], 'kids/spec': ['local', 'specialist'],
+    cases: ['local', 'specialist'], 'cases/parent': ['local', 'parent', 'specialist'],
+    'explore/manage': ['local', 'owner', 'content'],
+    admin: ['owner', 'supervisor', 'support', 'content']
+  };
+  function who() { return window.HubAccounts ? window.HubAccounts.who() : { mode: 'off', signedIn: false, role: '', roles: [], admin: '' }; }
+  function acctOn() { return who().mode === 'on'; }
+  function audiences() {
+    var w = who();
+    if (w.mode !== 'on') return ['local'];
+    if (!w.signedIn) return ['guest'];
+    var a = [w.incomplete ? 'new' : w.role]; if (w.admin) a.push(w.admin);
+    return a;
+  }
+  function accessKey(hash) {
+    var p = String(hash || '').replace(/^#/, '').split('/'), r = p[0] || 'home';
+    if (r === 'kids' && (p[2] === 'spec' || p[2] === 'plan')) return 'kids/spec';
+    if (r === 'cases' && p[1] === 'parent') return 'cases/parent';
+    if (r === 'explore' && p[1] === 'manage') return 'explore/manage';
+    if (r === 'assistant' && p[1] === 'online') return 'assistant/online';
+    return ACCESS[r] ? r : 'home';
+  }
+  function can(hash) {
+    var list = ACCESS[accessKey(hash)];
+    if (list.indexOf('*') > -1) return true;
+    var a = audiences(); for (var i = 0; i < a.length; i++) if (list.indexOf(a[i]) > -1) return true;
+    return false;
+  }
   var NAV = [
     ['home', 'الرئيسية', null, 'الرئيسية'],
     ['projects', 'مشاريعي البحثية', ['researcher', 'student', 'specialist'], 'مشاريعي'],
@@ -104,9 +145,11 @@
     decide: { title: 'بحوث العمليات والقرار', short: 'القرار', say: 'توزيع العينة، الميزانية مقابل القوة، مقارنة البدائل', roles: ['researcher', 'student', 'specialist'], ready: true },
     explore: { title: 'مستكشف الأدبيات والفرص', short: 'الأدبيات', say: 'أبحاث بروابطها، وفرص متراجعة بتاريخها', roles: ['researcher', 'student', 'specialist'], ready: true },
     cases: { title: 'محاكي الأخصائي', short: 'الحالات', say: 'احكي الحالة، وخد فروض وخطة تتأكد بيها', roles: ['specialist'], ready: true },
-    assistant: { title: 'المساعد الذكي', short: 'المساعد', say: 'اسأله عن بحثك، أو خلّيه يشتغل معاك خطوة خطوة', roles: null, ready: true }
+    assistant: { title: 'المساعد الذكي', short: 'المساعد', say: 'اسأله عن بحثك، أو خلّيه يشتغل معاك خطوة خطوة', roles: null, ready: true },
+    account: { title: 'حسابي', short: 'حسابي', say: '', roles: null, ready: true, hidden: true },
+    admin: { title: 'لوحة الإدارة', short: 'الإدارة', say: '', roles: null, ready: true, hidden: true }
   };
-  Object.keys(MODS).forEach(function (k) { if (MODS[k].ready) NAV.splice(NAV.length - 1, 0, [k, MODS[k].title, MODS[k].roles, MODS[k].short]); });
+  Object.keys(MODS).forEach(function (k) { if (MODS[k].ready && !MODS[k].hidden) NAV.splice(NAV.length - 1, 0, [k, MODS[k].title, MODS[k].roles, MODS[k].short]); });
   var MOD_VIEWS = {}, MOD_LOADING = {};
   function loadMod(name, done) {
     if (MOD_VIEWS[name]) return done(true);
@@ -128,7 +171,9 @@
   }
   var TAB_MAX = 5;
   function drawNav(route) {
-    var items = NAV.filter(function (n) { return !n[2] || !S.role || n[2].indexOf(S.role) > -1; });
+    var on = acctOn(), w = who();
+    var items = on ? NAV.filter(function (n) { return can(n[0]); }) : NAV.filter(function (n) { return !n[2] || !S.role || n[2].indexOf(S.role) > -1; });
+    if (on && w.admin) items = items.concat([['admin', MODS.admin.title, null, MODS.admin.short]]);
     function link(n, short) {
       var badge = !short && n[0] === 'projects' && S.projects.length ? '<span class="count num">' + S.projects.length + '</span>' : '';
       return '<a href="#' + n[0] + '"' + (route === n[0] ? ' aria-current="page"' : '') + '>' + ic(n[0]) + '<span>' + (short ? n[3] : n[1]) + '</span>' + badge + '</a>';
@@ -143,9 +188,22 @@
     tabs.className = 'tabs n' + (shown.length + (rest.length ? 1 : 0));
     var mb = document.getElementById('moreBtn');
     if (mb) mb.addEventListener('click', function () { var pop = document.getElementById('morePop'); pop.hidden = !pop.hidden; mb.setAttribute('aria-expanded', String(!pop.hidden)); });
-    document.getElementById('roleBtn').innerHTML = ic('user') + '<span>' + (S.role ? 'أنا: ' + ROLES[S.role] : 'اختار دورك') + '</span>';
+    drawAcct();
+    var fab = $('.assist-fab'); if (fab) fab.hidden = !can('assistant');
+    var fn = document.getElementById('footNote');
+    if (fn) fn.textContent = on && w.signedIn ? 'بياناتك محفوظة في حسابك وعلى الجهاز ده. إدارة المنصة تقدر تطّلع عليها للإشراف والدعم. الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.' : on ? 'من غير حساب، اللي بتعمله في المكتبة والأدوات بيتحفظ على الجهاز ده بس. الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.' : 'بياناتك هنا محفوظة على جهازك ده بس لحد ما نفعّل الحسابات. الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.';
     document.getElementById('skipBtn').hidden = !(route === 'home' && !S.role && !introSeen());
     drawTheme();
+  }
+  /* The account chip: role and sync state when signed in, «ادخل» for guests, the role picker in device-only mode. */
+  var SYNC_SAY = { idle: 'متزامن', ok: 'متزامن مع حسابك', pending: 'فيه تغييرات هتترفع', saving: 'بيترفع دلوقتي', offline: 'من غير نت: محفوظ على الجهاز', error: 'مقدرناش نرفع: محفوظ على الجهاز', paused: 'مستني اختيارك' };
+  function drawAcct() {
+    var b = document.getElementById('roleBtn'), w = who();
+    if (w.mode !== 'on') { b.innerHTML = ic('user') + '<span>' + (S.role ? 'أنا: ' + ROLES[S.role] : 'اختار دورك') + '</span>'; b.removeAttribute('aria-label'); b.title = ''; return; }
+    if (!w.signedIn) { b.innerHTML = ic('user') + '<span>ادخل</span>'; b.setAttribute('aria-label', 'ادخل أو اعمل حساب'); b.title = ''; return; }
+    var sy = window.HubAccounts.sync(), k = sy.online ? sy.state : 'offline', say = SYNC_SAY[k] || '';
+    b.innerHTML = ic('user') + '<span>' + (w.incomplete ? 'كمّل تسجيلك' : (w.role ? ROLES[w.role] : 'حسابي')) + '</span><i class="sync-dot s-' + k + '" aria-hidden="true"></i>';
+    b.setAttribute('aria-label', 'حسابي' + (w.role ? '، ' + ROLES[w.role] : '') + '. ' + say); b.title = say;
   }
   function drawTheme() {
     var b = document.getElementById('themeBtn'), toDark = theme !== 'dark', label = toDark ? 'الوضع الداكن' : 'الوضع الفاتح';
@@ -154,6 +212,7 @@
   }
   function calm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   document.getElementById('roleBtn').addEventListener('click', function () {
+    if (acctOn()) { location.hash = '#account'; return; }
     var c = document.getElementById('choose');
     if (c) c.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); else location.hash = '#role';
   });
@@ -296,8 +355,8 @@
     ['specialist', 'أخصائي', 'بتتابع حالات أو أطفال، وعاوز أنشطة وخطط متابعة مبنية على أساس علمي.', 'sun', 'rings'],
     ['parent', 'ولي أمر', 'عاوز أنشطة تنمّي قدرات ابنك أو بنتك (من أولى لسادسة ابتدائي) وتتابع تقدّمه.', 'mint', 'toys']
   ];
-  function roleChoices() {
-    return '<div class="choices">' + ROLE_CARDS.map(function (c, i) {
+  function roleChoices(only) {
+    return '<div class="choices">' + ROLE_CARDS.filter(function (c) { return !only || only.indexOf(c[0]) > -1; }).map(function (c, i) {
       var on = S.role === c[0];
       return '<button class="choice c-' + c[3] + (on ? ' on' : '') + '" type="button" data-role="' + c[0] + '" data-d="' + (i * 80) + '" aria-pressed="' + on + '"><span class="choice-art">' + motif(c[4]) + '</span><span class="choice-name">' + c[1] + '</span><span class="choice-say">' + c[2] + '</span>' + (on ? '<span class="choice-on">' + ic('check') + 'اختيارك الحالي</span>' : '') + '</button>';
     }).join('') + '</div>';
@@ -305,6 +364,13 @@
   function bindRoles() {
     $$('[data-role]', main).forEach(function (b) {
       b.addEventListener('click', function (e) {
+        var w = who(), role = b.getAttribute('data-role');
+        if (w.mode === 'on') {
+          if (!w.signedIn || w.incomplete) location.hash = '#account/join/' + role;
+          else if (w.roles.indexOf(role) > -1) { window.HubAccounts.switchRole(role); goHome(); }
+          else location.hash = '#account/add/' + role;
+          return;
+        }
         S.role = b.getAttribute('data-role'); save();
         var at = location.hash;
         if (window.HubMotion && window.HubMotion.flood && !calm()) window.HubMotion.flood(b, e, function () { if (location.hash !== at) return; if ((at || '#home') === '#home') route(); else location.hash = '#home'; });
@@ -315,7 +381,14 @@
   function goHome() { if ((location.hash || '#home') === '#home') go(); else location.hash = '#home'; }
 
   V.role = function () {
-    main.innerHTML = '<header class="head"><h1 class="mega" data-reveal="words">إنت مين؟</h1><p class="lead">اختيارك بيحدد الأقسام اللي تظهر لك. تقدر تغيّره في أي وقت.</p></header>' + roleChoices();
+    var w = who();
+    if (w.mode === 'on' && w.signedIn && !w.incomplete) {
+      var add = w.roles.indexOf('parent') > -1 ? [] : PROS.filter(function (r) { return w.roles.indexOf(r) < 0; });
+      main.innerHTML = '<header class="head"><h1 class="mega" data-reveal="words">بدّل دورك</h1><p class="lead">الأدوار اللي في حسابك بس. كل دور بيفتح الأقسام بتاعته.</p></header>' + roleChoices(w.roles) +
+        (add.length ? '<p class="row role-add">' + add.map(function (r) { return '<a class="btn" href="#account/add/' + r + '">' + ic('plus') + 'ضيف دور ' + ROLES[r] + '</a>'; }).join('') + '</p>' : '');
+      bindRoles(); return;
+    }
+    main.innerHTML = '<header class="head"><h1 class="mega" data-reveal="words">إنت مين؟</h1><p class="lead">' + (w.mode === 'on' ? 'لكل دور تسجيل خاص بيه، وكل حساب بيشوف الأقسام بتاعته بس.' : 'اختيارك بيحدد الأقسام اللي تظهر لك. تقدر تغيّره في أي وقت.') + '</p></header>' + roleChoices();
     bindRoles();
   };
 
@@ -419,7 +492,7 @@
   function soonTile() {
     var later = Object.keys(MODS).filter(function (k) { return !MODS[k].ready; }).map(function (k) { return [MODS[k].title, MODS[k].say]; });
     later.push(['التوجيه المهني والبورتفوليو', 'ميولك، مساراتك، وملف إنجازاتك']);
-    var open = Object.keys(MODS).filter(function (k) { var m = MODS[k]; return m.ready && (!m.roles || !S.role || m.roles.indexOf(S.role) > -1); });
+    var open = Object.keys(MODS).filter(function (k) { var m = MODS[k]; return m.ready && !m.hidden && (acctOn() ? can(k) && (k !== 'assistant' || who().role !== 'parent') : (!m.roles || !S.role || m.roles.indexOf(S.role) > -1)); });
     var look = { theories: ['violet', 'rosette'], kids: ['mint', 'toys'], decide: ['coral', 'rings'], explore: ['night', 'star'], assistant: ['sun', 'star'] };
     return (open.length ? '<section class="mods" data-d="380"><h2>أقسام المنصة</h2><ul>' + open.map(function (k, i) { var lk = look[k] || [['lilac', 'sun', 'coral', 'violet'][i % 4], ['star', 'rosette', 'rings'][i % 3]]; return '<li><a class="mod m-' + lk[0] + '" href="#' + k + '" data-glow><span class="mod-art">' + motif(lk[1]) + '</span><strong>' + MODS[k].title + '</strong><small>' + MODS[k].say + '</small></a></li>'; }).join('') + '</ul></section>' : '') +
       '<section class="soon" data-d="420"><h2>قريباً</h2><ul>' + later.map(function (c) { return '<li><strong>' + c[0] + '</strong><small>' + c[1] + '</small></li>'; }).join('') + '</ul></section>';
@@ -459,13 +532,15 @@
       marquee(false) + '<div class="story"><div class="stage">' + morphStage() + '</div>' + ch.map(function (c, i) {
         return '<section class="scene ch ch' + (i + 1) + '"><div class="ch-in"><div class="ch-glyph rv">' + motif(c[3]) + '</div><p class="ch-no num rv">' + pad2(i + 1) + '</p><h2 class="ch-word rv"><span class="wm"><span>' + c[0] + '</span></span></h2><p class="ch-say rv">' + c[1] + '</p><ol class="ch-q">' + c[2].map(function (q) { return '<li class="rv"><span class="num">' + pad2(q + 1) + '</span>' + QUESTIONS[q] + '</li>'; }).join('') + '</ol></div></section>';
       }).join('') + '</div>' + marquee(true) +
-      '<section class="scene s5" id="choose"><h2 class="s5-title">إنت مين؟</h2><p class="s5-lead">اختيارك بيحدد الأقسام اللي تظهر لك. تقدر تغيّره في أي وقت.</p>' + roleChoices() + '</section></div>';
+      '<section class="scene s5" id="choose"><h2 class="s5-title">إنت مين؟</h2><p class="s5-lead">' + (acctOn() ? 'لكل دور تسجيل خاص بيه. اختار دورك وابدأ حسابك.' : 'اختيارك بيحدد الأقسام اللي تظهر لك. تقدر تغيّره في أي وقت.') + '</p>' + roleChoices() + '</section></div>';
   }
   function introSeen() { try { return localStorage.getItem(INTRO_KEY) === '1'; } catch (e) { return introSeen.mem; } }
   function setIntro(v) { introSeen.mem = v; try { if (v) localStorage.setItem(INTRO_KEY, '1'); else localStorage.removeItem(INTRO_KEY); } catch (e) {} }
 
   V.home = function () {
-    var r = S.role, h = '', works = !r || r === 'researcher' || r === 'student' || r === 'specialist', kids = !r || r === 'parent' || r === 'specialist';
+    var w = who(), on = w.mode === 'on';
+    if (on && (!w.signedIn || w.incomplete) && (introSeen() || w.signedIn)) return guestHome(w);
+    var r = on ? w.role : S.role, h = '', works = !r || r === 'researcher' || r === 'student' || r === 'specialist', kids = !r || r === 'parent' || r === 'specialist';
     var p = works ? latest() : null;
     if (!r && !introSeen()) {
       main.innerHTML = welcome();
@@ -483,13 +558,51 @@
     } else if (p) {
       var left = STEPS.length - progress(p);
       t = left ? 'فاضل لك <em class="num">' + plural(left, 'جزء واحد', 'جزئين', 'أجزاء', 'جزء') + '</em> وتكمّل خطة بحثك' : 'خطة بحثك <em>اكتملت</em>';
-      lead = 'عندك ' + plural(S.projects.length, 'مشروع واحد', 'مشروعين', 'مشاريع', 'مشروع') + ' على الجهاز ده.';
+      lead = 'عندك ' + plural(S.projects.length, 'مشروع واحد', 'مشروعين', 'مشاريع', 'مشروع') + (on ? ' في حسابك.' : ' على الجهاز ده.');
     } else { t = 'ابدأ مشروعك <em>البحثي الأول</em>'; lead = 'هنمشي معاك خطوة خطوة، من السؤال لخطة التحليل.'; }
     h += '<header class="head dash-head"><canvas class="aurora" data-aurora aria-hidden="true"></canvas><h1 class="mega" data-reveal="words">' + t + '</h1><p class="lead">' + lead + '</p>' + (r ? '' : '<p class="row dash-cta"><a class="btn primary big mag" href="#role">ابدأ: اختار دورك</a><button class="btn" type="button" id="replayIntro">شوف المقدمة</button></p>') + '</header>';
-    h += '<div class="bento b-' + (r || 'guest') + '">' + (works ? skyTile(p) + guideTile(p) + skillsTile() : '') + (kids ? kidsTile(r) : '') + labsTile() + soonTile() + '</div>';
+    h += '<div class="bento b-' + (r || 'guest') + '">' + (works ? skyTile(p) + guideTile(p) + skillsTile() : '') + (kids ? kidsTile(r) : '') + (on && r === 'parent' ? '' : labsTile()) + soonTile() + '</div>';
     main.innerHTML = h;
     var nb = $('#homeNew'); if (nb) nb.addEventListener('click', newProject);
     var rp = $('#replayIntro'); if (rp) rp.addEventListener('click', function () { setIntro(false); go(); });
+  };
+
+  /* Home for visitors without an account (accounts active): public areas, and one way in per role. */
+  function guestHome(w) {
+    var h = '<header class="head dash-head"><canvas class="aurora" data-aurora aria-hidden="true"></canvas><h1 class="mega" data-reveal="words">' + (w.signedIn ? 'كمّل <em>تسجيلك</em>' : 'من القدرة <em>للإنجاز</em>') + '</h1><p class="lead">' +
+      (w.signedIn ? 'اختار دورك وكمّل بياناتك، وبعدها هتلاقي أقسامك هنا.' : 'المكتبة وأدوات القرار والأدبيات مفتوحة من غير حساب. مشروعك وأولادك وحالاتك محتاجين حساب على مقاس دورك.') + '</p>' +
+      '<p class="row dash-cta">' + (w.signedIn ? '<a class="btn primary big mag" href="#account">كمّل التسجيل</a>' : '<a class="btn primary big mag" href="#account/join">اعمل حسابك</a><a class="btn" href="#account/signin">عندي حساب</a>') + (w.signedIn ? '' : '<button class="btn" type="button" id="replayIntro">شوف المقدمة</button>') + '</p></header>';
+    h += '<section class="guest-roles" data-d="60"><h2 class="sec-t">كل دور ليه تسجيل وأقسام</h2>' + roleChoices() + '</section>';
+    h += '<div class="bento b-guest">' + labsTile() + soonTile() + '</div>';
+    main.innerHTML = h; bindRoles();
+    var rp = $('#replayIntro'); if (rp) rp.addEventListener('click', function () { setIntro(false); go(); });
+  }
+
+  /* A deep link outside this account's area: say why, and what to do. The address stays, so signing in returns here. */
+  V.blocked = function (key) {
+    var w = who(), need = ACCESS[key] || [], hold = w.roles || [], h, act = '';
+    var proNeed = PROS.filter(function (r) { return need.indexOf(r) > -1; });
+    try { sessionStorage.setItem('hub-next', location.hash); } catch (e) {}
+    var lead;
+    if (!w.signedIn) {
+      var sug = need.indexOf('parent') > -1 && proNeed.length === 1 ? 'parent' : proNeed[0] || '';
+      lead = 'الصفحة دي شخصية، ومحتاجة حساب علشان بياناتها تبقى ليك إنت بس.';
+      act = '<a class="btn primary" href="#account/signin">ادخل</a><a class="btn" href="#account/join' + (sug ? '/' + sug : '') + '">اعمل حساب</a>';
+    } else if (w.incomplete) { lead = 'كمّل تسجيلك الأول، وبعدها الصفحة هتفتح لو تخص دورك.'; act = '<a class="btn primary" href="#account">كمّل التسجيل</a>'; }
+    else if (key === 'admin' || key === 'explore/manage') { lead = 'الصفحة دي لإدارة المنصة بس.'; act = '<a class="btn primary" href="#home">رجوع للرئيسية</a>'; }
+    else if (w.role === 'parent') {
+      lead = 'حسابك حساب ولي أمر، ومخصص لمتابعة أولادك: أولادي، أنشطتهم، والكلام مع الأخصائي. لو بتشتغل كمان كباحث أو أخصائي أو طالب، اعمل حساب تاني بإيميل مختلف.';
+      act = '<a class="btn primary" href="#home">رجوع للرئيسية</a><a class="btn" href="#family">أولادي</a>';
+    } else {
+      var have = proNeed.filter(function (r) { return hold.indexOf(r) > -1; });
+      if (have.length) { lead = 'الصفحة دي لدور ' + ROLES[have[0]] + '، وده موجود في حسابك. بدّل له وكمّل.'; act = '<button class="btn primary" type="button" data-switch="' + have[0] + '">بدّل لدور ' + ROLES[have[0]] + '</button>'; }
+      else if (proNeed.length) { lead = 'الصفحة دي لدور ' + proNeed.map(function (r) { return ROLES[r]; }).join(' أو ') + '. تقدر تضيف الدور ده لحسابك بتسجيل قصير.'; act = '<a class="btn primary" href="#account/add/' + proNeed[0] + '">ضيف دور ' + ROLES[proNeed[0]] + '</a>'; }
+      else { lead = 'الصفحة دي لولي الأمر. حساب ولي الأمر منفصل وبإيميل خاص بيه.'; act = ''; }
+      act += '<a class="btn" href="#home">رجوع للرئيسية</a>';
+    }
+    h = '<section class="blocked"><svg class="blocked-art" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false"><circle class="bl-ring" r="52"/><circle class="bl-ring b2" r="36"/><use href="#star4" x="-14" y="-14" width="28" height="28"/></svg><div><h1>الصفحة دي مش ضمن حسابك</h1><p class="lead">' + lead + '</p><p class="row">' + act + '</p></div></section>';
+    main.innerHTML = h;
+    $$('[data-switch]', main).forEach(function (b) { b.addEventListener('click', function () { window.HubAccounts.switchRole(b.getAttribute('data-switch')); route(); }); });
   };
 
   V.labs = function () {
@@ -1012,6 +1125,8 @@
       S.kids.push({ id: uid(), guardian: g, child: c, age: a, grade: gr, date: today(), consent: 'v1' });
       save(); V.family(); toast('اتسجّل');
     });
+    var w = who();
+    if (w.mode === 'on' && w.signedIn && (w.role === 'parent' || w.role === 'specialist')) loadMod('account', function (ok) { if (ok && window.HubAccountUI && (location.hash || '').slice(1).split('/')[0] === 'family') window.HubAccountUI.family(main); });
   };
 
   /* ---------- router ---------- */
@@ -1022,7 +1137,8 @@
     touch.after = null;
     document.body.classList.remove('is-intro');
     document.body.classList.toggle('on-assistant', r === 'assistant' || r === 'kids');
-    if (MODS[r]) modView(r, parts[1], parts[2]); else V[r](parts[1], parts[2]);
+    if (!can(location.hash || '#home')) V.blocked(accessKey(location.hash));
+    else if (MODS[r]) modView(r, parts[1], parts[2]); else V[r](parts[1], parts[2]);
     drawNav(r === 'project' ? 'projects' : r);
     document.title = BRAND + ' — منصة البحث وتنمية القدرات';
     if (route.ready) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
@@ -1041,7 +1157,7 @@
     if (window.HubMotion) window.HubMotion.after(main, r);
   }
   /* Route changes cross-fade through the View Transitions API where it exists; otherwise they are instant. */
-  var ORDER = ['home', 'projects', 'project', 'profile', 'family', 'theories', 'kids', 'decide', 'explore', 'assistant', 'labs', 'role'];
+  var ORDER = ['home', 'projects', 'project', 'profile', 'family', 'theories', 'kids', 'decide', 'explore', 'assistant', 'labs', 'role', 'account', 'admin'];
   function rank(hash) { var a = (hash || '#home').slice(1).split('/'), i = ORDER.indexOf(a[0]); if (i < 0) i = 0; if (a[0] === 'project') i += (STEPS.map(function (x) { return x[0]; }).indexOf(a[2]) + 2) / 100; return i; }
   var lastRank = rank(location.hash);
   function go() {
@@ -1054,8 +1170,20 @@
     register: function (name, fn) { if (MODS[name]) MOD_VIEWS[name] = fn; },
     data: function (name) { if (!S.mods || typeof S.mods !== 'object') S.mods = {}; if (!S.mods[name]) S.mods[name] = {}; return S.mods[name]; },
     state: function () { return S; }, save: save, esc: esc, $: $, $$: $$, toast: toast, ic: ic, field: field, sel: sel, opts: opts,
-    loadMod: loadMod, uid: uid, today: today, plural: plural, calm: calm, labs: LABS, go: function (hash) { location.hash = hash; }
+    loadMod: loadMod, uid: uid, today: today, plural: plural, calm: calm, labs: LABS, go: function (hash) { location.hash = hash; },
+    can: can, who: who, roles: ROLES, adminRoles: ADMIN_ROLES, fmtDate: fmtDate, ACCESS: ACCESS
   };
+  /* Accounts (hub/accounts.js): sign-in state, cloud copy, links. Absent or inactive, the hub runs on this device only. */
+  var lastWho = '';
+  function whoKey() { var w = who(); return [w.mode, w.signedIn, w.uid, w.role, w.admin, w.incomplete, w.verified, (w.roles || []).join()].join('|'); }
+  function editing() { var a = document.activeElement; return !!(a && main.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+  if (window.HubAccounts) window.HubAccounts.init({
+    state: function () { return S; }, persist: persist, toast: toast, loadMod: loadMod,
+    changed: function () { var k = whoKey(); if (k === lastWho) { drawAcct(); return; } lastWho = k; if (route.ready) route(); },
+    refresh: function (force) { if (force || !editing()) route(); else drawAcct(); },
+    sync: function () { drawAcct(); }
+  });
+  lastWho = whoKey();
   /* Floating launcher: opens the assistant as a panel over the current page. */
   (function () {
     var fab = document.createElement('button');

@@ -444,3 +444,5 @@ button.mcases-cell:focus-visible{outline:2px solid var(--focus);outline-offset:2
 .mcases-q-en{font-family:ui-monospace,monospace;font-size:.92rem;padding:2px 8px;border-radius:6px;background:var(--surface-2);overflow-wrap:anywhere}
 .mcases-impl .fld{margin-top:16px}
 .mcases-impl textarea{min-height:84px}
+.mcases-link{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.mcases-link h3{margin:0 0 6px;font-size:1.05rem}

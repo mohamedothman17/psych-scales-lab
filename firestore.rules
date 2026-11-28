@@ -311,7 +311,7 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       allow delete: if hubAdmin(['owner']);
 
-      // what the parent hands to the specialist: the child's record, the activity log, and narratives the parent sends
+      // what the parent hands to the specialist: 'record' (the child and the narratives the parent sends) and 'activity' (the play log)
       match /child/{doc} {
         allow read: if signedIn() && (
             request.auth.uid == linkDoc(id).parentUid
@@ -320,7 +320,7 @@ service cloud.firestore {
           || (hubAdmin(['owner']) && audited(linkDoc(id).parentUid));
         allow create, update: if signedIn() && request.auth.uid == linkDoc(id).parentUid && linkDoc(id).status == 'active'
           && (doc == 'activity' ? 'activity' in linkDoc(id).scopes : 'record' in linkDoc(id).scopes)
-          && (doc in ['record', 'activity'] || doc.matches('^acc-[a-z0-9]{4,32}$'))
+          && doc in ['record', 'activity']
           && request.resource.data.keys().hasOnly(['v', 'data', 'at'])
           && request.resource.data.v == 1 && isStr(request.resource.data.data, 200000)
           && request.resource.data.at == request.time;
@@ -359,9 +359,9 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // ---- a public, empty document the hub reads to learn whether these rules are published ----
+    // ---- an always-empty public collection: listing it tells the hub these rules are published (nobody can write here) ----
     match /hubMeta/{id} {
-      allow get: if id == 'probe';
+      allow list: if true;
     }
 
     // everything else is closed

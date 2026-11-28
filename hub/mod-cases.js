@@ -256,8 +256,8 @@
     var d = D(), waiting = d.accounts.filter(function (a) { return !a.used; }), msg = '';
     function draw() {
       var h = '<header class="head mcases-hero"><div><p class="mcases-kicker">محاكي الأخصائي للحالات الخاصة</p><h1 class="mega" data-reveal="words">احكي الحالة. <em>وافحص الفروض</em> قبل ما تحكم.</h1><p class="lead">اكتب اللي سمعته عن الطفل. هنطلّع العناصر المهمة، ونحط جنبها أكتر من تفسير، وخطط تتأكد بيها مين فيهم الأقرب.</p><p class="row"><a class="btn primary big" href="#cases/new" data-magnet>' + H.ic('plus') + 'حالة جديدة</a><a class="btn" href="#cases/train">حالات للتدريب</a></p></div>' + web() + '</header>' + disclaimer();
-      if (waiting.length) h += '<section class="mcases-wait"><h2>رواية ولي الأمر <span class="num">' + waiting.length + '</span></h2><ul>' + waiting.map(function (a) { return '<li><div><strong>' + esc(a.kid.n || 'طفل') + '</strong><span class="small muted"> · ' + (a.kid.a ? esc(a.kid.a) + ' سنين · ' : '') + esc(a.kid.g || '') + ' · ' + fmtD(a.date) + (a.src === 'import' ? ' · مستوردة' : '') + '</span><p class="small">' + esc(String(a.a.worry || '').slice(0, 110)) + '</p></div><span class="row"><button class="btn" type="button" data-act="acc2case" data-id="' + a.id + '">حوّلها لحالة</button><button class="btn icon" type="button" data-act="accdel" data-id="' + a.id + '" aria-label="امسح الرواية">' + H.ic('trash') + '</button></span></li>'; }).join('') + '</ul></section>';
-      h += '<div class="sec"><h2>الحالات</h2><span class="row">' + (d.cases.length > 1 ? '<a class="btn" href="#cases/study">ادرس مجموعة حالات</a>' : '') + '<button class="btn" type="button" data-act="imp-open" aria-expanded="' + (msg !== '' || vHome.imp ? 'true' : 'false') + '">استورد رواية ولي أمر</button></span></div>';
+      if (waiting.length) h += '<section class="mcases-wait"><h2>رواية ولي الأمر <span class="num">' + waiting.length + '</span></h2><ul>' + waiting.map(function (a) { return '<li><div><strong>' + esc(a.kid.n || 'طفل') + '</strong><span class="small muted"> · ' + (a.kid.a ? esc(a.kid.a) + ' سنين · ' : '') + esc(a.kid.g || '') + ' · ' + fmtD(a.date) + (a.src === 'import' ? ' · مستوردة' : a.src === 'link' ? ' · من حساب مربوط' : '') + '</span><p class="small">' + esc(String(a.a.worry || '').slice(0, 110)) + '</p></div><span class="row"><button class="btn" type="button" data-act="acc2case" data-id="' + a.id + '">حوّلها لحالة</button><button class="btn icon" type="button" data-act="accdel" data-id="' + a.id + '" aria-label="امسح الرواية">' + H.ic('trash') + '</button></span></li>'; }).join('') + '</ul></section>';
+      h += '<div class="sec"><h2>الحالات</h2><span class="row">' + (d.cases.length > 1 ? '<a class="btn" href="#cases/study">ادرس مجموعة حالات</a>' : '') + '<button class="btn" type="button" data-act="imp-open" aria-expanded="' + (msg !== '' || vHome.imp ? 'true' : 'false') + '">استورد رواية ولي أمر</button>' + (acctRole() === 'specialist' ? '<button class="btn" type="button" data-act="imp-link">من الحسابات المربوطة</button>' : '') + '</span></div>';
       if (vHome.imp) h += '<form class="card form mcases-imp" id="mcases-imp"><label for="imp-code">الصق الكود اللي بعته ولي الأمر</label><textarea id="imp-code" dir="ltr" placeholder="MLK1…"></textarea><label for="imp-file">أو افتح الملف (.json)</label><input type="file" id="imp-file" accept=".json,application/json"><p class="small err" role="alert" id="imp-err">' + esc(msg) + '</p><p class="form-end"><button class="btn primary" type="submit">استورد</button></p></form>';
       if (!d.cases.length) h += '<div class="empty mcases-empty">' + web() + '<p class="empty-t">لسه مفيش حالات</p><p>ابدأ بحالة جديدة، أو جرّب حالة تدريبية الأول.</p></div>';
       else h += '<ul class="mcases-list" data-stagger="60">' + d.cases.map(function (c, i) {
@@ -266,6 +266,7 @@
       }).join('') + '</ul>';
       paint(h, { click: function (act, t) {
         if (act === 'imp-open') { vHome.imp = !vHome.imp; msg = ''; draw(); refocus('#imp-code'); }
+        if (act === 'imp-link') acctUI(function (U) { U.pullNarratives(d, accParse).then(function (n) { if (n) H.save(); waiting = d.accounts.filter(function (a) { return !a.used; }); draw(); H.toast(n ? (n === 1 ? 'وصلت رواية واحدة' : 'وصل ' + n + ' روايات') : 'مفيش روايات جديدة من الحسابات المربوطة'); }, function () { H.toast('مقدرناش نوصل للحسابات المربوطة دلوقتي'); }); });
         if (act === 'acc2case') { var a = byId(d.accounts, t.getAttribute('data-id')); if (a) { var c = newCase({ code: 'حالة-' + (d.cases.length + 1), narr: '' }, a); H.go('#cases/c/' + c.id); } }
         if (act === 'accdel') { d.accounts = d.accounts.filter(function (a) { return a.id !== t.getAttribute('data-id'); }); H.save(); waiting = d.accounts.filter(function (a) { return !a.used; }); draw(); }
       }, submit: function () {
@@ -518,7 +519,11 @@
       body = '<h2>ورقة تسجيل: ' + esc(p.t) + '</h2><p>كود الحالة: ' + esc(c.code) + ' · المدة: ' + p.days + ' يوم · اللي بيسجّل: ____________</p><p class="small">' + esc(p.limits) + '</p><h3>هتسجّل إيه</h3><ul>' + p.rec.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul><table class="mcases-sheet"><thead><tr>' + p.sheet.map(function (s) { return '<th>' + esc(s) + '</th>'; }).join('') + '</tr></thead><tbody>' + new Array(13).join('<tr>' + p.sheet.map(function () { return '<td></td>'; }).join('') + '</tr>') + '</tbody></table><h3>جدول القرار</h3><table class="mcases-sumt"><thead><tr><th>لو لقيت</th><th>يبقى</th></tr></thead><tbody>' + p.rows.map(function (r) { return '<tr><td>' + esc(r.f) + '</td><td>' + (Object.keys(r.e).map(function (k) { return '«' + esc(byId(K.HYPS, k).t) + '» ' + (r.e[k] > 0 ? 'أقوى' : 'أضعف'); }).join('، ') || 'ما بتغيّرش العدّ') + '. ' + esc(r.s) + '</td></tr>'; }).join('') + '</tbody></table>';
     } else if ((kind === 'progress' || kind === 'family') && window.HubCasesProgress) { body = window.HubCasesProgress(API).report(c, kind); back = '#cases/c/' + c.id + '.sess'; }
     else body = summaryHtml(c);
-    paint('<p class="row mcases-pbar"><a class="btn" href="' + back + '">رجوع</a><button class="btn primary" type="button" data-act="print">' + H.ic('print') + 'اطبع</button></p><div class="printout mcases-print">' + body + '<p class="small mcases-pfoot">' + (kind === 'family' ? 'اتعمل على منصة OSMO.' : 'اتعمل على منصة OSMO. أداة مساعدة للأخصائي، مش تشخيص.') + '</p></div>', { click: function (act) { if (act === 'print') window.print(); } });
+    var toParent = kind === 'family' && acctRole() === 'specialist';
+    paint('<p class="row mcases-pbar"><a class="btn" href="' + back + '">رجوع</a><button class="btn primary" type="button" data-act="print">' + H.ic('print') + 'اطبع</button>' + (toParent ? '<button class="btn" type="button" data-act="to-parent">ابعت لحساب ولي الأمر</button>' : '') + '</p><div class="printout mcases-print">' + body + '<p class="small mcases-pfoot">' + (kind === 'family' ? 'اتعمل على منصة OSMO.' : 'اتعمل على منصة OSMO. أداة مساعدة للأخصائي، مش تشخيص.') + '</p></div>', { click: function (act) {
+      if (act === 'print') window.print();
+      if (act === 'to-parent') acctUI(function (U) { U.shareReport($('.mcases-print', main), 'متابعة ' + c.code + ' · ' + H.today()); });
+    } });
   }
 
   /* ---------- training ---------- */
@@ -565,9 +570,13 @@
     changes: ['فيه حاجة اتغيرت قريب في البيت أو المدرسة؟', 'مولود جديد، نقل، سفر، مدرّس جديد، مشكلة مع زمايله…', 'تغييرات قريبة'],
     hope: ['نفسك إيه يتغير؟', 'لو الأمور اتحسنت، هتعرف منين؟', 'اللي ولي الأمر نفسه يتغير']
   };
+  /* Accounts (when active): the same narrative can also travel through a parent-specialist link. */
+  function acctRole() { var w = H.who ? H.who() : null; return w && w.mode === 'on' && w.signedIn ? w.role : ''; }
+  function acctUI(cb) { H.loadMod('account', function (ok) { if (ok && window.HubAccountUI) cb(window.HubAccountUI); else H.toast('الحسابات مش متاحة دلوقتي'); }); }
   function shareBox(acc) {
     var code = accCode(acc);
-    return '<section class="mcases-share" id="mcases-share"><h2>اتحفظت. شكرًا ليك.</h2><p>لو الأخصائي بيستخدم نفس الجهاز ده، هيلاقيها عنده على طول. ولو على جهاز تاني، ابعت له الكود ده.</p><label for="sh-code">الكود</label><textarea id="sh-code" readonly dir="ltr">' + esc(code) + '</textarea><p class="row"><button class="btn primary" type="button" data-act="copy">انسخ الكود</button><button class="btn" type="button" data-act="file">' + H.ic('download') + 'نزّل ملف</button>' + (navigator.share ? '<button class="btn" type="button" data-act="share">ابعت للأخصائي</button>' : '') + '</p><p class="small muted">الكود فيه اللي كتبته، واسم الدلع أو الاسم الأول، والسن والصف بس. مفيهوش اسمك ولا أي بيانات تانية.</p></section>';
+    return '<section class="mcases-share" id="mcases-share"><h2>اتحفظت. شكرًا ليك.</h2><p>لو الأخصائي بيستخدم نفس الجهاز ده، هيلاقيها عنده على طول. ولو على جهاز تاني، ابعت له الكود ده.</p><label for="sh-code">الكود</label><textarea id="sh-code" readonly dir="ltr">' + esc(code) + '</textarea><p class="row"><button class="btn primary" type="button" data-act="copy">انسخ الكود</button><button class="btn" type="button" data-act="file">' + H.ic('download') + 'نزّل ملف</button>' + (navigator.share ? '<button class="btn" type="button" data-act="share">ابعت للأخصائي</button>' : '') + '</p><p class="small muted">الكود فيه اللي كتبته، واسم الدلع أو الاسم الأول، والسن والصف بس. مفيهوش اسمك ولا أي بيانات تانية.</p>' +
+      (acctRole() === 'parent' ? '<div class="mcases-link"><h3>اربط بالحساب</h3><p>لو طفلك مربوط بحساب أخصائي (من صفحة «أولادي»)، تقدر تبعت الرواية على حسابه على طول من غير كود.</p><p class="row"><button class="btn" type="button" data-act="via-link">ابعت لحساب الأخصائي</button><a class="btn" href="#family">الربط بالأخصائي</a></p></div>' : '') + '</section>';
   }
   function vParent(kidId) {
     var S = H.state(), d = D(), kids = S.kids || [], kid = byId(kids, kidId) || kids[0], saved = null;
@@ -596,6 +605,7 @@
         if (act === 'copy') { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { H.toast('اتنسخ الكود'); }, function () { $('#sh-code').select(); H.toast('حدّد الكود وانسخه يدوي'); }); else { $('#sh-code').select(); H.toast('حدّد الكود وانسخه يدوي'); } }
         if (act === 'file') download('parent-account-' + saved.date + '.json', JSON.stringify(accPayload(saved)), 'application/json');
         if (act === 'share') navigator.share({ title: 'رواية ولي الأمر', text: code }).catch(function () {});
+        if (act === 'via-link') acctUI(function (U) { U.sendNarrative(saved).then(function (r) { H.toast(r.none ? 'طفلك لسه مش مربوط بحساب أخصائي. اربطه من صفحة «أولادي».' : 'اتبعتت لحساب الأخصائي'); }, function () { H.toast('مقدرناش نبعتها دلوقتي. الكود لسه شغّال.'); }); });
       } });
     }
     draw();

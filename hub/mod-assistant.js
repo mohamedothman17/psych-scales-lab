@@ -48,6 +48,7 @@
   /* What actually runs: a model mode needs both its settings and the user's consent. */
   function mode() {
     var c = D().cfg, m = c.mode || (siteBase() ? 'worker' : 'offline');
+    if (H.can && !H.can('assistant/online')) return 'offline';   /* visitors without an account: offline mode only */
     if (m === 'worker' && !/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)/.test(baseUrl())) return 'offline';
     if (m === 'byok' && !getKey()) return 'offline';
     return m;

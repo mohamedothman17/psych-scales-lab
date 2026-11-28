@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' https://api.openalex.org https://generativelanguage.googleapis.com https://api.anthropic.com; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' https://api.openalex.org https://generativelanguage.googleapis.com https://api.anthropic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseapp.com; base-uri 'self'; form-action 'self'">
 <title>OSMO — منصة البحث وتنمية القدرات</title>
 <meta name="description" content="منصة عربية للباحث والأخصائي وولي الأمر: مشروعك البحثي من السؤال للتحليل، ومتابعة نمو الأطفال بأنشطة مبنية على نظريات علم النفس.">
 <meta name="theme-color" content="#0c032c">
@@ -42,7 +42,7 @@
 <div class="page">
   <main id="main" tabindex="-1"></main>
   <footer class="foot">
-    <p>بياناتك هنا محفوظة على جهازك ده بس لحد ما نفعّل الحسابات. الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.</p>
+    <p id="footNote">بياناتك هنا محفوظة على جهازك ده بس لحد ما نفعّل الحسابات. الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.</p>
     <p><a href="https://mohamedothman17.github.io/psych-scales-lab/">معمل القياس النفسي</a> · <a href="https://mohamedothman17.github.io/psych-stats-lab/">معمل الإحصاء النفسي</a></p>
   </footer>
 </div>
@@ -50,6 +50,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="../vendor/anim/gsap.min.js" defer></script>
 <script src="motion.js" defer></script>
+<script src="../firebase-config.js" defer></script>
+<script src="accounts-config.js" defer></script>
+<script src="accounts.js" defer></script>
 <script src="hub.js" defer></script>
 </body>
 </html>

@@ -445,9 +445,21 @@
     for (var i = 0; i < req.length; i++) if (a[req[i]] == null || a[req[i]] === '') return req[i];
     return t.check ? t.check(a) : '';
   }
+  /* Each tool is allowed only where its page is (Hub.can, the hub's access table). Tools not listed read public knowledge. */
+  var NEEDS = { get_state: 'projects', create_project: 'projects', set_project_field: 'projects', add_variable: 'projects', add_reading: 'explore', draft_abc: 'cases', draft_5ps: 'cases', search_theories: 'theories' };
+  function allowed(name, a) {
+    if (!H.can) return true;
+    if (name === 'open_section') { var p = a && a.project ? findProject(a.project) : null; return H.can(p ? '#project/' + p.id : '#' + ((a && a.section) || 'home')); }
+    return !NEEDS[name] || H.can(NEEDS[name]);
+  }
+  function notAllowed() {
+    var w = H.who ? H.who() : {};
+    return { ok: false, say: w.mode === 'on' && !w.signedIn ? 'دي محتاجة حساب. ادخل أو اعمل حساب من «حسابي»، وبعدها أقدر أعملها معاك.' : 'دي مش ضمن حسابك، فمش هقدر أعملها من هنا.', data: { error: 'not_allowed' } };
+  }
   function runTool(name, args) {
     var t = BY[name]; if (!t) return Promise.resolve({ ok: false, say: 'الأداة دي مش موجودة.', data: { error: 'unknown_tool' } });
     var bad = validate(t, args); if (bad) return Promise.resolve({ ok: false, say: 'ناقص أو غلط: ' + bad, data: { error: 'invalid_' + bad } });
+    if (!allowed(name, args)) return Promise.resolve(notAllowed());
     try { return Promise.resolve(t.run(args)); } catch (e) { return Promise.resolve({ ok: false, say: 'حصلت مشكلة وأنا بنفّذ.', data: { error: 'failed' } }); }
   }
 
@@ -725,7 +737,7 @@
     not_configured: 'لسه مفيش خادم أو مفتاح متسجل في الإعدادات.',
     unknown: 'حصلت مشكلة مش متوقعة مع النموذج.'
   };
-  function toolSpecs() { return TOOLS.map(function (t) { return { name: t.name, description: t.description, parameters: t.parameters }; }); }
+  function toolSpecs() { return TOOLS.filter(function (t) { return !NEEDS[t.name] || !H.can || H.can(NEEDS[t.name]); }).map(function (t) { return { name: t.name, description: t.description, parameters: t.parameters }; }); }
   function fail(code, extra) { var e = new Error(code); e.code = ERR[code] ? code : 'unknown'; e.say = ERR[e.code]; if (extra) e.extra = extra; return e; }
 
   /* One round with the configured endpoint. onDelta receives text as it streams. Resolves { text, calls, meta }. */
