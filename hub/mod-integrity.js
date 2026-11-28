@@ -456,7 +456,7 @@
     var M = ses.M, key = (H.data('explore') || {}).key || '';
     var list = M.refs.map(function (r) {
       var v = ses.V[r.i], st = v ? VST[v.status] || VST.error : null;
-      var cites = r.cited.length ? '<span class="num">' + r.cited.length + '</span> استشهاد' : r.near.length ? 'السنة مختلفة في النص' : 'مش مستشهد بيه';
+      var cites = r.cited.length ? esc(pl(r.cited.length, 'استشهاد واحد', 'استشهادين', 'استشهادات', 'استشهاد')) : r.near.length ? 'السنة مختلفة في النص' : 'مش مستشهد بيه';
       return '<li class="minteg-ref' + (st ? ' v-' + st[1] : '') + '"><span class="minteg-ref-n num">' + (r.i + 1) + '</span><div class="minteg-ref-b"><p class="minteg-ref-t" dir="auto">' + esc(r.text.length > 260 ? r.text.slice(0, 260) + '…' : r.text) + '</p>' +
         '<p class="minteg-ref-m"><span>' + cites + '</span>' + (r.doi ? '<span dir="ltr" class="minteg-ltr">doi:' + esc(r.doi) + '</span>' : '') +
         (st ? '<span class="minteg-vs vs-' + st[1] + '">' + st[0] + '</span>' : '<span class="minteg-vs vs-wait">لسه ما اتحققش</span>') +
@@ -673,10 +673,10 @@
     function draw() {
       var A = snaps.filter(function (s) { return s.id === $('#mi-da', main).value; })[0], B = snaps.filter(function (s) { return s.id === $('#mi-db', main).value; })[0];
       var r = I.auth.diff(A.text, B.text), st = r.stats;
-      $('#mi-dout', main).innerHTML = '<p class="minteg-dstats"><span><b class="num">+' + nf(st.added) + '</b> كلمة اتضافت</span><span><b class="num">−' + nf(st.removed) + '</b> كلمة اتشالت</span><span><b class="num">' + st.parasChanged + '</b> فقرة اتغيّرت</span></p>' +
+      $('#mi-dout', main).innerHTML = '<p class="minteg-dstats"><span><bdi class="num" dir="ltr"><b>+' + nf(st.added) + '</b></bdi> كلمة اتضافت</span><span><bdi class="num" dir="ltr"><b>−' + nf(st.removed) + '</b></bdi> كلمة اتشالت</span><span><b class="num">' + st.parasChanged + '</b> فقرة اتغيّرت</span></p>' +
         '<p class="small muted">الأحمر المشطوب اتشال، والمظلل اتضاف. الفقرات اللي متغيّرتش متطوية.</p><div class="minteg-dtext" dir="auto">' + r.paras.map(function (p) {
           if (p.op === '=') return '';
-          return '<p class="minteg-dp dp-' + (p.op === '~' ? 'ch' : p.op === '+' ? 'add' : 'del') + '">' + p.segs.map(function (s) { return s.op === '=' ? esc(s.text) : s.op === '+' ? '<ins>' + esc(s.text) + '</ins>' : '<del>' + esc(s.text) + '</del>'; }).join('') + '</p>';
+          return '<p dir="auto" class="minteg-dp dp-' + (p.op === '~' ? 'ch' : p.op === '+' ? 'add' : 'del') + '">' + p.segs.map(function (s) { return s.op === '=' ? esc(s.text) : s.op === '+' ? '<ins>' + esc(s.text) + '</ins>' : '<del>' + esc(s.text) + '</del>'; }).join('') + '</p>';
         }).join('') + '</div>' + (r.paras.every(function (p) { return p.op === '='; }) ? '<p>النسختين متطابقتين.</p>' : '');
     }
     $('#mi-da', main).addEventListener('change', draw); $('#mi-db', main).addEventListener('change', draw); draw();
