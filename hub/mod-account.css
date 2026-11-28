@@ -69,7 +69,8 @@
 .macct-verify .row{margin-top:8px}
 .macct-invite{margin-bottom:22px;border-radius:28px 28px 10px 28px;padding:24px}
 .macct-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
-.macct-roles{grid-row:span 2;border-radius:34px 34px 10px 34px;padding:28px;color:#fff}
+.macct-col{display:grid;gap:20px;align-content:start}
+.macct-roles{border-radius:34px 34px 10px 34px;padding:28px;color:#fff}
 .macct-roles ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}
 .macct-roles li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.12)}
 .macct-roles li span{font-family:var(--display);font-size:1.6rem;font-weight:800}
@@ -110,7 +111,7 @@
 .macct-mk fieldset{border:0;margin:0;padding:0}
 .macct-mk legend{font-weight:600;margin-top:8px}
 .macct-mk .check{margin-top:10px}
-.macct-big{font-size:clamp(2rem,1.2rem + 3vw,3.2rem);font-weight:800;letter-spacing:.12em;margin:6px 0;color:var(--ink)}
+.macct-big{display:inline-block;font-size:clamp(1.7rem,1.1rem + 3vw,3rem);font-weight:800;letter-spacing:.12em;margin:6px 0;padding:10px 22px;border-radius:18px 18px 18px 6px;background:var(--sun);color:var(--block-ink)}
 .macct-redeem{margin-top:12px}
 .macct-redeem .row{flex-wrap:nowrap}
 .macct-redeem input{margin-top:0;letter-spacing:.08em;text-transform:uppercase;flex:1 1 auto;min-width:0}
@@ -129,7 +130,6 @@
   .macct-reg,.macct-grid{grid-template-columns:1fr}
   .macct-side{position:static;min-height:0;padding:22px}
   .macct-side .macct-glyph{width:72px;height:72px}
-  .macct-roles{grid-row:auto}
   .macct-act{display:block;overflow-x:auto}
 }
 @media (max-width:600px){

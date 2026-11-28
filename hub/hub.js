@@ -573,7 +573,7 @@
       (w.signedIn ? 'اختار دورك وكمّل بياناتك، وبعدها هتلاقي أقسامك هنا.' : 'المكتبة وأدوات القرار والأدبيات مفتوحة من غير حساب. مشروعك وأولادك وحالاتك محتاجين حساب على مقاس دورك.') + '</p>' +
       '<p class="row dash-cta">' + (w.signedIn ? '<a class="btn primary big mag" href="#account">كمّل التسجيل</a>' : '<a class="btn primary big mag" href="#account/join">اعمل حسابك</a><a class="btn" href="#account/signin">عندي حساب</a>') + (w.signedIn ? '' : '<button class="btn" type="button" id="replayIntro">شوف المقدمة</button>') + '</p></header>';
     h += '<section class="guest-roles" data-d="60"><h2 class="sec-t">كل دور ليه تسجيل وأقسام</h2>' + roleChoices() + '</section>';
-    h += '<div class="bento b-guest">' + labsTile() + soonTile() + '</div>';
+    h += '<div class="bento b-visitor">' + labsTile() + soonTile() + '</div>';
     main.innerHTML = h; bindRoles();
     var rp = $('#replayIntro'); if (rp) rp.addEventListener('click', function () { setIntro(false); go(); });
   }
@@ -1136,7 +1136,7 @@
     if (window.HubMotion) window.HubMotion.stop();
     touch.after = null;
     document.body.classList.remove('is-intro');
-    document.body.classList.toggle('on-assistant', r === 'assistant' || r === 'kids');
+    document.body.classList.toggle('on-assistant', r === 'assistant' || r === 'kids' || r === 'account' || r === 'admin');
     if (!can(location.hash || '#home')) V.blocked(accessKey(location.hash));
     else if (MODS[r]) modView(r, parts[1], parts[2]); else V[r](parts[1], parts[2]);
     drawNav(r === 'project' ? 'projects' : r);

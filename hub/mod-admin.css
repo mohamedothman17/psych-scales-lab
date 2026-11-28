@@ -4,8 +4,9 @@
 .madm-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2);text-decoration:none;font-weight:600}
 .madm-tabs a[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .madm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
-.madm-stat{display:flex;flex-direction:column;gap:4px;padding:20px 22px;border-radius:24px 24px 24px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-.madm-stat.block{border:0;color:var(--block-ink)} .madm-stat.violet{color:#fff}
+.madm-stat{display:flex;flex-direction:column;gap:4px;padding:20px 22px;border-radius:24px 24px 24px 8px;color:var(--ink)}
+.madm-stat:not(.block){border:1px solid var(--line);background:var(--surface)}
+.madm-stat.block{border:0;color:var(--block-ink)} .madm-stat.block.violet{color:#fff}
 .madm-stat:first-child{grid-column:span 2;grid-row:span 2;justify-content:flex-end;border-radius:36px 36px 36px 10px}
 .madm-stat:first-child .madm-n{font-size:clamp(3.6rem,2rem + 5vw,6.4rem)}
 .madm-n{font-family:var(--display);font-size:clamp(2rem,1.4rem + 1.6vw,2.8rem);font-weight:800;line-height:1.1}
@@ -40,3 +41,4 @@
 :root[data-theme="dark"] .madm-dlg{background:var(--violet-950,#120047)}
 .madm-dlg::backdrop{background:rgba(12,3,44,.55)}
 .madm-dlg .row{margin-top:18px;flex-wrap:wrap}
+.madm-acct h3{margin:20px 0 4px;font-size:1.02rem}

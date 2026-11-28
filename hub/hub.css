@@ -944,3 +944,5 @@ input[type=email],input[type=password]{display:block;width:100%;margin-top:6px;p
 .guest-roles .sec-t{font-size:1.25rem;margin:0 0 16px}
 .role-add{margin-top:24px}
 @media (max-width:860px){.blocked{grid-template-columns:1fr;gap:20px;padding:12px 0}.blocked-art{max-width:110px}}
+.b-visitor .labs{grid-column:1/-1;grid-template-columns:1fr 1fr}
+@media (max-width:600px){.b-visitor .labs{grid-template-columns:1fr}}

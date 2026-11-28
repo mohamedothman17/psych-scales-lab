@@ -184,16 +184,17 @@
     var h = '<header class="head macct-head"><p class="macct-kicker">حسابي</p><h1 class="mega">' + esc(w.name || 'حسابي') + '</h1><p class="lead"><bdi dir="ltr">' + esc(w.email) + '</bdi> · ' + (w.verified ? '<span class="macct-ok">' + ic('check') + 'الإيميل متأكد</span>' : '<span class="macct-warn">الإيميل لسه متأكدش</span>') + '</p></header>';
     if (!w.verified) h += '<section class="notice macct-verify"><p>افتح رسالة التأكيد اللي على إيميلك. التأكيد مطلوب لربط الأطفال بالأخصائي ولصلاحيات الإدارة.</p><p class="row"><button class="btn" type="button" id="a-resend">ابعت الرسالة تاني</button><button class="btn" type="button" id="a-recheck">أكدت خلاص</button></p></section>';
     if (w.invite) h += '<section class="block tile sun macct-invite"><h2 class="block-label">دعوة للإدارة</h2><p>صاحب المنصة دعاك لدور «' + esc(H.adminRoles[w.invite.hubRole] || '') + '».</p><p class="row"><button class="btn inked" type="button" id="a-accept">اقبل الدعوة</button></p></section>';
-    h += '<div class="macct-grid">';
+    h += '<div class="macct-grid"><div class="macct-col">';
     h += '<section class="macct-roles block tile violet"><h2 class="block-label">' + (parent ? 'نوع الحساب' : 'أدوارك') + '</h2><ul>' + w.roles.map(function (r) { return '<li' + (r === w.role ? ' class="on"' : '') + '><span>' + R[r] + '</span>' + (r === w.role ? '<b>' + ic('check') + 'الدور الحالي</b>' : '<button class="btn onblock" type="button" data-sw="' + r + '">بدّل له</button>') + '</li>'; }).join('') + '</ul>' +
       (parent ? '<p class="small">حساب ولي الأمر مخصص لأولادك بس، ومينفعش يتضاف له دور تاني.</p>' : add.length ? '<p class="row">' + add.map(function (r) { return '<a class="btn onblock" href="#account/add/' + r + '">' + ic('plus') + 'ضيف دور ' + R[r] + '</a>'; }).join('') + '</p>' : '') +
       (w.admin ? '<p class="row"><a class="btn inked" href="#admin">' + ic('ops') + 'لوحة الإدارة (' + esc(H.adminRoles[w.admin]) + ')</a></p>' : '') + '</section>';
+    h += '<section class="macct-out card"><h2>الخروج</h2><p class="small">هنتأكد إن كل حاجة اترفعت، وبعدين نشيل بياناتك من الجهاز ده. الخروج بيخرجك كمان من المعامل على المتصفح ده.</p><p class="row"><button class="btn" type="button" id="a-out">اخرج</button></p></section>';
+    h += '</div><div class="macct-col">';
     h += '<section class="macct-sync card" aria-live="polite"><h2>المزامنة</h2><p class="macct-sync-s"><i class="sync-dot s-' + (sy.online ? sy.state : 'offline') + '" aria-hidden="true"></i>' + (SYNC_LONG[sy.online ? sy.state : 'offline'] || '') + '</p>' + (sy.why === 'quota' ? '<p class="small">الحد اليومي المجاني للتخزين خلص. هنحاول تاني بعد شوية.</p>' : sy.why === 'big' ? '<p class="small">جزء من بياناتك كبير قوي على الرفع. هو محفوظ على الجهاز.</p>' : '') + '<p class="row"><button class="btn" type="button" id="a-sync">زامن دلوقتي</button></p>' +
       (stash ? '<p class="small">فيه بيانات من الجهاز ده اتحفظت جنب لما دخلت (<span class="num">' + A.weight(stash.S) + '</span> عنصر).</p><p class="row"><button class="btn" type="button" id="a-stash">انقلها لحسابي</button></p>' : '') + '</section>';
     h += '<section class="macct-data card"><h2>بياناتك</h2><p class="small">إدارة المنصة تقدر تشوف البيانات اللي في حسابك للإشراف والدعم، وكل فتح بيتسجل. تقدر تنزّل نسخة أو تمسحها في أي وقت.</p><p class="row"><button class="btn" type="button" id="a-export">' + ic('download') + 'نزّل نسخة من بياناتي</button><button class="btn danger" type="button" id="a-del">' + ic('trash') + 'امسح بياناتي</button></p>' +
       '<details class="macct-cons"><summary>الموافقات اللي وافقت عليها</summary>' + w.roles.map(function (r) { return '<h3>' + R[r] + ' <span class="small muted num" dir="ltr">' + esc(w.consents[r] || '') + '</span></h3><ol>' + CONSENT[r].map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>'; }).join('') + '</details></section>';
-    h += '<section class="macct-out card"><h2>الخروج</h2><p class="small">هنتأكد إن كل حاجة اترفعت، وبعدين نشيل بياناتك من الجهاز ده. الخروج بيخرجك كمان من المعامل على المتصفح ده.</p><p class="row"><button class="btn" type="button" id="a-out">اخرج</button></p></section>';
-    h += '</div>';
+    h += '</div></div>';
     paint(h);
     $$('[data-sw]', main).forEach(function (b) { b.addEventListener('click', function () { A.switchRole(b.getAttribute('data-sw')); H.toast('بقيت ' + R[b.getAttribute('data-sw')]); H.go('#home'); }); });
     var x;
@@ -256,7 +257,7 @@
     var w = H.who(); main = m;
     var box = document.createElement('section'); box.className = 'macct-links'; box.id = 'macct-links';
     var old = $('#macct-links', m); if (old) old.remove();
-    m.appendChild(box);
+    var kidsEl = $('.kids', m); if (kidsEl) kidsEl.parentNode.insertBefore(box, kidsEl.nextSibling); else m.appendChild(box);
     box.innerHTML = '<p class="small muted" role="status">بنجيب الربط…</p>';
     if (w.role === 'parent') parentLinks(box, w); else specLinks(box, w);
   }
