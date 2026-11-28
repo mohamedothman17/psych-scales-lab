@@ -3,8 +3,8 @@
   'use strict';
   var BRAND = 'OSMO';
   var LABS = {
-    scales: 'https://mohamedothman17.github.io/psych-scales-lab/',
-    stats: 'https://mohamedothman17.github.io/psych-stats-lab/'
+    scales: 'https://scales.osom.site/',
+    stats: 'https://stats.osom.site/'
   };
   var KEY = 'hub-v1', THEME_KEY = 'hub-theme', INTRO_KEY = 'hub-intro';
   var main = document.getElementById('main');
