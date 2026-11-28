@@ -1,0 +1,24 @@
+Sitemap: https://doaj.org/sitemap_index_0.xml
+Sitemap: https://doaj.org/sitemap_index_1.xml
+Sitemap: https://doaj.org/sitemap_index_2.xml
+
+# Trimmed copy of https://doaj.org/robots.txt (28 Nov 2026); an unknown directive is kept to test that it is ignored.
+
+User-Agent: *
+Host: doaj.org
+Disallow: /search
+Disallow: /account
+Disallow: /en/account
+Disallow: /fr/account
+Disallow: /admin
+Disallow: /editor
+Disallow: /publisher
+Disallow: /query/
+Disallow: /admin_query/
+Disallow: /publisher_query/
+Disallow: /editor_query/
+Disallow: /associate_query/
+Disallow: /dashboard_query/
+# cookie_consent backend route commented out in bf0408cc9 - replaced with JS-only implementation
+# Disallow: /cookie_consent
+Allow: /

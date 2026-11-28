@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+  <responseDate>2026-11-28T10:00:00Z</responseDate>
+  <request verb="ListRecords" metadataPrefix="jats">https://journal.example.edu.eg/index.php/pjp/oai</request>
+  <ListRecords>
+    <record>
+      <header><identifier>oai:ojs.journal.example.edu.eg:article/1521</identifier><datestamp>2025-04-02T08:00:00Z</datestamp></header>
+      <metadata>
+        <article xmlns="https://jats.nlm.nih.gov/publishing/1.1/" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="en" article-type="research-article">
+          <front>
+            <journal-meta>
+              <journal-title-group><journal-title>Egyptian Journal of Psychological Studies</journal-title></journal-title-group>
+              <issn pub-type="ppub">1110-2411</issn>
+              <publisher><publisher-name>Faculty of Education</publisher-name></publisher>
+            </journal-meta>
+            <article-meta>
+              <article-id pub-id-type="publisher-id">1521</article-id>
+              <article-id pub-id-type="doi">10.21608/PJP.2025.1521</article-id>
+              <title-group><article-title>Validation of an Arabic cyberbullying scale for adolescents</article-title></title-group>
+              <contrib-group content-type="author">
+                <contrib contrib-type="author"><name><surname>Mahmoud</surname><given-names>Laila</given-names></name><xref ref-type="aff" rid="aff-1"/><email>laila@example.edu.eg</email></contrib>
+                <contrib contrib-type="author"><name><surname>Youssef</surname><given-names>Omar</given-names></name><xref ref-type="aff" rid="aff-2"/></contrib>
+              </contrib-group>
+              <aff id="aff-1">Faculty of Education, Example University, Egypt. Email: laila@example.edu.eg</aff>
+              <aff id="aff-2">Faculty of Arts, Example University, Egypt</aff>
+              <pub-date date-type="pub" publication-format="epub"><day>02</day><month>04</month><year>2025</year></pub-date>
+              <permissions><license xlink:href="https://creativecommons.org/licenses/by-nc/4.0/"><license-p>CC BY-NC 4.0</license-p></license></permissions>
+              <self-uri xlink:href="https://journal.example.edu.eg/index.php/pjp/article/view/1521"/>
+              <self-uri content-type="application/pdf" xlink:href="https://journal.example.edu.eg/index.php/pjp/article/view/1521/990"/>
+              <abstract><p>This study developed and validated an Arabic scale of cyberbullying for secondary school adolescents using confirmatory factor analysis on 612 students.</p></abstract>
+              <kwd-group xml:lang="en"><kwd>cyberbullying</kwd><kwd>psychometrics</kwd></kwd-group>
+            </article-meta>
+          </front>
+        </article>
+      </metadata>
+    </record>
+  </ListRecords>
+</OAI-PMH>

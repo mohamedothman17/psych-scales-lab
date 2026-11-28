@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" 
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+    <responseDate>2026-11-28T19:17:30Z</responseDate>
+                <request verb="ListRecords" metadataPrefix="arXiv" from="2026-11-20" set="q-bio:q-bio:NC">http://oaipmh.arxiv.org/oai</request>
+
+
+    <ListRecords>
+<record>
+                <header>
+        <identifier>oai:arXiv.org:2606.16694</identifier>
+        <datestamp>2026-11-20</datestamp>
+            <setSpec>cs:cs:LG</setSpec>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>physics:physics:app-ph</setSpec>
+            <setSpec>q-bio:q-bio:NC</setSpec>
+    </header>
+
+            <metadata>
+                        <arXiv xmlns="http://arxiv.org/OAI/arXiv/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXiv/ https://oaipmh.arxiv.org/OAI/arXiv.xsd">
+        <id>2606.16694</id>
+        <created>2026-11-18</created>
+            <updated>2026-11-20</updated>
+        <authors>
+                <author>
+                    <keyname>Raj</keyname>
+                        <forenames>Ravin</forenames>
+                </author>
+                <author>
+                    <keyname>Reddy</keyname>
+                        <forenames>Gautam</forenames>
+                </author>
+        </authors>
+        <title>When Does Depth Matter For In-Context Learning? Adaptive Inference in Deep Transformers</title>
+            <categories>cs.LG cs.AI physics.app-ph q-bio.NC</categories>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Transformers perform computations through many successive attention and feedforward blocks, allowing them to learn complex correlations between a large collection of coupled variables. When does stacking successive attention-feedforward computations over many layers provide a computational advantage over a single transformer block? We address this question by examining in-context learning in generalized linear attention transformers. We first introduce a general theory of distributed inference in such transformers, subject to constraints on communication and depth. We show that such systems ca</abstract>
+    </arXiv>
+
+            </metadata>
+        </record>
+<resumptionToken cursor="5" completeListSize="6"/>
+</ListRecords>
+</OAI-PMH>

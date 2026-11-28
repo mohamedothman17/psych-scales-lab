@@ -1,0 +1,23 @@
+{
+  "name": "osmo-harvester",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Harvester for OSMO's private index of public scholarly metadata, abstracts and open-access full texts.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "harvest": "node run.mjs",
+    "query": "node query.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.3.0",
+    "linkedom": "^0.18.12"
+  },
+  "optionalDependencies": {
+    "pdfjs-dist": "4.10.38"
+  }
+}

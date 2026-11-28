@@ -1,0 +1,227 @@
+{
+ "total": 16514,
+ "page": 1,
+ "pageSize": 3,
+ "timestamp": "2026-11-28T19:18:02.712006Z",
+ "query": "index.language:Arabic AND index.classification:Psychology",
+ "results": [
+  {
+   "last_updated": "2025-08-19T23:41:16Z",
+   "bibjson": {
+    "identifier": [
+     {
+      "id": "1304-639X",
+      "type": "pissn"
+     },
+     {
+      "id": "2791-951X",
+      "type": "eissn"
+     }
+    ],
+    "journal": {
+     "volume": "8",
+     "country": "TR",
+     "issns": [
+      "1304-639X",
+      "2791-951X"
+     ],
+     "publisher": "Fırat University",
+     "language": [
+      "AR",
+      "EN",
+      "TR"
+     ],
+     "title": "Fırat Üniversitesi İlahiyat Fakültesi Dergisi"
+    },
+    "month": "6",
+    "end_page": "0",
+    "keywords": [
+     "ca",
+     "hemeroloji",
+     "inceleme"
+    ],
+    "year": "2003",
+    "start_page": "0",
+    "subject": [
+     {
+      "code": "B",
+      "scheme": "LCC",
+      "term": "Philosophy. Psychology. Religion"
+     }
+    ],
+    "author": [
+     {
+      "name": "R. Y. Ebıed And M. J. L. Young"
+     }
+    ],
+    "link": [
+     {
+      "content_type": "pdf",
+      "type": "fulltext",
+      "url": "https://dergipark.org.tr/tr/download/article-file/2233365"
+     }
+    ],
+    "abstract": "Hemerology, ayın belirli gi.inlerinin uğurlu veya uğursuz o14uğunu araştırmak\namacıyla astrolojik hesaplama usuli.i Uzerine bina edilen Islami bir\nbilimdir. 1 İslami hemerology'nin bir Arapça örneği, 148/765'de vefat eden·\nŞii imamlarının altıncısı olan Ca'fer. es-Sadık'a nisbet edilen \"İhtiyarat Eyyam\neş-Şehr\" başlığı altında Leiden MS. 7525'de2 kayıtlı olarak korunmaktadır.",
+    "title": "CA'FER ES-SADIK'A NiSBET EDILEN \"HEMEROLOJi ÜZERiNE BiR iNCELEME"
+   },
+   "id": "000b746442d94bb7bee74cad94134edb",
+   "created_date": "2023-09-14T09:03:36Z"
+  },
+  {
+   "last_updated": "2026-05-26T04:52:54Z",
+   "bibjson": {
+    "identifier": [
+     {
+      "id": "10.21608/ejos.2025.460459",
+      "type": "doi"
+     },
+     {
+      "id": "2682-4353",
+      "type": "eissn"
+     },
+     {
+      "id": "1687-6164",
+      "type": "pissn"
+     }
+    ],
+    "journal": {
+     "volume": "13",
+     "number": "48.1",
+     "country": "EG",
+     "issns": [
+      "1687-6164",
+      "2682-4353"
+     ],
+     "publisher": "Ain Shams University, Faculty of Specific Education",
+     "language": [
+      "AR",
+      "EN",
+      "FR"
+     ],
+     "title": "المجلة المصرية للدراسات المتخصصة"
+    },
+    "month": "10",
+    "end_page": "256",
+    "keywords": [
+     "التقويم",
+     "بعض المدارس التطبيقية –",
+     "وزارة التربية والتعليم",
+     "ادارة التعليم الفني",
+     "المعايير الدوليه"
+    ],
+    "year": "2025",
+    "start_page": "217",
+    "subject": [
+     {
+      "code": "L7-991",
+      "scheme": "LCC",
+      "term": "Education (General)"
+     },
+     {
+      "code": "M1-5000",
+      "scheme": "LCC",
+      "term": "Music"
+     },
+     {
+      "code": "N",
+      "scheme": "LCC",
+      "term": "Fine Arts"
+     },
+     {
+      "code": "BF1-990",
+      "scheme": "LCC",
+      "term": "Psychology"
+     }
+    ],
+    "author": [
+     {
+      "affiliation": "كليه التربية النوعيه",
+      "name": "سماح محمد السيد"
+     }
+    ],
+    "link": [
+     {
+      "content_type": "PDF",
+      "type": "fulltext",
+      "url": "https://ejos.journals.ekb.eg/article_460459_27da0c9962800547c946b089780ff45d.pdf"
+     }
+    ],
+    "abstract": "ركزت الدراسه على مدى توافروتطبيق المعايير الدولية في عينه من المدارس التطبيقية بوزارة التربية والتعليم تحت اشراف ادارة التعليم الفني واثرها في اكتشاف الموهوبين . توصلت نتائج البحث الى ان المعايير الواجب توافرها في المدارس التطبيقية يجب أن تركز على جودة المحتوى التعليمي، تحديثه المستمر بما يتماشى مع التطورات التكنولوجية والصناعية، توفير بيئات تدريبية عملية متطورة، وتزويد الطلاب بمهارات تقنية ومهنية متخصصة تضمن لهم فرص عمل بعد التخرج. كما يجب أن تواكب هذه المعايير الممارسات الدولية في مجالات التعليم المهني والتقني لضمان توفير تعليم يواكب احتياجات السوق المحلي والدولي.",
+    "title": "تقويم بعض المدارس التطبيقية بوزارة التربية والتعليم في ضوء المعايير الدولية وتحليل أثرها في اكتشاف الموهوبين"
+   },
+   "id": "000e218d93714067bcc37de5cb71d6e9",
+   "created_date": "2026-05-26T04:52:54Z"
+  },
+  {
+   "last_updated": "2026-11-08T07:01:02Z",
+   "bibjson": {
+    "identifier": [
+     {
+      "id": "10.21608/cpc.2026.536459",
+      "type": "doi"
+     },
+     {
+      "id": "2682-3136",
+      "type": "eissn"
+     },
+     {
+      "id": "1687-0697",
+      "type": "pissn"
+     }
+    ],
+    "journal": {
+     "volume": "88",
+     "number": "1",
+     "country": "EG",
+     "issns": [
+      "1687-0697",
+      "2682-3136"
+     ],
+     "publisher": "Ain Shams University, Center of Psychological Counseling",
+     "language": [
+      "AR",
+      "EN"
+     ],
+     "title": "Maǧallaẗ Al-I'ršād Al-Nafsī"
+    },
+    "month": "12",
+    "end_page": "237",
+    "keywords": [
+     "الشخصية الحدية؛ أعراض الشخصية الحدية؛ طلاب الجامعة؛ الفروق بين الجنسين؛ القياس النفسي؛ مقياس أعراض الشخصية الحدية (BSL-23). Borderline Personality Symptoms",
+     "University Students",
+     "Gender Differences",
+     "Psychometric Assessment",
+     "Borderline Symptom List (BSL-23).                                                                                                       "
+    ],
+    "year": "2026",
+    "start_page": "199",
+    "subject": [
+     {
+      "code": "BF1-990",
+      "scheme": "LCC",
+      "term": "Psychology"
+     }
+    ],
+    "author": [
+     {
+      "affiliation": "أستاذ مساعد علم النفس العيادي والإرشادي \nقسم علم النفس- كلية العلوم الاجتماعية -\nجامعة الامام محمد بن سعود الاسلامية",
+      "name": "سامى بن سعيد بن عبد الله الزهراني"
+     }
+    ],
+    "link": [
+     {
+      "content_type": "PDF",
+      "type": "fulltext",
+      "url": "https://cpc.journals.ekb.eg/article_536459_f630f14ab1ba187bc9b855c39c3dcbae.pdf"
+     }
+    ],
+    "abstract": "ملخص\r\nهدفت الدراسة الحالية إلى الكشف عن مستوى أعراض اضطراب الشخصية الحدية ومقارنتها بين عينة سريرية وأخرى غير سريرية، والتعرف إلى الفروق في هذه الأعراض تبعًا للنوع. واعتمدت الدراسة المنهج الوصفي المقارن، وتكونت العينة الأساسية من (357) مشاركًا، بواقع (100) من المراجعين للعيادات والمراكز النفسية بمجمع إرادة للصحة النفسية بالدمام، و(257) من الطلبة ومنسوبي جامعة الإمام محمد بن سعود الإسلامية. واستخدمت الدراسة قائمة أعراض اضطراب الشخصية الحدية المختصر (BSL-23)، بعد التحقق من ملاءمتها للسياق السعودي، حيث أظهرت مؤشرات صدق وثبات مرتفعة. أظهرت النتائج أن مستوى أعراض الشخصية الحدية لدى العينة غير السريرية كان في الحدود المتوسطة المائلة إلى الانخفاض، في حين كان مرتفعًا لدى العينة السريرية. كما كشفت ال",
+    "title": "معدلات انتشار اضطراب الشخصية الحدية لدى عينة سريرية وعينة غير سريرية من طلبة الجامعة Prevalence Rates of Borderline Personality Disorder among Clinical and Non-Clinical Samples of University Students"
+   },
+   "id": "000f3826a35c4914b9f2641dea17f4ac",
+   "created_date": "2026-11-08T07:01:02Z"
+  }
+ ],
+ "next": "https://doaj.org/api/v4/search/articles/index.language:Arabic%20AND%20index.classification:Psychology?page=2&pageSize=3",
+ "last": "https://doaj.org/api/v4/search/articles/index.language:Arabic%20AND%20index.classification:Psychology?page=5505&pageSize=3"
+}

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" 
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+    <responseDate>2026-11-28T19:17:30Z</responseDate>
+                <request verb="ListRecords" metadataPrefix="arXiv" from="2026-11-20" set="q-bio:q-bio:NC">http://oaipmh.arxiv.org/oai</request>
+
+
+    <ListRecords>
+<record>
+                <header>
+        <identifier>oai:arXiv.org:2409.02390</identifier>
+        <datestamp>2026-11-20</datestamp>
+            <setSpec>cs:cs:NE</setSpec>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>cs:cs:CV</setSpec>
+            <setSpec>q-bio:q-bio:NC</setSpec>
+    </header>
+
+            <metadata>
+                        <arXiv xmlns="http://arxiv.org/OAI/arXiv/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXiv/ https://oaipmh.arxiv.org/OAI/arXiv.xsd">
+        <id>2409.02390</id>
+        <created>2024-09-04</created>
+            <updated>2026-11-20</updated>
+        <authors>
+                <author>
+                    <keyname>Su</keyname>
+                        <forenames>Jie</forenames>
+                </author>
+                <author>
+                    <keyname>Cai</keyname>
+                        <forenames>Fang</forenames>
+                </author>
+                <author>
+                    <keyname>Zhao</keyname>
+                        <forenames>Shu-Kuo</forenames>
+                </author>
+                <author>
+                    <keyname>Wang</keyname>
+                        <forenames>Xin-Yi</forenames>
+                </author>
+                <author>
+                    <keyname>Qian</keyname>
+                        <forenames>Tian-Yi</forenames>
+                </author>
+                <author>
+                    <keyname>Wang</keyname>
+                        <forenames>Da-Hui</forenames>
+                </author>
+                <author>
+                    <keyname>Hong</keyname>
+                        <forenames>Bo</forenames>
+                </author>
+        </authors>
+        <title>Neural Dynamics Model of Visual Decision-Making: Learning from Human Experts</title>
+            <categories>cs.NE cs.AI cs.CV q-bio.NC</categories>
+            <doi>10.1073/pnas.2426883123</doi>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>In this study, we implemented a comprehensive visual decision-making model that spans from visual input to behavioral output, using a neural dynamics modeling approach. Drawing inspiration from the key components of the dorsal visual pathway in primates, our model not only aligns closely with human behavior but also reflects neural activities in primates, and achieving accuracy</abstract>
+    </arXiv>
+
+            </metadata>
+        </record>
+<record>
+                <header>
+        <identifier>oai:arXiv.org:2510.02596</identifier>
+        <datestamp>2026-11-20</datestamp>
+            <setSpec>q-bio:q-bio:NC</setSpec>
+    </header>
+
+            <metadata>
+                        <arXiv xmlns="http://arxiv.org/OAI/arXiv/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXiv/ https://oaipmh.arxiv.org/OAI/arXiv.xsd">
+        <id>2510.02596</id>
+        <created>2026-11-19</created>
+            <updated>2026-11-20</updated>
+        <authors>
+                <author>
+                    <keyname>Bakels</keyname>
+                        <forenames>Sanna</forenames>
+                </author>
+                <author>
+                    <keyname>van de Ruit</keyname>
+                        <forenames>Mark</forenames>
+                </author>
+                <author>
+                    <keyname>Jafarian</keyname>
+                        <forenames>Matin</forenames>
+                </author>
+        </authors>
+        <title>Accurate EEG-based linear state-space model of cortical dynamics during a passive motor task with exogenous input</title>
+            <categories>q-bio.NC</categories>
+            <journal-ref>Journal of Neural Engineering (2026), Volume 23, Number 6</journal-ref>
+            <doi>10.1088/1741-2552/aeb97c</doi>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Revealing the dynamics of the brain in the presence of exogenous inputs is crucial for mechanistic understanding, interventions and regulations. We study state-space mathematical modeling of brain&#39;s cortical dynamics using electroencephalography (EEG) data in an experiment with continuous exogenous input. We use subspace identification techniques to model the brain dynamics in a passive motor task experiment. The EEG data were recorded while participants were seated with their wrist strapped to a haptic manipulator. The manipulator imposed a continuous multisine angular perturbation to the</abstract>
+    </arXiv>
+
+            </metadata>
+        </record>
+<resumptionToken cursor="0" completeListSize="6">tok-2</resumptionToken>
+</ListRecords>
+</OAI-PMH>

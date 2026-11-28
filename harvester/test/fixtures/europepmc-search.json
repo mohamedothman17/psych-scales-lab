@@ -1,0 +1,344 @@
+{
+ "version": "6.9",
+ "hitCount": 97109,
+ "nextCursorMark": "AoIIQEeeDSg1NjkzNTkxNQ==",
+ "nextPageUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28psychometric%29+AND+OPEN_ACCESS%3Ay+AND+LICENSE%3A%22cc+by%22+AND+IN_EPMC%3Ay&cursorMark=AoIIQEeeDSg1NjkzNTkxNQ%3D%3D&resultType=core&pageSize=2&format=json",
+ "request": {
+  "queryString": "(psychometric) AND OPEN_ACCESS:y AND LICENSE:\"cc by\" AND IN_EPMC:y",
+  "resultType": "core",
+  "cursorMark": "*",
+  "pageSize": 2,
+  "sort": "",
+  "synonym": false
+ },
+ "resultList": {
+  "result": [
+   {
+    "id": "42977333",
+    "source": "MED",
+    "pmid": "42977333",
+    "pmcid": "PMC13735298",
+    "doi": "10.1136/bmjopen-2026-117633",
+    "title": "Digital endpoints as outcome measures in orthopaedic care and their psychometric properties: a scoping review protocol.",
+    "authorString": "Fakak R, Aslam S, Davies B, Hadi S, Gharooni A.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Fakak R",
+       "lastName": "Fakak",
+       "firstName": "Reem",
+       "initials": "R",
+       "authorId": {
+        "type": "ORCID",
+        "value": "0009-0006-7800-8418"
+       },
+       "authorAffiliationDetailsList": {
+        "authorAffiliation": [
+         {
+          "affiliation": "University of Nicosia Medical School, Nicosia, Cyprus."
+         }
+        ]
+       }
+      },
+      {
+       "fullName": "Aslam S",
+       "lastName": "Aslam",
+       "firstName": "Sultan",
+       "initials": "S",
+       "authorAffiliationDetailsList": {
+        "authorAffiliation": [
+         {
+          "affiliation": "School of Clinical Medicine, University of Cambridge, Cambridge, UK."
+         }
+        ]
+       }
+      },
+      {
+       "fullName": "Davies B",
+       "lastName": "Davies",
+       "firstName": "Benjamin",
+       "initials": "B",
+       "authorAffiliationDetailsList": {
+        "authorAffiliation": [
+         {
+          "affiliation": "Academic Neurosurgery Unit, Department of Clinical Neurosciences, University of Cambridge, Cambridge, UK."
+         }
+        ]
+       }
+      },
+      {
+       "fullName": "Hadi S",
+       "lastName": "Hadi",
+       "firstName": "Saif",
+       "initials": "S",
+       "authorAffiliationDetailsList": {
+        "authorAffiliation": [
+         {
+          "affiliation": "Department of Trauma and Orthopaedics, Royal Blackburn Hospital, Blackburn, UK."
+         }
+        ]
+       }
+      },
+      {
+       "fullName": "Gharooni A",
+       "lastName": "Gharooni",
+       "firstName": "Ali",
+       "initials": "A",
+       "authorId": {
+        "type": "ORCID",
+        "value": "0000-0002-6705-1115"
+       },
+       "authorAffiliationDetailsList": {
+        "authorAffiliation": [
+         {
+          "affiliation": "Academic Neurosurgery Unit, Department of Clinical Neurosciences, University of Cambridge, Cambridge, UK aag56@cam.ac.uk."
+         },
+         {
+          "affiliation": "Department of Trauma and Orthopaedics, Royal Blackburn Hospital, Blackburn, UK."
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "authorIdList": {
+     "authorId": [
+      {
+       "type": "ORCID",
+       "value": "0000-0002-6705-1115"
+      },
+      {
+       "type": "ORCID",
+       "value": "0009-0006-7800-8418"
+      }
+     ]
+    },
+    "dataLinksTagsList": {
+     "dataLinkstag": [
+      "supporting_data"
+     ]
+    },
+    "journalInfo": {
+     "issue": "11",
+     "volume": "16",
+     "journalIssueId": 4305470,
+     "dateOfPublication": "2026 Nov",
+     "monthOfPublication": 11,
+     "yearOfPublication": 2026,
+     "journal": {
+      "medlineAbbreviation": "BMJ Open",
+      "title": "BMJ open",
+      "essn": "2044-6055",
+      "issn": "2044-6055",
+      "nlmid": "101552874",
+      "isoabbreviation": "BMJ Open"
+     },
+     "printPublicationDate": "2026-11-01"
+    },
+    "pubYear": "2026",
+    "pageInfo": "e117633",
+    "affiliation": "University of Nicosia Medical School, Nicosia, Cyprus.",
+    "publicationStatus": "epublish",
+    "language": "eng",
+    "pubModel": "Electronic",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article"
+     ]
+    },
+    "keywordList": {
+     "keyword": [
+      "Psychometrics",
+      "Orthopedics",
+      "Rehabilitation Medicine",
+      "Orthopaedic & Trauma Surgery",
+      "Wearable Electronic Devices"
+     ]
+    },
+    "fullTextUrlList": {
+     "fullTextUrl": [
+      {
+       "availability": "Subscription required",
+       "availabilityCode": "S",
+       "documentStyle": "doi",
+       "site": "DOI",
+       "url": "https://doi.org/10.1136/bmjopen-2026-117633"
+      },
+      {
+       "availability": "Open access",
+       "availabilityCode": "OA",
+       "documentStyle": "html",
+       "site": "Europe_PMC",
+       "url": "https://europepmc.org/articles/PMC13735298"
+      },
+      {
+       "availability": "Open access",
+       "availabilityCode": "OA",
+       "documentStyle": "pdf",
+       "site": "Europe_PMC",
+       "url": "https://europepmc.org/articles/PMC13735298?pdf=render"
+      }
+     ]
+    },
+    "isOpenAccess": "Y",
+    "inEPMC": "Y",
+    "inPMC": "Y",
+    "citedByCount": 0,
+    "hasReferences": "Y",
+    "hasTextMinedTerms": "Y",
+    "hasDbCrossReferences": "N",
+    "hasPDF": "Y",
+    "hasBook": "N",
+    "hasSuppl": "Y",
+    "hasLabsLinks": "N",
+    "hasData": "Y",
+    "license": "cc by",
+    "authMan": "N",
+    "epmcAuthMan": "N",
+    "nihAuthMan": "N",
+    "hasTMAccessionNumbers": "Y",
+    "tmAccessionTypeList": {
+     "accessionType": [
+      "doi"
+     ]
+    },
+    "dateOfCreation": "2026-11-03",
+    "dateOfRevision": "2026-11-07",
+    "electronicPublicationDate": "2026-11-03",
+    "firstPublicationDate": "2026-11-03",
+    "firstIndexDate": "2026-11-04",
+    "fullTextReceivedDate": "2026-11-07",
+    "hasEvaluations": "N",
+    "abstractText": ""
+   },
+   {
+    "id": "43043902",
+    "source": "MED",
+    "pmid": "43043902",
+    "pmcid": "PMC13777133",
+    "doi": "10.1371/journal.pone.0363162",
+    "title": "Correction: Cross-cultural adaptation and psychometric validation of the ISBAR structured handover observation tool for ICU-to-ward patient transfer in China.",
+    "authorString": "Ni N, Wang Y, Wang Q, Ding J, Liu T, Zhao B.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Ni N",
+       "lastName": "Ni",
+       "firstName": "Na",
+       "initials": "N"
+      },
+      {
+       "fullName": "Wang Y",
+       "lastName": "Wang",
+       "firstName": "Yuting",
+       "initials": "Y"
+      },
+      {
+       "fullName": "Wang Q",
+       "lastName": "Wang",
+       "firstName": "Qi",
+       "initials": "Q"
+      },
+      {
+       "fullName": "Ding J",
+       "lastName": "Ding",
+       "firstName": "Jiajia",
+       "initials": "J"
+      },
+      {
+       "fullName": "Liu T",
+       "lastName": "Liu",
+       "firstName": "Tong",
+       "initials": "T"
+      },
+      {
+       "fullName": "Zhao B",
+       "lastName": "Zhao",
+       "firstName": "Bixia",
+       "initials": "B"
+      }
+     ]
+    },
+    "journalInfo": {
+     "issue": "11",
+     "volume": "21",
+     "journalIssueId": 4305194,
+     "dateOfPublication": "2026 ",
+     "monthOfPublication": 0,
+     "yearOfPublication": 2026,
+     "journal": {
+      "medlineAbbreviation": "PLoS One",
+      "title": "PloS one",
+      "essn": "1932-6203",
+      "issn": "1932-6203",
+      "nlmid": "101285081",
+      "isoabbreviation": "PLoS One"
+     },
+     "printPublicationDate": "2026-01-01"
+    },
+    "pubYear": "2026",
+    "pageInfo": "e0363162",
+    "abstractText": "[This corrects the article DOI: 10.1371/journal.pone.0347947.].",
+    "publicationStatus": "epublish",
+    "language": "eng",
+    "pubModel": "Electronic-eCollection",
+    "pubTypeList": {
+     "pubType": [
+      "Published Erratum",
+      "correction"
+     ]
+    },
+    "fullTextUrlList": {
+     "fullTextUrl": [
+      {
+       "availability": "Subscription required",
+       "availabilityCode": "S",
+       "documentStyle": "doi",
+       "site": "DOI",
+       "url": "https://doi.org/10.1371/journal.pone.0363162"
+      },
+      {
+       "availability": "Open access",
+       "availabilityCode": "OA",
+       "documentStyle": "html",
+       "site": "Europe_PMC",
+       "url": "https://europepmc.org/articles/PMC13777133"
+      },
+      {
+       "availability": "Open access",
+       "availabilityCode": "OA",
+       "documentStyle": "pdf",
+       "site": "Europe_PMC",
+       "url": "https://europepmc.org/articles/PMC13777133?pdf=render"
+      }
+     ]
+    },
+    "isOpenAccess": "Y",
+    "inEPMC": "Y",
+    "inPMC": "Y",
+    "citedByCount": 0,
+    "hasReferences": "Y",
+    "hasTextMinedTerms": "N",
+    "hasDbCrossReferences": "N",
+    "hasPDF": "Y",
+    "hasBook": "N",
+    "hasSuppl": "N",
+    "hasLabsLinks": "N",
+    "hasData": "N",
+    "license": "cc by",
+    "authMan": "N",
+    "epmcAuthMan": "N",
+    "nihAuthMan": "N",
+    "hasTMAccessionNumbers": "N",
+    "dateOfCreation": "2026-11-17",
+    "dateOfRevision": "2026-11-18",
+    "electronicPublicationDate": "2026-11-17",
+    "firstPublicationDate": "2026-11-17",
+    "firstIndexDate": "2026-11-18",
+    "fullTextReceivedDate": "2026-11-20",
+    "hasEvaluations": "N"
+   }
+  ]
+ }
+}

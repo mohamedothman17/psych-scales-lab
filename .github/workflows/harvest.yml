@@ -1,0 +1,125 @@
+# Weekly harvest of public scholarly metadata, abstracts and open-access full-text fingerprints
+# for OSMO's private index. The index is passed from run to run as a workflow artifact and is never
+# committed. Set the HARVEST_ARCHIVE_KEY secret to encrypt it: artifacts of a public repository can
+# be downloaded by any signed-in GitHub user.
+name: Harvest scholarly index
+
+on:
+  schedule:
+    - cron: "23 2 * * 0"   # Sundays 02:23 UTC
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Job names from harvester/sources.json, space separated (empty = all enabled jobs)"
+        required: false
+        default: ""
+      max:
+        description: "Override the per-job record limit (empty = limits in sources.json)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Fetch and report only; keep the previous index unchanged"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: harvest
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: harvester/package-lock.json
+
+      - name: Install
+        working-directory: harvester
+        run: npm ci --no-audit --no-fund
+
+      - name: Unit tests
+        working-directory: harvester
+        run: npm test
+
+      - name: Restore the previous index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HARVEST_ARCHIVE_KEY: ${{ secrets.HARVEST_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p harvester/out prev
+          prev_id=$(gh run list --repo "$REPO" --workflow harvest.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+          if [ -n "$prev_id" ]; then
+            gh run download "$prev_id" --repo "$REPO" --name harvest-index --dir prev || echo "No index artifact in run $prev_id (it may have expired)."
+          fi
+          if [ -f prev/index.tar.gz.enc ]; then
+            if [ -z "${HARVEST_ARCHIVE_KEY}" ]; then echo "::error::The previous index is encrypted but HARVEST_ARCHIVE_KEY is not set."; exit 1; fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:HARVEST_ARCHIVE_KEY -in prev/index.tar.gz.enc | tar -xz -C harvester/out
+          elif [ -f prev/index.tar.gz ]; then
+            tar -xzf prev/index.tar.gz -C harvester/out
+          else
+            echo "Starting a new index."
+          fi
+          [ -f harvester/out/journals.json ] || cp harvester/journals.json harvester/out/journals.json
+
+      - name: Harvest
+        env:
+          INPUT_JOBS: ${{ inputs.jobs }}
+          INPUT_MAX: ${{ inputs.max }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
+          SCOPUS_API_KEY: ${{ secrets.SCOPUS_API_KEY }}
+          SCOPUS_INSTTOKEN: ${{ secrets.SCOPUS_INSTTOKEN }}
+          WOS_API_KEY: ${{ secrets.WOS_API_KEY }}
+          S2_API_KEY: ${{ secrets.S2_API_KEY }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+        run: |
+          set -euo pipefail
+          args=(--plan harvester/sources.json --out harvester/out --journals harvester/out/journals.json --summary-md "$GITHUB_STEP_SUMMARY")
+          for j in ${INPUT_JOBS:-}; do
+            [[ "$j" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::error::bad job name: $j"; exit 1; }
+            args+=(--job "$j")
+          done
+          if [ -n "${INPUT_MAX:-}" ]; then
+            [[ "$INPUT_MAX" =~ ^[0-9]+$ ]] || { echo "::error::max must be a number"; exit 1; }
+            args+=(--max "$INPUT_MAX")
+          fi
+          if [ "${INPUT_DRY_RUN:-false}" = "true" ]; then args+=(--dry-run); fi
+          node harvester/run.mjs "${args[@]}"
+
+      - name: Package the index
+        env:
+          HARVEST_ARCHIVE_KEY: ${{ secrets.HARVEST_ARCHIVE_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifact
+          tar -czf artifact/index.tar.gz -C harvester/out .
+          cp harvester/out/manifest.json artifact/manifest.json 2>/dev/null || true
+          if [ -n "${HARVEST_ARCHIVE_KEY}" ]; then
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:HARVEST_ARCHIVE_KEY -in artifact/index.tar.gz -out artifact/index.tar.gz.enc
+            rm artifact/index.tar.gz
+          else
+            echo "::warning::HARVEST_ARCHIVE_KEY is not set, so the index artifact is not encrypted."
+          fi
+          ls -la artifact
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: harvest-index
+          path: artifact/
+          retention-days: 90
+          if-no-files-found: error

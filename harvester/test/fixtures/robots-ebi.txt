@@ -1,0 +1,13 @@
+# Robots exclusion file (trimmed copy of www.ebi.ac.uk/robots.txt as of 2026-11-28)
+User-agent: Sogou
+Disallow: /
+
+User-agent: EBISearch
+Crawl-Delay: 0
+
+User-agent: *
+Crawl-Delay: 10
+Disallow: /*private*
+Disallow: /~
+Disallow: /cgi-bin/*?
+Disallow: /webservices/documentation/

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+  <responseDate>2026-11-28T10:00:00Z</responseDate>
+  <request verb="ListRecords" metadataPrefix="marcxml">https://repository.example.edu/oai/request</request>
+  <ListRecords>
+    <record>
+      <header><identifier>oai:repository.example.edu:123456789/77</identifier><datestamp>2024-06-30T12:00:00Z</datestamp></header>
+      <metadata>
+        <record xmlns="http://www.loc.gov/MARC21/slim">
+          <leader>00925njm  22002777a 4500</leader>
+          <datafield tag="024" ind1="7" ind2=" "><subfield code="a">10.1234/thesis.77</subfield><subfield code="2">doi</subfield></datafield>
+          <datafield tag="041" ind1=" " ind2=" "><subfield code="a">ar</subfield></datafield>
+          <datafield tag="100" ind1="1" ind2=" "><subfield code="a">Ibrahim, Mona</subfield><subfield code="u">Department of Psychology, Example University</subfield></datafield>
+          <datafield tag="245" ind1="1" ind2="0"><subfield code="a">الصمود النفسي لدى أمهات الأطفال ذوي اضطراب طيف التوحد :</subfield><subfield code="b">دراسة سيكومترية</subfield></datafield>
+          <datafield tag="264" ind1=" " ind2="1"><subfield code="c">2024</subfield></datafield>
+          <datafield tag="520" ind1=" " ind2=" "><subfield code="a">تناولت الرسالة الصمود النفسي لدى أمهات الأطفال ذوي اضطراب طيف التوحد وبناء مقياس مناسب للبيئة المصرية.</subfield></datafield>
+          <datafield tag="540" ind1=" " ind2=" "><subfield code="a">Attribution 4.0 International</subfield><subfield code="u">http://creativecommons.org/licenses/by/4.0/</subfield></datafield>
+          <datafield tag="650" ind1=" " ind2="4"><subfield code="a">Resilience</subfield></datafield>
+          <datafield tag="856" ind1="4" ind2="0"><subfield code="u">https://repository.example.edu/handle/123456789/77</subfield></datafield>
+          <datafield tag="856" ind1="4" ind2="0"><subfield code="u">https://repository.example.edu/bitstream/123456789/77/1/thesis.pdf</subfield></datafield>
+        </record>
+      </metadata>
+    </record>
+  </ListRecords>
+</OAI-PMH>

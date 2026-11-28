@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <responseDate>2026-11-28T10:00:00Z</responseDate>
+  <request verb="ListRecords" metadataPrefix="oai_dc">https://journal.example.edu.eg/index.php/pjp/oai</request>
+  <ListRecords>
+    <record>
+      <header>
+        <identifier>oai:ojs.journal.example.edu.eg:article/1520</identifier>
+        <datestamp>2025-03-14T09:12:44Z</datestamp>
+        <setSpec>pjp:ART</setSpec>
+      </header>
+      <metadata>
+        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+          <dc:title xml:lang="ar-EG">قلق الاختبار وعلاقته بالكفاءة الذاتية الأكاديمية لدى طلاب الجامعة</dc:title>
+          <dc:title xml:lang="en-US">Test anxiety and its relation to academic self-efficacy among university students</dc:title>
+          <dc:creator>أحمد محمد علي</dc:creator>
+          <dc:creator>Sara Hassan</dc:creator>
+          <dc:subject xml:lang="ar-EG">قلق الاختبار؛ الكفاءة الذاتية</dc:subject>
+          <dc:subject xml:lang="en-US">test anxiety; self-efficacy</dc:subject>
+          <dc:description xml:lang="ar-EG">هدفت الدراسة إلى الكشف عن العلاقة بين قلق الاختبار والكفاءة الذاتية الأكاديمية لدى عينة من طلاب الجامعة بلغت ٣٢٠ طالباً وطالبة، وأظهرت النتائج وجود علاقة سالبة دالة إحصائياً.</dc:description>
+          <dc:description xml:lang="en-US">The study examined the relation between test anxiety and academic self-efficacy in a sample of 320 university students; results showed a significant negative correlation.</dc:description>
+          <dc:publisher xml:lang="ar-EG">كلية التربية</dc:publisher>
+          <dc:date>2025-03-01</dc:date>
+          <dc:type>info:eu-repo/semantics/article</dc:type>
+          <dc:format>application/pdf</dc:format>
+          <dc:identifier>https://journal.example.edu.eg/index.php/pjp/article/view/1520</dc:identifier>
+          <dc:identifier>10.21608/pjp.2025.1520</dc:identifier>
+          <dc:source xml:lang="ar-EG">مجلة الدراسات النفسية; مج 12 ع 3 (2025); 45-78</dc:source>
+          <dc:source>1110-2411</dc:source>
+          <dc:source>2682-3373</dc:source>
+          <dc:language>ara</dc:language>
+          <dc:relation>https://journal.example.edu.eg/index.php/pjp/article/view/1520/980</dc:relation>
+          <dc:rights xml:lang="ar-EG">Copyright (c) 2025 المؤلفون</dc:rights>
+          <dc:rights xml:lang="ar-EG">https://creativecommons.org/licenses/by/4.0</dc:rights>
+        </oai_dc:dc>
+      </metadata>
+    </record>
+    <resumptionToken completeListSize="1" cursor="0"></resumptionToken>
+  </ListRecords>
+</OAI-PMH>
