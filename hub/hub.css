@@ -952,3 +952,14 @@ input[type=email],input[type=password]{display:block;width:100%;margin-top:6px;p
 .move-bar p{margin:0}
 .move-acts{display:flex;flex-wrap:wrap;gap:8px}
 .move-msg{flex-basis:100%;font-size:.92rem}
+
+/* WhatsApp contact button */
+.wa-fab{position:fixed;inset-inline-start:20px;bottom:20px;z-index:30;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#168a4e;color:#fff;text-decoration:none;box-shadow:0 10px 26px rgba(22,138,78,.38);transition:transform .2s ease,box-shadow .2s ease}
+.wa-fab svg{width:27px;height:27px}
+.wa-fab:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 14px 32px rgba(22,138,78,.45)}
+.wa-fab:active{transform:scale(.96)}
+.wa-fab:focus-visible{outline:3px solid var(--sun,#fed325);outline-offset:3px}
+.is-intro .wa-fab,.on-kids .wa-fab{display:none}
+@media (max-width:860px){.wa-fab{bottom:calc(76px + env(safe-area-inset-bottom));inset-inline-start:14px;width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){.wa-fab{transition:none}}
+@media print{.wa-fab{display:none}}
