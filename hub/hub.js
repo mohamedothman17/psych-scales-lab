@@ -105,7 +105,10 @@
     family: ['local', 'parent', 'specialist'], kids: ['local', 'parent', 'specialist'], 'kids/spec': ['local', 'specialist'],
     cases: ['local', 'specialist'], 'cases/parent': ['local', 'parent', 'specialist'],
     'explore/manage': ['local', 'owner', 'content'],
-    admin: ['owner', 'supervisor', 'support', 'content']
+    admin: ['owner', 'supervisor', 'support', 'content'],
+    integrity: ['local'].concat(PROS),
+    /* a section added later without its own line here: professional accounts only, until it is listed */
+    unlisted: ['local'].concat(PROS)
   };
   function who() { return window.HubAccounts ? window.HubAccounts.who() : { mode: 'off', signedIn: false, role: '', roles: [], admin: '' }; }
   function acctOn() { return who().mode === 'on'; }
@@ -122,7 +125,7 @@
     if (r === 'cases' && p[1] === 'parent') return 'cases/parent';
     if (r === 'explore' && p[1] === 'manage') return 'explore/manage';
     if (r === 'assistant' && p[1] === 'online') return 'assistant/online';
-    return ACCESS[r] ? r : 'home';
+    return ACCESS[r] ? r : MODS[r] ? 'unlisted' : 'home';
   }
   function can(hash) {
     var list = ACCESS[accessKey(hash)];
