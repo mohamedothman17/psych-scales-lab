@@ -364,7 +364,7 @@
   /* ---------- export and clear ---------- */
   function exportChat() {
     var ms = D().msgs; if (!ms.length) return H.toast('مفيش محادثة لسه.');
-    var text = 'مُحكَم - محادثة من منصة مَلَكة\n' + H.today() + '\nالوضع: ' + modeLabel() + '\n\n' + ms.map(function (m) { return (m.r === 'u' ? 'إنت' : 'مُحكَم') + ':\n' + (m.t || '') + (m.confirm ? '\n[طلب تغيير: ' + m.confirm.tool + ' - ' + (m.confirm.state === 'done' ? 'اتنفّذ' : 'متنفّذش') + ']' : '') + (m.flags && m.flags.length ? '\n[للمراجعة: ' + m.flags.join(' | ') + ']' : ''); }).join('\n\n') + '\n\nتنبيه: المحادثة دي للمساعدة والشرح. مش تشخيص ولا بديل عن مشرفك أو متخصص.\n';
+    var text = 'مُحكَم - محادثة من منصة OSMO\n' + H.today() + '\nالوضع: ' + modeLabel() + '\n\n' + ms.map(function (m) { return (m.r === 'u' ? 'إنت' : 'مُحكَم') + ':\n' + (m.t || '') + (m.confirm ? '\n[طلب تغيير: ' + m.confirm.tool + ' - ' + (m.confirm.state === 'done' ? 'اتنفّذ' : 'متنفّذش') + ']' : '') + (m.flags && m.flags.length ? '\n[للمراجعة: ' + m.flags.join(' | ') + ']' : ''); }).join('\n\n') + '\n\nتنبيه: المحادثة دي للمساعدة والشرح. مش تشخيص ولا بديل عن مشرفك أو متخصص.\n';
     try {
       var url = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/plain;charset=utf-8' })), a = document.createElement('a');
       a.href = url; a.download = 'instinct-' + H.today() + '.txt'; document.body.appendChild(a); a.click(); a.remove();

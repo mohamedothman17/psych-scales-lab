@@ -1,4 +1,4 @@
-# مَلَكة: brand and interface rules
+# OSMO: brand and interface rules
 
 Short and practical. If a rule here and the code disagree, fix one of them.
 

@@ -1,7 +1,7 @@
 /* Hub app: hash router + local store. No dependencies. All user text is escaped through esc(). */
 (function () {
   'use strict';
-  var BRAND = 'مَلَكة';
+  var BRAND = 'OSMO';
   var LABS = {
     scales: 'https://mohamedothman17.github.io/psych-scales-lab/',
     stats: 'https://mohamedothman17.github.io/psych-stats-lab/'
