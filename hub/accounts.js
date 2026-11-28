@@ -297,6 +297,7 @@
     if (st.session === st.me.uid) return;
     var uid = st.me.uid, M = readJSON(K_SYNC), S = st.hooks.state();
     st.session = uid;
+    if (isParent()) setTimeout(function () { if (st.session === uid) API.links.pushAll().catch(function () {}); }, 2500);   /* keep linked specialists' copy current */
     if (M && M.uid === uid) { applyRole(); listen(); schedule(); return; }
     st.paused = true; setSync('pending');
     partsCol(uid).get().then(function (snap) {
@@ -519,5 +520,11 @@
     reports: function (id) { return linkRef(id).collection('shared').get().then(function (s) { return s.docs.map(function (d) { var x = d.data(); return { id: d.id, title: x.title, text: x.text, at: x.at && x.at.toMillis ? x.at.toMillis() : 0 }; }).sort(function (a, b) { return b.at - a.at; }); }); },
     unshare: function (id, rid) { return linkRef(id).collection('shared').doc(rid).delete(); }
   };
+  /* Link calls may come right after a reload, before the SDK and the account are ready: wait for them. */
+  function dbReady() {
+    if (st.db && st.ready && st.me) return Promise.resolve();
+    return sdk().then(function () { return new Promise(function (res, rej) { var n = 0; (function t() { if (st.ready && st.me) return res(); if (++n > 80) return rej({ code: 'unavailable' }); setTimeout(t, 125); })(); }); });
+  }
+  Object.keys(API.links).forEach(function (k) { var f = API.links[k]; API.links[k] = function () { var a = arguments; return dbReady().then(function () { return f.apply(null, a); }); }; });
   window.HubAccounts = API;
 })();

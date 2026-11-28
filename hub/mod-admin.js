@@ -1,0 +1,227 @@
+/* Owner / admin console (#admin). What each admin role sees is decided twice: here for the screens, and in
+   firestore.rules for the data. Opening or exporting someone's data writes an audit record first; the rules refuse
+   the read without it. Everything shown is real data or counts of real documents. */
+(function () {
+  'use strict';
+  var H = window.Hub, A = window.HubAccounts, esc = H.esc, $ = H.$, $$ = H.$$, ic = H.ic, R = H.roles, AR = H.adminRoles;
+  var main, cache = { users: null, manifests: null };
+  var TABS = [['', 'نظرة عامة', ['owner', 'supervisor', 'support']], ['users', 'المستخدمين', ['owner', 'supervisor', 'support']], ['admins', 'المسؤولين', ['owner']], ['audit', 'سجل الاطّلاع', ['owner']], ['content', 'المحتوى', ['owner', 'content']]];
+  var PART_NAMES = { core: 'الملف', projects: 'المشاريع البحثية', kids: 'الأطفال', 'mods-cases': 'الحالات وروايات أولياء الأمور', 'mods-kids': 'سجل أنشطة الأطفال', 'mods-explore': 'الأدبيات والفرص', 'mods-theories': 'مكتبة النظريات', 'mods-decide': 'أدوات القرار', 'mods-assistant': 'المساعد' };
+  function role() { return H.who().admin; }
+  function ms(t) { return t && t.toMillis ? t.toMillis() : typeof t === 'number' ? t : 0; }
+  function day(m) { return m ? H.fmtDate(new Date(m).toISOString().slice(0, 10)) : '—'; }
+  function when(m) { if (!m) return '—'; var d = new Date(m); return day(m) + ' <bdi class="num" dir="ltr">' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</bdi>'; }
+  function err(e) { return A.msg(e); }
+  function head(cur, title, lead) {
+    var r = role();
+    return '<header class="head madm-head"><p class="madm-kicker">لوحة الإدارة · ' + esc(AR[r] || '') + '</p><h1 class="mega">' + title + '</h1>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + '</header>' +
+      '<nav class="madm-tabs" aria-label="أقسام لوحة الإدارة">' + TABS.filter(function (t) { return t[2].indexOf(r) > -1; }).map(function (t) { return '<a href="#admin' + (t[0] ? '/' + t[0] : '') + '"' + (t[0] === cur ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</nav>';
+  }
+  function loading(cur, title) { main.innerHTML = head(cur, title) + '<p class="lead" role="status">بنجيب البيانات…</p>'; }
+  function fail(cur, title, e) { main.innerHTML = head(cur, title) + '<p class="err" role="alert">' + esc(err(e)) + '</p>'; }
+  function users() {
+    if (cache.users) return Promise.resolve(cache.users);
+    var db = A.db();
+    return Promise.all([db.collection('hubUsers').get(), db.collection('hubData').get().catch(function () { return { docs: [] }; })]).then(function (r) {
+      var man = {}; r[1].docs.forEach(function (d) { man[d.id] = d.data(); });
+      cache.users = r[0].docs.map(function (d) { var x = d.data(); return { uid: d.id, name: x.name || '', email: x.email || '', roles: x.roles || [], active: x.activeRole, created: ms(x.createdAt), updated: ms(x.updatedAt), consents: x.consents || {}, consentVersion: x.consentVersion || '', profile: x.profile || {}, man: man[d.id] || null }; });
+      return cache.users;
+    });
+  }
+
+  /* ---------- overview: counts of real documents only ---------- */
+  function vOverview() {
+    loading('', 'نظرة عامة');
+    var r = role(), extra = r === 'owner' ? Promise.all([A.db().collection('hubLinks').get().catch(function () { return null; }), A.db().collection('admins').where('role', '==', 'hub').get().catch(function () { return null; })]) : Promise.resolve([null, null]);
+    Promise.all([users(), extra]).then(function (x) {
+      var us = x[0], links = x[1][0], adm = x[1][1], now = Date.now();
+      var count = function (f) { return us.filter(f).length; };
+      var cells = [
+        ['كل الحسابات', us.length, 'violet'],
+        ['أولياء أمور', count(function (u) { return u.roles[0] === 'parent'; }), 'mint'],
+        ['باحثين', count(function (u) { return u.roles.indexOf('researcher') > -1; }), 'sun'],
+        ['أخصائيين', count(function (u) { return u.roles.indexOf('specialist') > -1; }), 'coral'],
+        ['طلبة', count(function (u) { return u.roles.indexOf('student') > -1; }), 'lilac'],
+        ['حسابات بأكتر من دور', count(function (u) { return u.roles.length > 1; }), ''],
+        ['اتعملت آخر 7 أيام', count(function (u) { return now - u.created < 7 * 864e5; }), ''],
+        ['زامنت بيانات آخر 30 يوم', count(function (u) { return u.man && now - ms(u.man.updatedAt) < 30 * 864e5; }), '']
+      ];
+      if (links) cells.push(['روابط أولياء أمور شغّالة', links.docs.filter(function (d) { return d.data().status === 'active'; }).length, '']);
+      if (adm) cells.push(['مسؤولين (غيرك)', adm.docs.length, '']);
+      main.innerHTML = head('', 'نظرة عامة', 'أرقام محسوبة من الحسابات الموجودة فعلًا دلوقتي.') + '<div class="madm-stats">' + cells.map(function (c, i) { return '<div class="madm-stat' + (c[2] ? ' block ' + c[2] : '') + '" data-d="' + (i * 40) + '"><span class="madm-n num">' + c[1] + '</span><span class="madm-l">' + c[0] + '</span></div>'; }).join('') + '</div>' +
+        '<p class="small muted">الأرقام من قاعدة البيانات لحظة فتح الصفحة. حساب الطفل مش حساب منفصل: الأطفال جوه حسابات أولياء الأمور.</p>';
+    }, function (e) { fail('', 'نظرة عامة', e); });
+  }
+
+  /* ---------- directory ---------- */
+  var F = { q: '', role: '', from: '', to: '' };
+  function vUsers() {
+    loading('users', 'المستخدمين');
+    users().then(function (us) {
+      function rows() {
+        var q = F.q.trim().toLowerCase(), from = F.from ? Date.parse(F.from) : 0, to = F.to ? Date.parse(F.to) + 864e5 : Infinity;
+        return us.filter(function (u) { return (!q || u.name.toLowerCase().indexOf(q) > -1 || u.email.indexOf(q) > -1) && (!F.role || u.roles.indexOf(F.role) > -1) && u.created >= from && u.created < to; })
+          .sort(function (a, b) { return b.created - a.created; });
+      }
+      main.innerHTML = head('users', 'المستخدمين', 'دوّر بالاسم أو الإيميل، وصفّي بالدور وتاريخ التسجيل.') +
+        '<form class="madm-filter card" id="madm-f"><div class="fld"><label for="f-q">بحث</label><input type="text" id="f-q" value="' + esc(F.q) + '" autocomplete="off"></div><div class="fld"><label for="f-role">الدور</label><select id="f-role"><option value="">كل الأدوار</option>' + Object.keys(R).map(function (k) { return '<option value="' + k + '"' + (F.role === k ? ' selected' : '') + '>' + R[k] + '</option>'; }).join('') + '</select></div><div class="fld"><label for="f-from">اتسجّل من</label><input type="date" id="f-from" value="' + esc(F.from) + '"></div><div class="fld"><label for="f-to">لحد</label><input type="date" id="f-to" value="' + esc(F.to) + '"></div></form><div id="madm-list"></div>';
+      function draw() {
+        var list = rows();
+        $('#madm-list').innerHTML = '<p class="small muted" role="status"><span class="num">' + list.length + '</span> من <span class="num">' + us.length + '</span> حساب</p>' + (list.length ? '<div class="madm-tw"><table class="madm-t"><thead><tr><th>الاسم</th><th>الإيميل</th><th>الأدوار</th><th>اتسجّل</th><th>آخر مزامنة</th><th></th></tr></thead><tbody>' + list.map(function (u) {
+          return '<tr><td>' + esc(u.name) + '</td><td><bdi dir="ltr">' + esc(u.email) + '</bdi></td><td>' + u.roles.map(function (r) { return esc(R[r] || r); }).join('، ') + '</td><td>' + day(u.created) + '</td><td>' + (u.man ? day(ms(u.man.updatedAt)) : '—') + '</td><td><a class="btn" href="#admin/user/' + esc(u.uid) + '">افتح</a></td></tr>';
+        }).join('') + '</tbody></table></div>' : '<p>مفيش حسابات بالشروط دي.</p>');
+      }
+      $('#madm-f').addEventListener('input', function () { F.q = $('#f-q').value; F.role = $('#f-role').value; F.from = $('#f-from').value; F.to = $('#f-to').value; draw(); });
+      $('#madm-f').addEventListener('submit', function (e) { e.preventDefault(); });
+      draw();
+    }, function (e) { fail('users', 'المستخدمين', e); });
+  }
+
+  /* ---------- one account ---------- */
+  function canContent(u) { var r = role(); return r === 'owner' || (r === 'supervisor' && u.roles.indexOf('parent') < 0); }
+  function vUser(uid, part) {
+    loading('users', 'حساب');
+    users().then(function (us) {
+      var u = us.filter(function (x) { return x.uid === uid; })[0];
+      if (!u) { main.innerHTML = head('users', 'حساب') + '<p>الحساب ده مش موجود أو اتمسح.</p><p><a class="btn" href="#admin/users">رجوع</a></p>'; return; }
+      var m = u.man, r = role();
+      var h = head('users', esc(u.name || 'حساب'), '<bdi dir="ltr">' + esc(u.email) + '</bdi>') +
+        '<p class="row"><a class="btn" href="#admin/users">' + ic('back') + 'كل المستخدمين</a></p>' +
+        '<div class="madm-acct"><section class="card"><h2>حالة الحساب</h2><dl class="madm-dl"><dt>الأدوار</dt><dd>' + u.roles.map(function (x) { return esc(R[x] || x); }).join('، ') + '</dd><dt>الدور الحالي</dt><dd>' + esc(R[u.active] || '—') + '</dd><dt>اتسجّل</dt><dd>' + when(u.created) + '</dd><dt>آخر تعديل في الحساب</dt><dd>' + when(u.updated) + '</dd><dt>الموافقة</dt><dd>' + Object.keys(u.consents).map(function (k) { return esc(R[k] || k) + ' <bdi dir="ltr" class="num">' + esc(u.consents[k]) + '</bdi>'; }).join('، ') + '</dd><dt>آخر مزامنة</dt><dd>' + (m ? when(ms(m.updatedAt)) : 'لسه ما زامنش') + '</dd><dt>حجم البيانات</dt><dd>' + (m ? '<span class="num">' + Math.round(m.bytes / 1024) + '</span> ك.ب في <span class="num">' + m.n + '</span> مستند' : '—') + '</dd></dl>' + profileDl(u) + '</section>';
+      if (canContent(u)) h += '<section class="card madm-open"><h2>البيانات</h2><p class="small">فتح البيانات بيتسجل في سجل الاطّلاع باسمك: مين، وحساب مين، وإيه، وإمتى. العرض للقراية بس.</p><p class="row"><button class="btn primary" type="button" id="u-open">' + ic('library') + 'افتح البيانات (قراية بس)</button>' + (r === 'owner' ? '<button class="btn" type="button" id="u-export">' + ic('download') + 'صدّر البيانات</button><button class="btn danger" type="button" id="u-del">' + ic('trash') + 'امسح بيانات الحساب</button>' : '') + '</p><div id="u-data"></div></section>';
+      else h += '<section class="card"><h2>البيانات</h2><p class="small">دورك (' + esc(AR[r]) + ') بيشوف حالة الحساب بس' + (r === 'supervisor' ? '، ومش بيفتح بيانات حسابات أولياء الأمور وأطفالهم' : '') + '.</p></section>';
+      h += '</div>';
+      main.innerHTML = h;
+      var o = $('#u-open'); if (o) o.addEventListener('click', function () { openData(u, part); });
+      if (part && o) openData(u, part);
+      var ex = $('#u-export'); if (ex) ex.addEventListener('click', function () { exportUser(u, ex); });
+      var dl = $('#u-del'); if (dl) dl.addEventListener('click', function () { deleteUser(u); });
+    }, function (e) { fail('users', 'حساب', e); });
+  }
+  function profileDl(u) {
+    var p = u.profile || {}, L = { level: 'المرحلة', field: 'التخصص', institution: 'المؤسسة', profession: 'التخصص المهني', workplace: 'مكان الشغل', qualified: 'إقرار التأهيل', university: 'الجامعة', year: 'السنة', relation: 'الصلة بالطفل' };
+    var rows = []; Object.keys(p).forEach(function (r) { Object.keys(p[r] || {}).forEach(function (k) { var v = p[r][k]; if (v === '' || v == null) return; rows.push('<dt>' + esc(L[k] || k) + '</dt><dd>' + (v === true ? 'موافق' : esc(v)) + '</dd>'); }); });
+    return rows.length ? '<h3>بيانات التسجيل</h3><dl class="madm-dl">' + rows.join('') + '</dl>' : '';
+  }
+  function readParts(u) { return A.gate(u.uid).then(function () { return A.db().collection('hubData').doc(u.uid).collection('parts').get(); }).then(function (s) { return A.group(s.docs); }); }
+  function openData(u, part) {
+    var box = $('#u-data'); box.innerHTML = '<p class="small muted" role="status">بنفتح…</p>';
+    readParts(u).then(function (g) {
+      var names = Object.keys(g).sort(); if (!names.length) { box.innerHTML = '<p>الحساب ده لسه ما رفعش بيانات.</p>'; return; }
+      var cur = names.indexOf(part) > -1 ? part : names[0];
+      function draw() {
+        box.innerHTML = '<div class="madm-parts" role="tablist">' + names.map(function (n) { return '<button type="button" role="tab" aria-selected="' + (n === cur) + '" data-p="' + esc(n) + '">' + esc(PART_NAMES[n] || n) + '</button>'; }).join('') + '</div><div class="madm-view" role="tabpanel">' + render(cur, A.parse(g[cur].json)) + '<p class="small muted">آخر تغيير في الجزء ده: ' + when(g[cur].at) + '</p></div>';
+        $$('[data-p]', box).forEach(function (b) { b.addEventListener('click', function () { cur = b.getAttribute('data-p'); A.audit(u.uid, 'open:' + cur).catch(function () {}); draw(); }); });
+      }
+      A.audit(u.uid, 'open:' + cur).catch(function () {});
+      draw();
+    }, function (e) { box.innerHTML = '<p class="err" role="alert">' + esc(err(e)) + '</p>'; });
+  }
+  function render(name, v) {
+    if (v === undefined) return '<p class="err">الجزء ده مش مقروء.</p>';
+    if (name === 'core') { var p = (v && v.profile) || {}, ks = Object.keys(p).filter(function (k) { return String(p[k] || '').trim(); }); return ks.length ? '<dl class="madm-dl">' + ks.map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + esc(p[k]) + '</dd>'; }).join('') + '</dl>' : '<p>الملف فاضي.</p>'; }
+    if (name === 'projects' && Array.isArray(v)) return v.length ? v.map(function (pr) { var d = pr.d || {}; return '<details class="madm-proj"><summary><strong>' + esc(pr.title || 'مشروع من غير عنوان') + '</strong> <span class="small muted">اتعدّل ' + esc(pr.updated || '') + '</span></summary><dl class="madm-dl"><dt>التصميم</dt><dd>' + esc(pr.design || '—') + '</dd><dt>المتغيرات</dt><dd>' + ((pr.vars || []).filter(function (x) { return x.name; }).map(function (x) { return esc(x.name) + ' (' + esc(x.role || '') + ')'; }).join('، ') || '—') + '</dd>' + Object.keys(d).filter(function (k) { return String(d[k] || '').trim(); }).map(function (k) { return '<dt>' + esc(k) + '</dt><dd class="madm-pre">' + esc(d[k]) + '</dd>'; }).join('') + '</dl></details>'; }).join('') : '<p>مفيش مشاريع.</p>';
+    if (name === 'kids' && Array.isArray(v)) return v.length ? '<div class="madm-tw"><table class="madm-t"><thead><tr><th>الطفل</th><th>السن</th><th>الصف</th><th>ولي الأمر</th><th>تاريخ الموافقة</th></tr></thead><tbody>' + v.map(function (k) { return '<tr><td>' + esc(k.child) + '</td><td class="num">' + esc(k.age) + '</td><td>' + esc(k.grade) + '</td><td>' + esc(k.guardian) + '</td><td>' + esc(k.date) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p>مفيش أطفال مسجّلين.</p>';
+    var json = JSON.stringify(v, null, 2);
+    return '<pre class="madm-json" dir="ltr">' + esc(json.length > 60000 ? json.slice(0, 60000) + '\n…' : json) + '</pre>';
+  }
+  function download(name, text) {
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    API.lastDownload = { name: name, text: text };
+  }
+  function userLinks(uid) {
+    var c = A.db().collection('hubLinks');
+    return Promise.all([c.where('parentUid', '==', uid).get(), c.where('specialistUid', '==', uid).get()]).then(function (r) { return r[0].docs.concat(r[1].docs).map(function (d) { return Object.assign({ id: d.id }, d.data()); }); }, function () { return []; });
+  }
+  function exportUser(u, btn) {
+    btn.disabled = true;
+    A.gate(u.uid).then(function () { return A.audit(u.uid, 'export'); }).then(function () { return Promise.all([readParts(u), userLinks(u.uid)]); }).then(function (r) {
+      var data = {}; Object.keys(r[0]).forEach(function (k) { data[k] = A.parse(r[0][k].json); });
+      var links = r[1].map(function (l) { return { id: l.id, role: l.parentUid === u.uid ? 'parent' : 'specialist', child: l.child, status: l.status, scopes: l.scopes, created: ms(l.createdAt) }; });
+      download('osmo-user-' + u.uid + '-' + H.today() + '.json', JSON.stringify({ exported: new Date().toISOString(), by: H.who().email, account: { uid: u.uid, name: u.name, email: u.email, roles: u.roles, created: u.created, consents: u.consents, profile: u.profile }, data: data, links: links }, null, 2));
+      btn.disabled = false; H.toast('اتصدّرت واتسجّلت في سجل الاطّلاع');
+    }, function (e) { btn.disabled = false; H.toast(err(e)); });
+  }
+  function deleteUser(u) {
+    var d = document.createElement('dialog'); d.className = 'macct-dlg madm-dlg';
+    d.innerHTML = '<h2>تمسح بيانات الحساب ده؟</h2><p>هنمسح من السحابة: بيانات «' + esc(u.name) + '» كلها، ومستند الحساب، ونلغي ونمسح روابطه مع أولياء الأمور أو الأخصائيين. الخطوة بتتسجل في سجل الاطّلاع ومينفعش ترجع فيها. الحساب نفسه (الإيميل وكلمة السر) بيتمسح من Firebase Console ← Authentication.</p><label for="ud-c">اكتب إيميل الحساب للتأكيد</label><input id="ud-c" type="email" dir="ltr" autocomplete="off"><p class="err" role="alert" id="ud-e"></p><p class="row macct-dlg-end"><button type="button" class="btn danger" id="ud-go">امسح نهائي</button><button type="button" class="btn" id="ud-no">إلغاء</button></p>';
+    document.body.appendChild(d);
+    var close = function () { if (d.open && d.close) d.close(); d.remove(); };
+    $('#ud-no', d).addEventListener('click', close); d.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    $('#ud-go', d).addEventListener('click', function () {
+      if ($('#ud-c', d).value.trim().toLowerCase() !== u.email) { $('#ud-e', d).textContent = 'الإيميل مش مطابق.'; return; }
+      var b = this; b.disabled = true; var db = A.db();
+      A.gate(u.uid).then(function () { return A.audit(u.uid, 'delete'); }).then(function () { return Promise.all([db.collection('hubData').doc(u.uid).collection('parts').get(), userLinks(u.uid)]); }).then(function (r) {
+        var bt = db.batch(); r[0].docs.forEach(function (x) { bt.delete(x.ref); }); r[1].forEach(function (l) { bt.delete(db.collection('hubLinks').doc(l.id)); });
+        bt.delete(db.collection('hubData').doc(u.uid)); bt.delete(db.collection('hubUsers').doc(u.uid)); return bt.commit();
+      }).then(function () { close(); cache.users = null; H.toast('اتمسحت بيانات الحساب'); H.go('#admin/users'); }, function (e) { b.disabled = false; $('#ud-e', d).textContent = err(e); });
+    });
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    $('#ud-c', d).focus();
+  }
+
+  /* ---------- admins (owner) ---------- */
+  function vAdmins() {
+    loading('admins', 'المسؤولين');
+    var db = A.db();
+    Promise.all([db.collection('admins').where('role', '==', 'hub').get(), db.collection('invites').get()]).then(function (r) {
+      var ad = r[0].docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }), inv = r[1].docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (x) { return x.hubRole; });
+      var scope = { supervisor: 'يقرا بيانات المستخدمين المهنيين وحالاتهم، قراية بس', support: 'قايمة المستخدمين وحالة الحساب بس، من غير محتوى', content: 'يعدّل المحتوى المنسّق زي الفرص، من غير بيانات مستخدمين' };
+      main.innerHTML = head('admins', 'المسؤولين', 'إنت صاحب المنصة: دورك ثابت بإيميلك في قواعد الأمان. الباقيين بيتضافوا بدعوة على إيميلهم بدور محدد.') +
+        '<div class="madm-acct"><section class="card"><h2>المسؤولين الحاليين</h2>' + (ad.length ? '<ul class="madm-ad">' + ad.map(function (a) { return '<li><div><strong>' + esc(a.name || a.email) + '</strong> <bdi dir="ltr" class="small">' + esc(a.email) + '</bdi><p class="small muted">' + esc(AR[a.hubRole] || a.hubRole) + ': ' + esc(scope[a.hubRole] || '') + '</p></div><button class="btn danger" type="button" data-rm="' + esc(a.id) + '">شيل الصلاحية</button></li>'; }).join('') + '</ul>' : '<p>لسه مفيش مسؤولين غيرك.</p>') +
+        (inv.length ? '<h3>دعوات لسه متقبلتش</h3><ul class="madm-ad">' + inv.map(function (v) { return '<li><div><bdi dir="ltr">' + esc(v.id) + '</bdi><p class="small muted">' + esc(AR[v.hubRole]) + '</p></div><button class="btn" type="button" data-cancel="' + esc(v.id) + '">الغي الدعوة</button></li>'; }).join('') + '</ul>' : '') + '</section>' +
+        '<form class="card form" id="madm-inv" novalidate><h2>ضيف مسؤول</h2><div class="fld"><label for="i-em">إيميله</label><input type="email" id="i-em" dir="ltr" autocomplete="off"></div><div class="fld"><label for="i-role">الدور</label><select id="i-role">' + ['supervisor', 'support', 'content'].map(function (k) { return '<option value="' + k + '">' + AR[k] + ': ' + scope[k] + '</option>'; }).join('') + '</select></div><p class="small">الشخص ده يعمل حساب مهني (مش ولي أمر) بنفس الإيميل ويأكده، وبعدين يفتح «حسابي» ويقبل الدعوة.</p><p class="err" role="alert" id="i-err"></p><p class="form-end"><button class="btn primary" type="submit">ابعت الدعوة</button></p></form></div>';
+      $('#madm-inv').addEventListener('submit', function (e) {
+        e.preventDefault(); var em = $('#i-em').value.trim().toLowerCase(), hr = $('#i-role').value;
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('#i-err').textContent = 'اكتب إيميل صحيح.'; return; }
+        db.collection('invites').doc(em).set({ by: H.who().uid, created: A.TS(), hubRole: hr }).then(function () { A.audit(em, 'invite:' + hr).catch(function () {}); H.toast('اتسجّلت الدعوة. قول له يدخل ويقبلها من «حسابي».'); vAdmins(); }, function (e2) { $('#i-err').textContent = err(e2); });
+      });
+      $$('[data-rm]', main).forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = 'متأكد؟ دوس تاني'; return; } db.collection('admins').doc(b.getAttribute('data-rm')).delete().then(function () { A.audit(b.getAttribute('data-rm'), 'admin-removed').catch(function () {}); vAdmins(); }, function (e) { H.toast(err(e)); }); }); });
+      $$('[data-cancel]', main).forEach(function (b) { b.addEventListener('click', function () { db.collection('invites').doc(b.getAttribute('data-cancel')).delete().then(vAdmins, function (e) { H.toast(err(e)); }); }); });
+    }, function (e) { fail('admins', 'المسؤولين', e); });
+  }
+
+  /* ---------- audit log (owner) ---------- */
+  function vAudit() {
+    loading('audit', 'سجل الاطّلاع');
+    Promise.all([A.db().collection('hubAudit').get(), users().catch(function () { return []; })]).then(function (r) {
+      var names = {}; r[1].forEach(function (u) { names[u.uid] = u.name + ' · ' + u.email; });
+      var WHAT = { open: 'فتح بيانات الحساب', export: 'صدّر البيانات', delete: 'مسح البيانات', 'admin-removed': 'شال صلاحية مسؤول' };
+      var list = r[0].docs.map(function (d) { var x = d.data(); return { by: x.email, target: x.target, what: x.what, at: ms(x.at) }; }).sort(function (a, b) { return b.at - a.at; });
+      main.innerHTML = head('audit', 'سجل الاطّلاع', 'كل مرة مسؤول بيفتح أو يصدّر أو يمسح بيانات حساب. السجل بيتكتب بس، ومحدش يقدر يعدّله أو يمسحه، ولا حتى إنت.') +
+        (list.length ? '<div class="madm-tw"><table class="madm-t"><thead><tr><th>إمتى</th><th>مين</th><th>حساب مين</th><th>عمل إيه</th></tr></thead><tbody>' + list.slice(0, 500).map(function (x) {
+          var w = x.what.indexOf('open:') === 0 ? 'فتح «' + (PART_NAMES[x.what.slice(5)] || x.what.slice(5)) + '»' : x.what.indexOf('invite:') === 0 ? 'دعوة بدور ' + (AR[x.what.slice(7)] || '') : WHAT[x.what] || x.what;
+          return '<tr><td>' + when(x.at) + '</td><td><bdi dir="ltr">' + esc(x.by) + '</bdi></td><td>' + esc(names[x.target] || x.target) + '</td><td>' + esc(w) + '</td></tr>';
+        }).join('') + '</tbody></table></div>' : '<p>لسه مفيش اطّلاع على أي حساب.</p>');
+    }, function (e) { fail('audit', 'سجل الاطّلاع', e); });
+  }
+
+  /* ---------- curated content ---------- */
+  function vContent() {
+    main.innerHTML = head('content', 'المحتوى', 'المحتوى المنسّق اللي بيظهر لكل الناس. مفيش هنا أي بيانات مستخدمين.') +
+      '<section class="block tile sun madm-content"><h2 class="block-label">لوحة الفرص</h2><p>منح، مؤتمرات، ونداءات نشر. التعديل بيتعمل في مسودة على جهازك، وبعدين بتصدّر الملف وصاحب المنصة يرفعه في <bdi dir="ltr">hub/data/opportunities.json</bdi>.</p><p class="row"><a class="btn inked" href="#explore/manage">افتح محرر الفرص</a></p></section>';
+  }
+
+  function route(a, b, c) {
+    var r = role();
+    if (!r) { main.innerHTML = '<header class="head"><h1>لوحة الإدارة</h1><p class="lead">الصفحة دي لإدارة المنصة بس.</p></header>'; return; }
+    var t = TABS.filter(function (x) { return x[0] === (a === 'user' ? 'users' : a || ''); })[0];
+    if (r === 'content' && a !== 'content') { H.go('#admin/content'); return; }
+    if (!t || t[2].indexOf(r) < 0) { main.innerHTML = head('', 'لوحة الإدارة') + '<p>القسم ده مش ضمن دورك (' + esc(AR[r]) + ').</p>'; return; }
+    if (!a) return vOverview();
+    if (a === 'users') return vUsers();
+    if (a === 'user') return vUser(b, c);
+    if (a === 'admins') return vAdmins();
+    if (a === 'audit') return vAudit();
+    if (a === 'content') return vContent();
+  }
+  var API = { lastDownload: null, cache: cache };
+  window.HubAdmin = API;
+  H.register('admin', function (m, a, b) {
+    main = m; var p = (location.hash || '').slice(1).split('/');
+    if (A.mode() !== 'on' || !A.db()) { A.start().then(function () { route(p[1], p[2], p[3]); }, function () { m.innerHTML = '<header class="head"><h1>لوحة الإدارة</h1><p class="lead">الحسابات لسه متفعّلتش.</p></header>'; }); return; }
+    cache.users = p[1] === 'users' || !p[1] ? null : cache.users;
+    route(p[1], p[2], p[3]);
+  });
+})();

@@ -325,7 +325,7 @@
   function childView(d) {
     var r = d.record, a = d.activity, h = '';
     if (r && r.child) h += '<dl class="macct-dl"><dt>الاسم الأول</dt><dd>' + esc(r.child.name) + '</dd><dt>السن</dt><dd class="num">' + esc(r.child.age) + '</dd><dt>الصف</dt><dd>' + esc(r.child.grade) + '</dd><dt>موافقة ولي الأمر</dt><dd>' + H.fmtDate(r.child.consent) + '</dd><dt>روايات ولي الأمر</dt><dd class="num">' + ((r.accounts || []).length) + '</dd></dl>' + ((r.accounts || []).length ? '<p class="small"><a href="#cases">افتح محاكي الحالات</a> واستورد الروايات من «من الحسابات المربوطة».</p>' : '');
-    else h += '<p class="small muted">ولي الأمر لسه ما بعتش بيانات الطفل.</p>';
+    else h += '<p class="small muted">بيانات الطفل لسه موصلتش. بتوصل لوحدها أول ما ولي الأمر يفتح المنصة.</p>';
     var log = a && Array.isArray(a.log) ? a.log : null;
     if (log && log.length) {
       var names = window.HubKids && window.HubKids.ACTS ? window.HubKids.ACTS : null;
