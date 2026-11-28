@@ -147,7 +147,7 @@
     kids: { title: 'ألعاب وأنشطة الأطفال', short: 'الألعاب', say: 'ذاكرة، انتباه، استدلال، مرونة، إبداع', roles: ['parent', 'specialist'], ready: true },
     decide: { title: 'بحوث العمليات والقرار', short: 'القرار', say: 'توزيع العينة، الميزانية مقابل القوة، مقارنة البدائل', roles: ['researcher', 'student', 'specialist'], ready: true },
     explore: { title: 'مستكشف الأدبيات والفرص', short: 'الأدبيات', say: 'أبحاث بروابطها، وفرص متراجعة بتاريخها', roles: ['researcher', 'student', 'specialist'], ready: true },
-    integrity: { title: 'فحص قبل التسليم', short: 'الفحص', say: 'راجع ملفك ومراجعك وأرقامك قبل ما تسلّم', roles: ['researcher', 'student', 'specialist'], ready: false },
+    integrity: { title: 'فحص قبل التسليم', short: 'الفحص', say: 'راجع ملفك ومراجعك وأرقامك قبل ما تسلّم', roles: ['researcher', 'student', 'specialist'], ready: true },
     cases: { title: 'محاكي الأخصائي', short: 'الحالات', say: 'احكي الحالة، وخد فروض وخطة تتأكد بيها', roles: ['specialist'], ready: true },
     assistant: { title: 'المساعد الذكي', short: 'المساعد', say: 'اسأله عن بحثك، أو خلّيه يشتغل معاك خطوة خطوة', roles: null, ready: true },
     account: { title: 'حسابي', short: 'حسابي', say: '', roles: null, ready: true, hidden: true },
