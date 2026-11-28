@@ -232,6 +232,8 @@
     });
   }
   function searchTitle(t) { return norm(t).split(' ').slice(0, 24).join(' '); }
+  /* The cache keys one reference can use, so a caller can load them before a run. */
+  function cacheKeys(r) { var k = []; if (r.doi) k.push('doi:' + r.doi); if (r.title) k.push('t:' + C.hid(searchTitle(r.title))); return k; }
   /* Cached per request (the index answer), compared fresh each time, so two references sharing a DOI are judged on their own text. */
   async function cached(o, key, url) {
     var hit = o.cache && o.cache.get(key);
@@ -293,6 +295,6 @@
   }
 
   I.refs = { API: API, SELECT: SELECT, norm: norm, titleSim: titleSim, findList: findList, parseRef: parseRef, citations: citations, match: match, findings: findings,
-    work: work, compare: compare, query: query, verifyOne: verifyOne, verifyFindings: verifyFindings, ERR: ERR, nameTokens: nameTokens };
+    work: work, compare: compare, query: query, verifyOne: verifyOne, verifyFindings: verifyFindings, cacheKeys: cacheKeys, ERR: ERR, nameTokens: nameTokens };
   if (typeof module !== 'undefined' && module.exports) module.exports = I;
 })(typeof window !== 'undefined' ? window : globalThis);

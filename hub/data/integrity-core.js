@@ -58,7 +58,7 @@
     var out = '';
     for (var ch of String(s == null ? '' : s)) {
       var cp = ch.codePointAt(0);
-      if (cp === 9 || cp === 10) { out += ch === '\t' ? ' ' : ' '; continue; }
+      if (cp === 9 || cp === 10) { out += ' '; continue; }
       var n = cpName(cp);
       out += n ? '[' + n + ']' : ch;
     }
@@ -176,7 +176,7 @@
   }
 
   I.core = {
-    VERSION: VERSION, normDigits: normDigits, foldAr: foldAr, foldCh: foldCh, hash: hash, hid: hid, cpName: cpName, hex: hex, visible: visible,
+    VERSION: VERSION, NAMES: NAMES, normDigits: normDigits, foldAr: foldAr, foldCh: foldCh, hash: hash, hid: hid, cpName: cpName, hex: hex, visible: visible,
     makeDoc: makeDoc, fromText: fromText, paraAt: paraAt, snippet: snippet, locLabel: locLabel,
     CONF: CONF, finding: finding, uniqueIds: uniqueIds, confText: confText, ACTIONS: ACTIONS, review: review, tally: tally,
     MODS: MODS, NOTE: NOTE, exportJSON: exportJSON
