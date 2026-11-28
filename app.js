@@ -573,7 +573,7 @@ VIEWS.home = el => {
       .map(c => `<button class="linkcard" data-go3="${c[0]}" style="--c:var(${c[4]});--s:var(${c[5]})"><span class="ic">${ic(c[1])}</span><span><b>${c[2]}</b><span>${c[3]}</span></span></button>`).join('')}
   </div>
   ${journeyX()}
-  <p class="foot"><a href="hub/">جديد: منصة الباحث والأخصائي وولي الأمر (نسخة تجريبية) ←</a></p>
+  <p class="foot"><a href="https://osom.site/">جديد: منصة الباحث والأخصائي وولي الأمر (نسخة تجريبية) ←</a></p>
   <p class="foot">إعداد الطالب: محمد عثمان — الدبلوم الخاص في علم النفس · إشراف: الدكتورة نجاة زكي</p>`;
   $('#hCont').onclick = () => LEARN.open(nx.key);
   $('#hRules2').onclick = () => LEARN.open('rules12');
@@ -1458,8 +1458,8 @@ var ADMIN = (function () {
   }
   /* ---------- setup checklist: tells the owner exactly which step is missing ---------- */
   async function diagnose(el, B, why) {
-    var ok = function (v) { return v ? '<span class="ad-chip g">✓</span>' : '<span class="ad-chip r">✗</span>'; }, rows = [], hasA = !!(window.ACCT && ACCT.fs), gh = /github\.io$/.test(location.hostname) || location.hostname === 'localhost';
-    var site = document.title.indexOf('الإحصاء') >= 0 ? 'psych-stats-lab' : 'psych-scales-lab', base = 'https://mohamedothman17.github.io/' + site + '/';
+    var ok = function (v) { return v ? '<span class="ad-chip g">✓</span>' : '<span class="ad-chip r">✗</span>'; }, rows = [], hasA = !!(window.ACCT && ACCT.fs), gh = /(github\.io|(^|\.)osom\.site)$/.test(location.hostname) || location.hostname === 'localhost';
+    var site = document.title.indexOf('الإحصاء') >= 0 ? 'psych-stats-lab' : 'psych-scales-lab', base = site === 'psych-stats-lab' ? 'https://stats.osom.site/' : 'https://scales.osom.site/';
     rows.push([gh && hasA, 'فاتح نسخة GitHub من الموقع', gh && hasA ? '' : 'اللوحة مش بتشتغل جوه النسخة المستضيفة. افتح: <a href="' + base + '#admin">' + base + '#admin</a>']);
     var signed = fsOK(); rows.push([signed, 'مسجّل دخول', signed ? E(ACCT.fs.email()) : 'افتح <a href="#account">«حسابي»</a> وسجّل دخول بالإيميل اللي هتبقى بيه مسؤول، وبعدين ارجع هنا.']);
     var ver = false, rules = null;
@@ -2044,7 +2044,7 @@ const AI = (() => {
 /* ===== Boot ===== */
 VIEWS.account = el => ACCT.renderPanel(el);
 /* Route-specific chunks: the stub loads the files (in order), then the chunk replaces VIEWS[name] with the real view. */
-const CHUNK_SRC = { clib: 'clib.js?v=e169db60df', build: 'build.js?v=7037cc24bf', exam: 'exam.js?v=d8a2666970', neuro: 'neuro.js?v=667f4ec7ba', know: 'know.js?v=8cd60460b2' };
+const CHUNK_SRC = { clib: 'clib.js?v=e169db60df', build: 'build.js?v=4725a8bce4', exam: 'exam.js?v=d8a2666970', neuro: 'neuro.js?v=667f4ec7ba', know: 'know.js?v=8cd60460b2' };
 const needChunks = names => Promise.all(names.map(n => loadChunk(CHUNK_SRC[n])));
 const LAZY_VIEWS = { build: ['clib', 'build'], respond: ['clib', 'build'], qbuild: ['clib', 'build'], take: ['clib', 'build'], exam: ['exam'], bank: ['exam'], schedules: ['exam'], neuro: ['clib', 'build', 'neuro'], know: ['clib', 'know'] };
 Object.keys(LAZY_VIEWS).forEach(name => {
@@ -2074,8 +2074,8 @@ ACCT.init();
 route();
 /* GoatCounter visit counter — only on the public GitHub Pages copy (dashboard: https://mo-psych-stats-lab.goatcounter.com) */
 (function () {
-  if (!/\.github\.io$/.test(location.hostname)) return;
-  const path = () => { const h = location.hash || '#home'; return location.pathname + (h.startsWith('#take/') ? '#take' : h.startsWith('#form-') ? '#form' : h); };
+  if (!/(\.github\.io|(^|\.)osom\.site)$/.test(location.hostname)) return;
+  const path = () => { const h = location.hash || '#home'; return (/^scales\./.test(location.hostname) ? '/psych-scales-lab/' : location.pathname) + (h.startsWith('#take/') ? '#take' : h.startsWith('#form-') ? '#form' : h); };
   const hit = () => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: path(), title: document.title }); } catch (e) { } };
   window.goatcounter = { no_onload: true };
   const gs = document.createElement('script'); gs.async = true; gs.dataset.goatcounter = 'https://mo-psych-stats-lab.goatcounter.com/count'; gs.src = 'https://gc.zgo.at/count.js'; gs.referrerPolicy = 'no-referrer'; gs.onload = hit;

@@ -4,8 +4,8 @@
    Only admins can read it (see firestore.rules). Runs only on the public GitHub Pages copy. ===== */
 (function () {
   'use strict';
-  if (!/\.github\.io$/.test(location.hostname)) return;
-  var APP = /psych-stats-lab/.test(location.pathname) ? 'stats' : 'scales';
+  if (!/(\.github\.io|(^|\.)osom\.site)$/.test(location.hostname)) return;
+  var APP = (/psych-stats-lab/.test(location.pathname) || /^stats\./.test(location.hostname)) ? 'stats' : 'scales';
   var KEY = 'visit-logged-' + APP;
   try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) { }
   var cut = function (v, n) { return String(v == null ? '' : v).slice(0, n); };

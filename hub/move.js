@@ -10,7 +10,7 @@
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('hub-') === 0 && k !== 'hub-moved') out[k] = localStorage.getItem(k); } } catch (e) {}
     return out;
   }
-  if (/\.github\.io$/.test(host)) {
+  if (/\.github\.io$/.test(host) || host === 'scales.osom.site') {
     var keys = hubKeys(), raw = keys['hub-v1'] || '', moved = false;
     try { moved = localStorage.getItem('hub-moved') === '1'; } catch (e) {}
     var target = NEW_ORIGIN + '/' + (location.hash || '');

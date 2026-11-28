@@ -22,7 +22,7 @@ const CHECK_PROMPT = "إنت مراجع علمي مستقل ومتشدد. هتس
 /*__END_PROMPTS__*/
 
 const DEFAULTS = {
-  ALLOWED_ORIGINS: 'https://mohamedothman17.github.io',
+  ALLOWED_ORIGINS: 'https://osom.site,https://mohamedothman17.github.io',
   PROVIDER_ORDER: 'gemini,workers-ai',
   /* Model names change. Check each provider's current catalogue before deploying and set these as variables. */
   WORKERS_AI_MODEL: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
