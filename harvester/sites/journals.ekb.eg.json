@@ -1,0 +1,39 @@
+{
+  "id": "ekb-jfeb",
+  "name": "Journal of the Faculty of Education, Benha University (EKB journals platform)",
+  "enabled": false,
+  "disabledReason": "journals.ekb.eg resets connections from the development sandbox; run from the owner's computer in Egypt after checking the platform's terms.",
+  "_sandboxTest": {
+    "date": "2026-11-28",
+    "https://journals.ekb.eg/robots.txt": "the egress proxy opened the tunnel (CONNECT 200), then the server reset the connection during the TLS ClientHello (curl: 'Recv failure: Connection reset by peer'; Node fetch: ECONNRESET). Same result for https://journals.ekb.eg/.",
+    "https://jfeb.journals.ekb.eg/": "not tried beyond the proxy: the sandbox's network allowlist does not include the journal subdomains (proxy 403).",
+    "http://journals.ekb.eg/": "plain HTTP is not available through the sandbox proxy.",
+    "conclusion": "No page, robots.txt or OAI-PMH response was obtained, so nothing about this site is verified from here. The reset looks like filtering of foreign or data-centre IP ranges; the GitHub Action runs from US data centres and may be refused in the same way."
+  },
+  "baseUrl": "https://jfeb.journals.ekb.eg/",
+  "hosts": ["jfeb.journals.ekb.eg"],
+  "allowedPaths": ["/article_", "/issue_", "/"],
+  "disallowPaths": ["/?_action=login", "/contacts", "/author"],
+  "articleUrlPattern": "^/article_\\d+\\.html$",
+  "listUrlPattern": "^/(issue_\\d+_\\d+\\.html|journal/archive|\\?_action=issue)",
+  "_discovery": "Unverified. Try sitemap first (robots.txt Sitemap lines or /sitemap.xml); if none, links from the archive page. Check from an Egyptian connection whether the platform exposes OAI-PMH and switch to discovery 'oai' if it does.",
+  "discovery": "sitemap",
+  "startUrls": ["https://jfeb.journals.ekb.eg/journal/archive"],
+  "linkDepth": 2,
+  "maxPages": 100,
+  "rateLimitMs": 10000,
+  "issns": ["1110-2411", "2682-3373"],
+  "country": "EG",
+  "language": "ar",
+  "oa": true,
+  "licence": "CC BY-NC 4.0",
+  "licenceNote": "DOAJ lists this journal under CC BY-NC 4.0 (DOAJ API, checked 2026-11-28). Confirm the licence on the journal site before switching fulltext to if-licensed.",
+  "fulltext": "none",
+  "termsUrl": "https://www.ekb.eg/ (read the Egyptian Knowledge Bank terms; licensed EKB databases are not to be harvested, only the open journals platform)",
+  "contact": "Journal contact page on jfeb.journals.ekb.eg",
+  "_alternatives": [
+    "Most EKB journals in psychology and education are already in DOAJ: the doaj-articles-ar job collects their metadata and abstracts (DOAJ article metadata is CC0) without touching journals.ekb.eg.",
+    "EKB journals register DOIs under the Crossref prefix 10.21608: the crossref-registry-ar-journals and crossref-ekb-prefix jobs collect Crossref metadata (and deposited abstracts) for them.",
+    "Copy this file once per EKB journal (each journal has its own subdomain) and enable one at a time."
+  ]
+}

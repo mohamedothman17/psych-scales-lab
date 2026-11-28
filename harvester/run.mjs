@@ -37,7 +37,7 @@ const OPTIONS = {
   fresh: { type: 'boolean' }, 'store-fulltext': { type: 'boolean' }, 'fp-k': { type: 'string' }, 'fp-w': { type: 'string' },
   'rate-ms': { type: 'string' }, 'timeout-ms': { type: 'string' }, 'max-bytes': { type: 'string' }, file: { type: 'string' },
   'summary-md': { type: 'string' }, force: { type: 'boolean' }, quiet: { type: 'boolean' }, help: { type: 'boolean' },
-  'since-year': { type: 'string' }, licence: { type: 'string' },
+  'since-year': { type: 'string' }, licence: { type: 'string' }, forget: { type: 'string', multiple: true }, reason: { type: 'string' },
 };
 
 const HELP = `OSMO harvester
@@ -46,17 +46,18 @@ const HELP = `OSMO harvester
   --query Q  --lang ar|en  --subject psychology,education  --max N  --max-fulltext N  --from YYYY-MM-DD
   OAI: --endpoint URL --set SPEC --format PREFIX --until DATE --identify --list-sets
   DOAJ: --doaj-type articles|journals   Crossref: --issn X --prefix 10.21608   Scopus/WoS: --mode serials|dois|search|journals
+  --forget <id|DOI> [--reason text]   remove a record now and block it from future harvests
   --dry-run  --fresh (ignore checkpoints)  --out DIR  --journals FILE  --store-fulltext (keep OA body text; off by default)
   --fp-k 5 --fp-w 4  --rate-ms 3000  --timeout-ms 30000  --max-bytes 20000000  --summary-md FILE  --force (run a disabled site)`;
 
 async function main() {
   ensureProxy();
   const { values: a } = parseArgs({ options: OPTIONS, allowPositionals: false, strict: true });
-  if (a.help || (!a.source && !a.site && !a.plan)) { console.log(HELP); return; }
+  if (a.help || (!a.source && !a.site && !a.plan && !a.forget)) { console.log(HELP); return; }
 
   const { createHttp } = await import('./lib/http.mjs');
   const { RateLimiter } = await import('./lib/ratelimit.mjs');
-  const { Store, loadRecords, writeManifest, runId } = await import('./lib/store.mjs');
+  const { Store, loadRecords, writeManifest, runId, loadForgetList, saveForgetList } = await import('./lib/store.mjs');
   const { DedupIndex } = await import('./lib/dedup.mjs');
   const { loadRegistry, saveRegistry, parseScopusList, applyScopusList } = await import('./lib/journals.mjs');
   const { runSource } = await import('./lib/pipeline.mjs');
@@ -70,6 +71,32 @@ async function main() {
   const dryRun = Boolean(a['dry-run']);
   const log = a.quiet ? () => {} : (...m) => console.log(...m);
   const registry = loadRegistry(registryFile);
+
+  // Remove records on request (an author, a journal or the owner asks): tombstones + a block list.
+  if (a.forget) {
+    const { normDoi } = await import('./lib/record.mjs');
+    const recs = await loadRecords(outDir);
+    const forget = loadForgetList(outDir);
+    const store = new Store(outDir, { run: runId(), dryRun });
+    let n = 0;
+    for (const key of a.forget) {
+      const doi = normDoi(key);
+      for (const r of recs.values()) {
+        if (r.id !== key && !(doi && r.doi === doi)) continue;
+        store.writeRecord({ id: r.id, deleted: true, harvestedAt: new Date().toISOString() });
+        for (const part of ['abstract', 'body']) store.writeFingerprints({ id: r.id, part, fp: [] });
+        forget.ids.add(r.id);
+        if (r.doi) forget.dois.add(r.doi);
+        n += 1;
+      }
+      if (doi) forget.dois.add(doi);
+      forget.entries.push({ key, at: new Date().toISOString(), reason: a.reason || '' });
+    }
+    store.flush();
+    if (!dryRun) { saveForgetList(outDir, forget); await writeManifest(outDir, { fpParams: { k: Number(a['fp-k'] || 5), w: Number(a['fp-w'] || 4) }, scheme: 'osmo-wkgram-sha256-64' }); }
+    log(`Forgot ${n} record(s); their ids and DOIs will not be harvested again.`);
+    return;
+  }
 
   if (a.source === 'scopus-list') {
     if (!a.file) throw new Error('--source scopus-list needs --file <Scopus source list exported as CSV>');
@@ -124,6 +151,7 @@ async function main() {
   for (const r of existing.values()) index.add(r);
   if (existing.size) log(`Index: ${existing.size} existing records loaded from ${outDir}`);
   const store = new Store(outDir, { run, dryRun });
+  const forgetList = loadForgetList(outDir);
   const allStats = [];
   const env = process.env;
 
@@ -142,7 +170,7 @@ async function main() {
     log(`\n== ${job.name || source}${site ? ' (' + site.id + ')' : ''}${dryRun ? ' [dry run]' : ''}`);
     const st = await runSource({
       name: source, adapter, opts: jobOpts, env, http, store, index, registry, log, outDir, dryRun,
-      fresh: Boolean(a.fresh), site, fp, storeFulltext: Boolean(a['store-fulltext'] || defaults.storeFulltext),
+      fresh: Boolean(a.fresh), site, fp, storeFulltext: Boolean(a['store-fulltext'] || defaults.storeFulltext), forget: forgetList,
     });
     st.job = job.name || source;
     allStats.push(st);

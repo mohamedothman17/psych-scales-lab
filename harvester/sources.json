@@ -1,0 +1,44 @@
+{
+  "_comment": "Jobs for the weekly harvest. Each job runs one adapter; enabled:false jobs run only when named with --job. Limits are deliberately small: the index grows a little every week, and every run resumes where the last one stopped.",
+  "defaults": {
+    "max": 300,
+    "maxFulltext": 25,
+    "rateMs": 3000,
+    "timeoutMs": 30000,
+    "maxBytes": 20000000,
+    "fpK": 5,
+    "fpW": 4,
+    "storeFulltext": false
+  },
+  "hostIntervalsMs": {
+    "doaj.org": 1500,
+    "api.openalex.org": 1500,
+    "api.crossref.org": 1500,
+    "eutils.ncbi.nlm.nih.gov": 1000
+  },
+  "jobs": [
+    { "name": "doaj-journals-ar", "source": "doaj", "doajType": "journals", "lang": "ar", "max": 1000, "enabled": true },
+    { "name": "doaj-journals-en-psych", "source": "doaj", "doajType": "journals", "subject": "psychology", "max": 1000, "enabled": true },
+    { "name": "doaj-articles-ar", "source": "doaj", "lang": "ar", "max": 1000, "enabled": true },
+    { "name": "doaj-articles-en-psych", "source": "doaj", "lang": "en", "subject": "psychology", "max": 500, "enabled": true },
+    { "name": "europepmc-ar", "source": "europepmc", "lang": "ar", "max": 500, "enabled": true },
+    { "name": "europepmc-oa-arab-psych", "source": "europepmc", "query": "(psychology OR psychological OR psychometric OR \"mental health\") AND (Egypt OR Egyptian OR Arab OR Arabic OR \"Saudi Arabia\")", "oaOnly": true, "max": 300, "maxFulltext": 50, "enabled": true },
+    { "name": "arxiv-q-bio-NC", "source": "oai", "endpoint": "https://oaipmh.arxiv.org/oai", "set": "q-bio:q-bio:NC", "startFrom": "2025-01-01", "max": 500, "enabled": true },
+    { "name": "arxiv-cs-CL", "source": "oai", "endpoint": "https://oaipmh.arxiv.org/oai", "set": "cs:cs:CL", "startFrom": "2026-06-01", "max": 500, "enabled": true },
+    { "name": "arxiv-physics-soc-ph", "source": "oai", "endpoint": "https://oaipmh.arxiv.org/oai", "set": "physics:physics:soc-ph", "startFrom": "2025-01-01", "max": 300, "enabled": true },
+    { "name": "arxiv-cs-HC", "source": "oai", "endpoint": "https://oaipmh.arxiv.org/oai", "set": "cs:cs:HC", "startFrom": "2026-01-01", "max": 300, "enabled": false },
+    { "name": "crossref-registry-ar-journals", "source": "crossref", "registryFilter": { "languages": ["ar"], "subjects": ["Psychology", "Education"] }, "max": 1000, "enabled": true },
+    { "name": "crossref-ekb-prefix", "source": "crossref", "prefix": "10.21608", "query": "psychology OR education OR نفسي OR تربية", "max": 500, "enabled": false },
+    { "name": "openalex-psych-ar", "source": "openalex", "lang": "ar", "max": 500, "enabled": true },
+    { "name": "openalex-psych-egypt", "source": "openalex", "country": "EG", "startFrom": "2024-01-01", "max": 500, "enabled": true },
+    { "name": "pubmed-ar", "source": "pubmed", "lang": "ar", "max": 500, "enabled": true },
+    { "name": "pubmed-egypt-psych", "source": "pubmed", "query": "(\"Psychology\"[MeSH Terms] OR \"Psychiatry\"[MeSH Terms] OR \"Mental Disorders\"[MeSH Terms] OR \"Psychometrics\"[MeSH Terms]) AND Egypt[Affiliation]", "startFrom": "2024-01-01", "max": 500, "enabled": true },
+    { "name": "eric-arab", "source": "eric", "query": "(Arab OR Arabic OR Egypt OR Egyptian)", "max": 300, "enabled": true },
+    { "name": "s2-egypt-psych", "source": "s2", "query": "Egypt | Egyptian | Arab | Arabic", "subject": "Psychology,Education", "startFrom": "2024-01-01", "max": 300, "enabled": true },
+    { "name": "scopus-serials", "source": "scopus", "mode": "serials", "max": 300, "enabled": true },
+    { "name": "scopus-dois", "source": "scopus", "mode": "dois", "max": 300, "enabled": false },
+    { "name": "wos-journals", "source": "wos", "mode": "journals", "max": 40, "enabled": true },
+    { "name": "doaj-oai-psychology", "source": "oai", "endpoint": "https://doaj.org/oai.article", "set": "TENDOlBzeWNob2xvZ3k~", "lang": "ar", "max": 2000, "enabled": false },
+    { "name": "ekb-site", "source": "site", "site": "sites/journals.ekb.eg.json", "enabled": false }
+  ]
+}

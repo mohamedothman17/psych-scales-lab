@@ -10,6 +10,7 @@ import { upsertJournal, setFlag, indexingFor } from './journals.mjs';
 import { Checkpoint, jobKey } from './checkpoint.mjs';
 
 const SERVER_SIDE_LANG = new Set(['doaj', 'europepmc', 'openalex', 'pubmed', 'eric']);
+const INCREMENTAL = new Set(['doaj', 'europepmc', 'openalex', 'crossref', 'pubmed', 'eric', 's2', 'oai']);
 
 export function newSourceStats(name) {
   return {
@@ -69,6 +70,12 @@ export async function runSource(p) {
     error: (e, url) => noteError(st, e, url),
   };
   if (ctx.resume) log('  resuming an interrupted run of this job');
+  // Incremental runs: without an explicit --from, continue from the last completed run of this job
+  // (or the job's startFrom on its first run). An interrupted run resumes from its own saved state.
+  if (!ctx.opts.from && !ctx.resume && INCREMENTAL.has(name)) {
+    const since = ctx.lastCompleted ? ctx.lastCompleted.slice(0, 10) : opts.startFrom;
+    if (since) { ctx.opts.from = since; log(`  incremental from ${since}`); }
+  }
   const langs = (opts.lang || '').split(',').filter(Boolean);
   const clientLangFilter = langs.length && !SERVER_SIDE_LANG.has(name);
 
@@ -101,6 +108,7 @@ export async function runSource(p) {
 
       if (clientLangFilter && !langs.includes(rec.language) && rec.language !== 'mixed') { st.records.filteredLanguage += 1; continue; }
 
+      if (p.forget && (p.forget.ids.has(rec.id) || (rec.doi && p.forget.dois.has(rec.doi)))) { st.records.forgotten = (st.records.forgotten || 0) + 1; continue; }
       if (item.flagOnly && !index.find(rec)) continue;
       st.records.seen += 1;
       if (item.minimal) st.records.minimal += 1;

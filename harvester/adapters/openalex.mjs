@@ -27,6 +27,7 @@ export function buildFilter(o) {
   if (o.from) f.push('from_publication_date:' + o.from);
   if (o.oaOnly) f.push('is_oa:true');
   if (o.issn) f.push('primary_location.source.issn:' + o.issn);
+  if (o.country) f.push('authorships.institutions.country_code:' + o.country);
   return f.join(',');
 }
 

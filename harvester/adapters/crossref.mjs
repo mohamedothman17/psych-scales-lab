@@ -52,30 +52,47 @@ export function mapItem(it) {
   };
 }
 
+// ISSNs of registry journals that match a filter such as { languages: ['ar'], subjects: ['Psychology', 'Education'] }.
+export function registryIssns(reg, f = {}) {
+  const out = [];
+  for (const j of Object.values(reg.journals || {})) {
+    if (f.languages && !f.languages.some((l) => (j.languages || []).includes(l))) continue;
+    if (f.country && j.country !== f.country) continue;
+    if (f.subjects && !f.subjects.some((s) => (j.subjects || []).some((x) => x.toLowerCase().includes(s.toLowerCase())))) continue;
+    if (j.issns[0]) out.push(j.issns[0]);
+  }
+  return out.sort();
+}
+
 export async function* harvest(ctx) {
   const o = ctx.opts;
   const mailto = ctx.env.CROSSREF_MAILTO || '';
   if (!mailto) ctx.log('  note: CROSSREF_MAILTO is not set, so requests use the public pool (lower limits)');
-  const filter = buildFilter(o);
-  let cursor = (ctx.resume && ctx.resume.filter === filter && ctx.resume.cursor) || '*';
+  const issns = o.registryFilter ? registryIssns(ctx.registry, o.registryFilter) : [o.issn || ''];
+  if (o.registryFilter) ctx.log(`  ${issns.length} registry journals match the filter`);
   const rows = Math.min(100, o.max || 100);
-  for (;;) {
-    const u = new URL(BASE);
-    u.searchParams.set('filter', filter);
-    if (o.query) u.searchParams.set('query.bibliographic', o.query);
-    u.searchParams.set('rows', String(rows));
-    u.searchParams.set('cursor', cursor);
-    if (mailto) u.searchParams.set('mailto', mailto);
-    const res = await ctx.http.getJson(u.href, { api: true });
-    const msg = res.json?.message || {};
-    for (const it of msg.items || []) {
-      const m = mapItem(it);
-      yield { record: m, fulltext: m.oa && m.pdfUrl ? { kind: 'pdf', url: m.pdfUrl } : null, journal: m.journalInfo };
+  let ji = ctx.resume && ctx.resume.issn != null ? Math.max(0, issns.indexOf(ctx.resume.issn)) : 0;
+  let cursor = (ctx.resume && ctx.resume.cursor) || '*';
+  for (; ji < issns.length; ji++) {
+    const filter = buildFilter({ ...o, issn: issns[ji] });
+    for (;;) {
+      const u = new URL(BASE);
+      u.searchParams.set('filter', filter);
+      if (o.query) u.searchParams.set('query.bibliographic', o.query);
+      u.searchParams.set('rows', String(rows));
+      u.searchParams.set('cursor', cursor);
+      if (mailto) u.searchParams.set('mailto', mailto);
+      const res = await ctx.http.getJson(u.href, { api: true });
+      const msg = res.json?.message || {};
+      for (const it of msg.items || []) {
+        const m = mapItem(it);
+        yield { record: m, fulltext: m.oa && m.pdfUrl ? { kind: 'pdf', url: m.pdfUrl } : null, journal: m.journalInfo };
+      }
+      const next = msg['next-cursor'];
+      const done = !(msg.items || []).length || !next;
+      cursor = done ? '*' : next;
+      yield { pageDone: true, state: done ? (ji + 1 < issns.length ? { issn: issns[ji + 1], cursor: '*' } : null) : { issn: issns[ji], cursor }, total: msg['total-results'] };
+      if (done) break;
     }
-    const next = msg['next-cursor'];
-    const done = !(msg.items || []).length || !next;
-    yield { pageDone: true, state: { filter, cursor: done ? null : next }, total: msg['total-results'] };
-    if (done) return;
-    cursor = next;
   }
 }

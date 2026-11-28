@@ -74,16 +74,33 @@ export async function* readJsonlGz(file) {
 export async function loadRecords(outDir) {
   const map = new Map();
   for (const f of listShards(outDir, 'records')) {
-    for await (const r of readJsonlGz(path.join(outDir, f))) map.set(r.id, r);
+    for await (const r of readJsonlGz(path.join(outDir, f))) {
+      if (r.deleted) map.delete(r.id);
+      else map.set(r.id, r);
+    }
   }
   return map;
+}
+
+// Records removed on request ("forget"): their ids and DOIs are never harvested again.
+export function loadForgetList(outDir) {
+  try { const j = JSON.parse(fs.readFileSync(path.join(outDir, 'forget.json'), 'utf8')); return { ids: new Set(j.ids || []), dois: new Set(j.dois || []), entries: j.entries || [] }; }
+  catch { return { ids: new Set(), dois: new Set(), entries: [] }; }
+}
+
+export function saveForgetList(outDir, f) {
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'forget.json'), JSON.stringify({ ids: [...f.ids], dois: [...f.dois], entries: f.entries }, null, 2) + '\n');
 }
 
 // Latest fingerprint set per (id, part).
 export async function loadFingerprints(outDir) {
   const map = new Map();
   for (const f of listShards(outDir, 'fingerprints')) {
-    for await (const x of readJsonlGz(path.join(outDir, f))) map.set(x.id + '#' + x.part, x);
+    for await (const x of readJsonlGz(path.join(outDir, f))) {
+      if (!x.fp || !x.fp.length) map.delete(x.id + '#' + x.part);
+      else map.set(x.id + '#' + x.part, x);
+    }
   }
   return map;
 }

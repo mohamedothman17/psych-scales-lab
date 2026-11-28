@@ -51,7 +51,7 @@ const ABSTRACTS = [
 
 async function buildIndex() {
   const out = tmpDir();
-  const store = new Store(out, { run: 'r1', maxLines: 2 });
+  const store = new Store(out, { run: '20200101-000000', maxLines: 2 });
   ABSTRACTS.forEach(([abs, title], i) => {
     const r = makeRecord({ source: 'test', sourceId: String(i), title, abstract: abs, year: 2024 });
     store.writeRecord(r);
@@ -71,7 +71,7 @@ test('store: sharded gzip JSONL, manifest counts per source and language; the la
   assert.deepEqual(m.counts.byLanguage, { ar: 2, en: 2 });
   assert.equal(m.bySource.test.abstracts, 4);
   assert.equal(m.fingerprint.k, 5);
-  const s2 = new Store(out, { run: 'r2' });
+  const s2 = new Store(out, { run: '20200101-000001' });
   const first = [...(await loadRecords(out)).values()][0];
   s2.writeRecord({ ...first, title: 'updated title' });
   s2.flush();
@@ -91,4 +91,20 @@ test('query: exact copy, orthographic variant, light paraphrase and unrelated te
   assert.equal(para.results[0].title, 'Working memory training');
   const none = queryText(idx, 'Soil microbiology of desert plants and nitrogen fixation in arid regions');
   assert.equal(none.results.length, 0);
+});
+
+test('forget on request: run.mjs --forget writes tombstones, query no longer finds it, and the DOI is blocked', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const out = await buildIndex();
+  const before = await loadRecords(out);
+  const target = [...before.values()].find((r) => r.title === 'Working memory training');
+  const res = spawnSync(process.execPath, [new URL('../run.mjs', import.meta.url).pathname, '--forget', target.id, '--reason', 'author request', '--out', out, '--journals', path.join(out, 'j.json')], { encoding: 'utf8', env: { ...process.env, HTTPS_PROXY: '', https_proxy: '' } });
+  assert.equal(res.status, 0, res.stderr);
+  const after = await loadRecords(out);
+  assert.equal(after.size, before.size - 1);
+  const idx = await loadIndex(out);
+  assert.equal(queryText(idx, ABSTRACTS[2][0]).results.length, 0);
+  const forget = JSON.parse(fs.readFileSync(path.join(out, 'forget.json'), 'utf8'));
+  assert.ok(forget.ids.includes(target.id));
+  assert.equal(forget.entries[0].reason, 'author request');
 });
