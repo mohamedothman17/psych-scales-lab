@@ -171,10 +171,10 @@
       var g = groups[k], c = g[0], where = g.map(function (x) { return x.para + 1; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
       var pas = C.snippet(doc, c.para, c.start, c.end);
       if (c.near) F.push(C.finding({ mod: 'refs', cat: 'year', key: k, loc: { p: c.para, page: doc.paras[c.para].page }, passage: pas, title: 'السنة في الاستشهاد مختلفة عن قايمة المراجع',
-        evidence: ['في النص: ' + c.who + '، ' + (c.year || 'بدون تاريخ') + c.suf, 'في القايمة: ' + C.visible(c.near.text.slice(0, 160)) + (c.near.text.length > 160 ? '…' : ''), 'اتكرر في ' + g.length + ' موضع (فقرات ' + where.join('، ') + ')'],
+        evidence: ['في النص: ' + c.who + '، ' + (c.year || 'بدون تاريخ') + c.suf, 'في القايمة: ' + C.visible(c.near.text.slice(0, 160)) + (c.near.text.length > 160 ? '…' : ''), (where.length === 1 ? 'في فقرة ' + where[0] + (g.length > 1 ? ' (' + g.length + ' مرات)' : '') : 'اتكرر في ' + g.length + ' مواضع (فقرات ' + where.join('، ') + ')')],
         conf: 'mid', confWhy: 'نفس اسم المؤلف موجود في القايمة بسنة تانية', innocent: ['طبعة أو سنة نشر إلكتروني مختلفة', 'مرجعين لنفس المؤلف والتاني ناقص من القايمة'], action: 'وحّد السنة بين النص والقايمة.' }));
       else F.push(C.finding({ mod: 'refs', cat: 'missing', key: k, loc: { p: c.para, page: doc.paras[c.para].page }, passage: pas, title: 'استشهاد في النص ملهوش مرجع في القايمة',
-        evidence: ['في النص: ' + c.who + '، ' + (c.year || 'بدون تاريخ') + c.suf, M.list.entries.length ? 'ملقيناش مرجع بنفس الاسم في قايمة المراجع (' + M.list.entries.length + ' مرجع)' : 'ملقيناش قايمة مراجع أصلاً', 'اتكرر في ' + g.length + ' موضع (فقرات ' + where.join('، ') + ')'],
+        evidence: ['في النص: ' + c.who + '، ' + (c.year || 'بدون تاريخ') + c.suf, M.list.entries.length ? 'ملقيناش مرجع بنفس الاسم في قايمة المراجع (' + M.list.entries.length + ' مرجع)' : 'ملقيناش قايمة مراجع أصلاً', (where.length === 1 ? 'في فقرة ' + where[0] + (g.length > 1 ? ' (' + g.length + ' مرات)' : '') : 'اتكرر في ' + g.length + ' مواضع (فقرات ' + where.join('، ') + ')')],
         conf: M.list.entries.length ? 'mid' : 'low', confWhy: 'المطابقة بالاسم والسنة؛ الأسماء العربية ممكن تتكتب بأكتر من شكل',
         innocent: ['الاسم مكتوب بشكل مختلف في القايمة (اسم العائلة مقابل الاسم الأول)', 'المرجع في قايمة تانية (ملحق أو هوامش)', 'استشهاد بمصدر ثانوي («كما ورد في»)'], action: 'ضيف المرجع للقايمة، أو وحّد كتابة الاسم.' }));
     });

@@ -137,12 +137,14 @@
     return esc(s).replace(TOKNAMES, function (m) { return '<bdi class="minteg-tok" dir="ltr">' + m + '</bdi>'; });
   }
   /* Our own sentences mix Arabic with statistics and codes; keep each Latin or numeric island in its own direction. */
-  var ISLAND = /(\[[^\]\n]{1,14}\])|([A-Za-zχηωφα][A-Za-z0-9χηωφα²]*\s*(?:\([^()\n]{0,24}\))?(?:\s*[=<>≈≤≥]\s*[-−]?\d*\.?\d+)?|[=<>≈≤≥]\s*[-−]?\d*\.?\d+%?|[-−+]?\d*\.\d+%?|\d+(?:[.:/]\d+)*%?)/g;
+  var ISLAND = /((?:[A-Za-z0-9'’-]*\[(?:CYR|GRK) [^\]]\])+[A-Za-z0-9'’-]*)|(\[[^\]\n]{1,14}\])|(U\+[0-9A-Fa-f]{4,6})|([A-Za-zχηωφα][A-Za-z0-9χηωφα²'’.,،:;&()=<>≈≤≥+\-–/ ]*[A-Za-z0-9χηωφα².)%]|[A-Za-zχηωφα]|[=<>≈≤≥]\s*[-−]?\d*\.?\d+%?|[-−+]?\d*\.\d+%?|\d+(?:[.:/]\d+)*%?)/g;
   function rich(s) {
     s = String(s == null ? '' : s); var out = '', at = 0, m; ISLAND.lastIndex = 0;
     while ((m = ISLAND.exec(s))) {
       out += esc(s.slice(at, m.index));
-      if (m[1]) out += vis(m[1]); else out += '<bdi dir="ltr">' + esc(m[2]) + '</bdi>';
+      if (m[1]) out += '<bdi dir="ltr">' + vis(m[1]) + '</bdi>';
+      else if (m[2]) out += vis(m[2]);
+      else out += '<bdi dir="ltr">' + esc(m[3] || m[4]) + '</bdi>';
       at = m.index + m[0].length;
     }
     return out + esc(s.slice(at));
@@ -180,7 +182,7 @@
   function home(main) {
     var has = !!ses.doc, d = ses.doc;
     var counts = {}; if (has) ORDER.forEach(function (m) { counts[m] = ses.res[m] ? ses.res[m].findings.length : 0; });
-    var cur = has ? '<section class="minteg-cur" aria-labelledby="mi-cur-h"><div class="minteg-cur-art">' + ART.file + '</div><div class="minteg-cur-body"><p class="minteg-kicker">الملف اللي بتفحصه دلوقتي</p><h2 id="mi-cur-h">' + esc(d.name) + '</h2>' +
+    var cur = has ? '<section class="minteg-cur" aria-labelledby="mi-cur-h"><div class="minteg-cur-art">' + ART.file + '</div><div class="minteg-cur-body"><p class="minteg-kicker">الملف اللي بتفحصه دلوقتي</p><h2 id="mi-cur-h"><bdi>' + esc(d.name) + '</bdi></h2>' +
       '<p class="muted small">' + kindLabel(d.kind) + ' · <span class="num">' + nf(d.words) + '</span> كلمة · <span class="num">' + d.paras.length + '</span> فقرة' + (ses.rec.at ? ' · اتفحص ' + when(ses.rec.at) : '') + '</p></div>' +
       '<div class="minteg-cur-end"><a class="btn primary big" href="#integrity/doc" data-magnet>افتح النتايج</a><button class="btn ghost" type="button" id="mi-forget">' + H.ic('trash') + 'امسحه من الجهاز</button></div></section>' : '';
     main.innerHTML = shell('minteg-home',
@@ -213,7 +215,7 @@
           '<span class="minteg-ck-s">احفظ نسخ حقيقية من شغلك بتواريخها، قارن بينها كلمة بكلمة، واكتب إفصاح جاهز عن الأدوات اللي استخدمتها.</span><span class="minteg-ck-f">افتح السجل</span></a></li>' +
       '</ol></section>' +
       '<section class="minteg-why" aria-labelledby="mi-why-h"><h2 id="mi-why-h">ليه مفيش هنا كاشف «مكتوب بالذكاء الاصطناعي»؟</h2>' +
-        '<p>لأن الكواشف دي مش موثوقة: بتغلط في الاتجاهين، واتنشر إنها بتظلم اللي بيكتبوا بلغة مش لغتهم الأم أكتر من غيرهم، ومفيش كاشف منها اتثبتت دقته على النص العربي. رقم زي «٧٠٪ ذكاء اصطناعي» ممكن يأذي باحث بريء من غير أي دليل. فبدل التخمين ده بنديك حاجتين تنفعك فعلاً: سجل لنسخ كتابتك بتواريخها الحقيقية تقدر تورّيه لمشرفك، ونص إفصاح جاهز بالعربي والإنجليزي عن الأدوات اللي استخدمتها وفي إيه.</p>' +
+        '<p>لأن الكواشف دي مش موثوقة: بتغلط في الاتجاهين، واتنشر إنها بتظلم اللي بيكتبوا بلغة مش لغتهم الأم أكتر من غيرهم، ومفيش كاشف منها اتثبتت دقته على النص العربي. رقم زي «70% ذكاء اصطناعي» ممكن يأذي باحث بريء من غير أي دليل. فبدل التخمين ده بنديك حاجتين تنفعك فعلاً: سجل لنسخ كتابتك بتواريخها الحقيقية تقدر تورّيه لمشرفك، ونص إفصاح جاهز بالعربي والإنجليزي عن الأدوات اللي استخدمتها وفي إيه.</p>' +
         '<p class="row"><a class="btn" href="#integrity/auth">افتح سجل الكتابة</a><a class="btn ghost" href="#integrity/auth/disclose">اكتب الإفصاح</a></p></section>' +
       '<p class="minteg-foot small muted"><a href="#integrity/bench">معمل القياس: إزاي الفحص ده بيتصرف على ملفات تجريبية معروفة الأخطاء</a></p>');
     bindIntake(main);
@@ -224,7 +226,7 @@
       DB.del('docs', 'current').then(function () { ses.doc = null; ses.rec = null; ses.res = {}; H.toast('اتمسح'); home(main); });
     });
   }
-  function kindLabel(k) { return { docx: 'ملف Word', pdf: 'ملف PDF', txt: 'ملف نص', paste: 'نص ملصوق' }[k] || k; }
+  function kindLabel(k) { return { docx: 'ملف <bdi dir="ltr">Word</bdi>', pdf: 'ملف <bdi dir="ltr">PDF</bdi>', txt: 'ملف نص', paste: 'نص ملصوق' }[k] || esc(k); }
 
   var ERRS = {
     ole: 'ده ملف Word قديم (.doc) أو ملف محمي بكلمة سر. افتحه في Word واحفظه بصيغة .docx من غير كلمة سر، وجرّب تاني.',
@@ -290,7 +292,7 @@
   /* ================= results summary ================= */
   function coverage(m) {
     var d = ses.doc, r = ses.rec;
-    if (m === 'text') return 'فحصنا ' + nf(d.chars) + ' حرف في ' + d.paras.length + ' فقرة. النص اللي جوه الصور مش بيتقري.';
+    if (m === 'text') return 'فحصنا ' + nf(d.chars) + ' حرف في ' + pl(d.paras.length, 'فقرة واحدة', 'فقرتين', 'فقرات', 'فقرة') + '. النص اللي جوه الصور مش بيتقري.';
     if (m === 'file') {
       if (d.kind === 'docx' && r.info) return 'قرينا تنسيق ملف Word: ' + r.info.paragraphs + ' فقرة، ' + r.info.tables + ' جدول، ' + r.info.boxes + ' مربع نص، والحواشي والتعليقات والخصائص. النص اللي جوه ' + pl(r.info.images, 'صورة واحدة', 'صورتين', 'صور', 'صورة') + ' مش بيتقري.';
       if (d.kind === 'pdf' && r.info) return 'قرينا ' + r.info.read + ' من ' + r.info.pages + ' صفحة: النص والتعليقات والخصائص وأوامر رسم الصفحة (لحد 150 صفحة). النص اللي جوه الصور مش بيتقري.' + (r.info.emptyPages ? ' ' + r.info.emptyPages + ' صفحة مفيهاش نص تقريبًا.' : '');
@@ -298,9 +300,9 @@
     }
     if (m === 'refs') {
       var M = ses.M, vn = Object.keys(ses.V).filter(function (k) { return ses.V[k] && ses.V[k].status !== 'error'; }).length;
-      return 'لقينا ' + M.refs.length + ' مرجع في القايمة و' + M.cites.length + ' استشهاد (اسم وسنة) في النص.' + (M.numeric ? ' في كمان ' + M.numeric + ' استشهاد رقمي زي [1]، والأسلوب ده بنعدّه بس من غير مطابقة.' : '') + (vn ? ' اتحققنا من ' + vn + ' مرجع في OpenAlex.' : ' لسه متحققناش من المراجع في OpenAlex.');
+      return 'لقينا ' + pl(M.refs.length, 'مرجع واحد', 'مرجعين', 'مراجع', 'مرجع') + ' في القايمة و' + pl(M.cites.length, 'استشهاد واحد', 'استشهادين', 'استشهادات', 'استشهاد') + ' (اسم وسنة) في النص.' + (M.numeric ? ' وفي كمان ' + pl(M.numeric, 'استشهاد رقمي واحد', 'استشهادين رقميين', 'استشهادات رقمية', 'استشهاد رقمي') + ' زي [1]، والأسلوب ده بنعدّه بس من غير مطابقة.' : '') + (vn ? ' اتحققنا من ' + pl(vn, 'مرجع واحد', 'مرجعين', 'مراجع', 'مرجع') + ' في OpenAlex.' : ' لسه متحققناش من المراجع في OpenAlex.');
     }
-    if (m === 'stats') { var s = ses.st; return 'قرينا ' + s.results.length + ' نتيجة اختبار، و' + s.means.length + ' متوسط، و' + s.pcts.length + ' نسبة مئوية من الجمل. الجداول بنقرا نصها بس.'; }
+    if (m === 'stats') { var s = ses.st; return 'قرينا ' + pl(s.results.length, 'نتيجة اختبار واحدة', 'نتيجتين', 'نتايج اختبارات', 'نتيجة اختبار') + '، و' + pl(s.means.length, 'متوسط واحد', 'متوسطين', 'متوسطات', 'متوسط') + '، و' + pl(s.pcts.length, 'نسبة مئوية واحدة', 'نسبتين مئويتين', 'نسب مئوية', 'نسبة مئوية') + ' من الجمل. الجداول بنقرا نصها بس.'; }
     if (m === 'sim') {
       var n = ses.sim ? ses.sim.sources.filter(function (x) { return x.kind !== 'project'; }).length : 0, pj = ses.sim && ses.sim.sources.some(function (x) { return x.kind === 'project'; });
       var which = n === 1 ? 'بملف واحد رفعته' : n === 2 ? 'بملفين رفعتهم' : 'بـ ' + n + ' ' + (n <= 10 ? 'ملفات' : 'ملف') + ' رفعتها';
@@ -319,16 +321,16 @@
   }
   function skyMap() {
     var d = ses.doc, P = Math.max(1, d.paras.length), W = 1000, lanes = ORDER.length, Hh = 50 + lanes * 40;
-    var g = '<line class="minteg-sky-base" x1="20" x2="980" y1="' + (Hh - 18) + '" y2="' + (Hh - 18) + '"/>';
+    var g = '<line class="minteg-sky-base" x1="20" x2="890" y1="' + (Hh - 18) + '" y2="' + (Hh - 18) + '"/>';
     var step = Math.max(1, Math.ceil(P / 240));
-    for (var i = 0; i < P; i += step) g += '<circle class="minteg-sky-dot" cx="' + (980 - (i + 0.5) / P * 960).toFixed(1) + '" cy="' + (Hh - 18) + '" r="1.6"/>';
+    for (var i = 0; i < P; i += step) g += '<circle class="minteg-sky-dot" cx="' + (890 - (i + 0.5) / P * 860).toFixed(1) + '" cy="' + (Hh - 18) + '" r="1.6"/>';
     ORDER.forEach(function (m, li) {
       var y = 28 + li * 40, fs = (ses.res[m] || { findings: [] }).findings, byP = {};
-      g += '<text class="minteg-sky-lane" x="994" y="' + (y + 5) + '">' + SHORT[m] + '</text><line class="minteg-sky-line" x1="20" x2="930" y1="' + y + '" y2="' + y + '"/>';
+      g += '<text class="minteg-sky-lane" x="994" y="' + (y + 5) + '">' + SHORT[m] + '</text><line class="minteg-sky-line" x1="20" x2="890" y1="' + y + '" y2="' + y + '"/>';
       fs.forEach(function (f) { var p = f.loc && f.loc.p >= 0 ? f.loc.p : -1; if (p < 0) return; byP[p] = byP[p] || { n: 0, hi: 0 }; byP[p].n++; if (f.conf === 'high') byP[p].hi = 1; });
-      Object.keys(byP).forEach(function (p) { var x = 930 - (+p + 0.5) / P * 900, s = Math.min(1.25, 0.55 + 0.18 * byP[p].n); var z = +(20 * s).toFixed(1); if (byP[p].hi) g += '<circle class="minteg-sky-halo" cx="' + x.toFixed(1) + '" cy="' + y + '" r="' + (z * 0.75).toFixed(1) + '"/>'; g += '<use href="#star4" class="minteg-sky-star s-' + m + (byP[p].hi ? ' hi' : '') + '" x="' + (x - z / 2).toFixed(1) + '" y="' + (y - z / 2).toFixed(1) + '" width="' + z + '" height="' + z + '"/>'; });
+      Object.keys(byP).forEach(function (p) { var x = 890 - (+p + 0.5) / P * 860, s = Math.min(1.25, 0.55 + 0.18 * byP[p].n); var z = +(20 * s).toFixed(1); if (byP[p].hi) g += '<circle class="minteg-sky-halo" cx="' + x.toFixed(1) + '" cy="' + y + '" r="' + (z * 0.75).toFixed(1) + '"/>'; g += '<use href="#star4" class="minteg-sky-star s-' + m + (byP[p].hi ? ' hi' : '') + '" x="' + (x - z / 2).toFixed(1) + '" y="' + (y - z / 2).toFixed(1) + '" width="' + z + '" height="' + z + '"/>'; });
       var whole = fs.filter(function (f) { return !f.loc || f.loc.p == null || f.loc.p < 0; }).length;
-      if (whole) g += '<circle class="minteg-sky-whole s-' + m + '" cx="955" cy="' + y + '" r="' + Math.min(9, 4 + whole) + '"/>';
+      if (whole) g += '<circle class="minteg-sky-whole s-' + m + '" cx="914" cy="' + y + '" r="' + Math.min(9, 4 + whole) + '"/>';
     });
     return '<svg class="minteg-sky-svg" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="خريطة الملاحظات على فقرات الملف: كل نجمة ملاحظة في مكانها من أول الملف لآخره"><g>' + g + '</g></svg>';
   }
@@ -337,7 +339,7 @@
     var d = ses.doc, r = ses.rec, R = rev();
     var esc2 = []; ORDER.forEach(function (m) { ses.res[m].findings.forEach(function (f) { if (R[f.id] && R[f.id].s === 'escalate') esc2.push([m, f]); }); });
     main.innerHTML = shell('minteg-docv', crumb('#integrity', 'فحص قبل التسليم') +
-      '<header class="head minteg-head"><p class="minteg-eyebrow">نتايج الفحص</p><h1 class="minteg-docname" dir="auto">' + esc(d.name) + '</h1>' +
+      '<header class="head minteg-head"><p class="minteg-eyebrow">نتايج الفحص</p><h1 class="minteg-docname"><bdi>' + esc(d.name) + '</bdi></h1>' +
       '<p class="minteg-facts"><span>' + kindLabel(d.kind) + '</span><span><b class="num">' + nf(d.words) + '</b> كلمة</span><span><b class="num">' + d.paras.length + '</b> فقرة</span>' + (d.pages ? '<span><b class="num">' + d.pages + '</b> صفحة</span>' : '') + '<span>اتفحص ' + when(r.at) + '</span></p>' +
       '<p class="minteg-local">' + ic('lock') + LOCAL + '</p></header>' + note() +
       '<section class="minteg-sky sky-in" aria-labelledby="mi-sky-h"><div class="minteg-sky-head"><p class="sky-kicker">من أول الملف (يمين) لآخره (شمال)</p><h2 id="mi-sky-h">فين الملاحظات في ملفك</h2>' +
@@ -440,7 +442,7 @@
   }
   function fileExtra(box) {
     var r = ses.rec, rows = [];
-    if (ses.doc.kind === 'docx') I.docx.META_LABELS.forEach(function (l) { if (r.meta && r.meta[l[0]]) rows.push([l[1], r.meta[l[0]]]); });
+    if (ses.doc.kind === 'docx') I.docx.META_LABELS.forEach(function (l) { if (r.meta && r.meta[l[0]]) rows.push([l[1], I.docx.niceDate(r.meta[l[0]])]); });
     if (ses.doc.kind === 'pdf') [['Author', 'المؤلف'], ['Creator', 'البرنامج اللي عمل الأصل'], ['Producer', 'البرنامج اللي طلّع الـ PDF'], ['CreationDate', 'تاريخ الإنشاء'], ['ModDate', 'آخر تعديل']].forEach(function (l) { if (r.meta && r.meta[l[0]]) rows.push([l[1], /Date$/.test(l[0]) ? I.pdf.pdfDate(r.meta[l[0]]) : r.meta[l[0]]]); });
     var info = r.info ? Object.keys(INFO_L).filter(function (k) { return r.info[k] != null && r.info[k] !== ''; }).map(function (k) { return '<li><b class="num">' + esc(r.info[k]) + '</b> ' + INFO_L[k] + '</li>'; }).join('') : '';
     box.innerHTML = ses.res.file.ran ? '<section class="minteg-meta"><div><h2 class="minteg-sec">خصائص الملف</h2>' + (rows.length ? '<dl>' + rows.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd dir="auto">' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '<p class="muted">مفيش خصائص محفوظة في الملف.</p>') + '<p class="small muted">الخصائص دي بيكتبها البرنامج تلقائي، ومش بتقول مين كتب المحتوى. اعرضها هنا علشان تراجعها بس.</p></div>' +
@@ -500,7 +502,7 @@
       }
       function end() {
         ses.vr.on = false;
-        if (!ses.vr.err) ses.vr.done = 'خلص التحقق من ' + ses.vr.n + ' مرجع' + (ses.vr.stop ? ' (وقفته قبل الآخر)' : '') + '.';
+        if (!ses.vr.err) ses.vr.done = 'خلص التحقق من ' + pl(ses.vr.n, 'مرجع واحد', 'مرجعين', 'مراجع', 'مرجع') + (ses.vr.stop ? ' (وقفته قبل الآخر)' : '') + '.';
         ses.res.refs.findings = I.refs.findings(ses.doc, ses.M).concat(I.refs.verifyFindings(ses.doc, ses.M, ses.V));
         saveRec();
         if (location.hash === at) modView(main, 'refs');
@@ -520,7 +522,7 @@
     var means = s.means.filter(function (m) { return m.n; });
     var items = (D().items[ses.doc.key] = D().items[ses.doc.key] || {});
     box.innerHTML = '<section class="minteg-stats"><div class="minteg-stats-top"><h2 class="minteg-sec">النتايج اللي قريناها <span class="num muted">(' + R.length + ')</span></h2>' +
-      '<label class="minteg-inline" for="mi-alpha">مستوى الدلالة<select id="mi-alpha">' + H.opts([['0.05', '.05'], ['0.01', '.01'], ['0.1', '.10']], String(alpha)) + '</select></label></div>' +
+      '<label class="minteg-inline" for="mi-alpha">مستوى الدلالة<select id="mi-alpha">' + H.opts([['0.05', '0.05'], ['0.01', '0.01'], ['0.1', '0.10']], String(alpha)) + '</select></label></div>' +
       (R.length ? '<ol class="minteg-srl">' + rows + '</ol>' : '<p class="muted">ملقيناش نتايج بصيغة قياسية زي <bdi dir="ltr">t(28) = 2.20, p = .04</bdi> أو <bdi>ت(28) = 2.20، د = 0.04</bdi>.</p>') +
       '<details class="minteg-grim"' + (means.length ? ' open' : '') + '><summary>المتوسطات وGRIM <span class="num muted">(' + means.length + ')</span></summary>' +
         '<p class="small muted">GRIM بيسأل: لو كل درجة عدد صحيح، هل المتوسط ده ممكن يطلع مع العدد ده؟ لو المتوسط متوسط بنود، اكتب عدد البنود. لو الدرجات مش أعداد صحيحة (زمن، عمر بالشهور) الفحص مالوش معنى.</p>' +
@@ -557,7 +559,7 @@
       var r = ses.sim ? ses.sim.sources.filter(function (x) { return x.name === s.name && x.kind === s.kind; })[0] : null;
       return '<li class="minteg-src"><div class="minteg-src-h"><strong dir="auto">' + esc(s.name) + '</strong><span class="muted small">' + esc(I.sim.KIND[s.kind]) + ' · <span class="num">' + nf(s.words) + '</span> كلمة</span>' +
         '<button type="button" class="btn icon" data-rm="' + i + '" aria-label="شيل «' + esc(s.name) + '» من المقارنة">' + H.ic('close') + '</button></div>' +
-        (r ? '<div class="minteg-bar" role="img" aria-label="' + (r.coverage * 100).toFixed(1) + '% من كلمات ملفك موجودة في الملف ده"><i data-w="' + (r.coverage * 100).toFixed(2) + '"></i><b data-w="' + (r.citedCov * 100).toFixed(2) + '"></b></div><p class="small"><span class="num">' + (r.coverage * 100).toFixed(1) + '%</span> من كلمات ملفك موجودة كمقاطع متطابقة في الملف ده' + (r.citedCov ? '، منهم <span class="num">' + (r.citedCov * 100).toFixed(1) + '%</span> مقتبس وموثّق' : '') + '.</p>' : '') + '</li>';
+        (r ? '<div class="minteg-bar" role="img" aria-label="' + (r.coverage * 100).toFixed(1) + '% من كلمات ملفك موجودة في الملف ده"><i data-w="' + (r.coverage * 100).toFixed(2) + '"></i><b data-w="' + (r.citedCov * 100).toFixed(2) + '"></b></div><p class="small"><bdi class="num" dir="ltr">' + (r.coverage * 100).toFixed(1) + '%</bdi> من كلمات ملفك موجودة كمقاطع متطابقة في الملف ده' + (r.citedCov ? '، منهم <bdi class="num" dir="ltr">' + (r.citedCov * 100).toFixed(1) + '%</bdi> مقتبس وموثّق' : '') + '.</p>' : '') + '</li>';
     }).join('');
     var pr = ses.sim ? ses.sim.sources.filter(function (x) { return x.kind === 'project'; }) : [];
     var qc = ses.sim ? [].concat.apply([], ses.sim.sources.map(function (s) { return s.matches.filter(function (m) { return m.cat === 'quoted-cited'; }).map(function (m) { return [s, m]; }); })) : [];
@@ -569,7 +571,7 @@
       (projects ? '<label class="check" for="mi-proj"><input type="checkbox" id="mi-proj"' + (opt.projects ? ' checked' : '') + '><span>قارن كمان بنص مشاريعي المحفوظة على المنصة (' + projects + '). ده بيكشف إعادة استخدام كلامك إنت.</span></label>' : '') +
       '<p class="minteg-status" id="mi-sstat" role="status" aria-live="polite" hidden></p><p class="err" id="mi-serr" role="alert"></p>' +
       (srcs ? '<ul class="minteg-srcs">' + srcs + '</ul>' : '') +
-      (pr.length ? '<p class="small muted">مشاريعك: ' + pr.map(function (r) { return esc(r.name) + ' <span class="num">' + (r.coverage * 100).toFixed(1) + '%</span>'; }).join('، ') + '</p>' : '') +
+      (pr.length ? '<p class="small muted">مشاريعك: ' + pr.map(function (r) { return esc(r.name) + ' <bdi class="num" dir="ltr">' + (r.coverage * 100).toFixed(1) + '%</bdi>'; }).join('، ') + '</p>' : '') +
       ((ses.sources.length || opt.projects) ? '<p><button class="btn primary" type="button" id="mi-srun">' + (ses.sim ? 'قارن تاني' : 'قارن') + '</button></p>' : '') +
       '<p class="minteg-cover small">' + esc(coverage('sim')) + '</p></div>' +
       (qc.length ? '<details class="minteg-qc"><summary>مقتبس وموثّق <span class="num muted">(' + qc.length + ')</span></summary><p class="small muted">مقاطع متطابقة جوه علامات تنصيص وبعدها توثيق. دي الطريقة الصح للاقتباس، فمش بنعدّها ملاحظات.</p><ul>' +
@@ -613,9 +615,16 @@
   /* ================= authorship workspace ================= */
   var ATABS = [['', 'النسخ'], ['diff', 'قارن نسختين'], ['notes', 'مصادر كل فقرة'], ['disclose', 'الإفصاح']];
   function saveSnap(text, label) { var s = I.auth.snapshot(text, label, new Date().toISOString()); return DB.put('snaps', s.id, s).then(function () { return s; }); }
+  var AHEAD = {
+    '': ['نسخ حقيقية من شغلك، <em>بتواريخها</em>', 'كل نسخة بتحفظها هنا بتتسجل بوقت جهازك لحظة الحفظ، ومينفعش يتكتب لها تاريخ بإيدك. ده سجل حقيقي تقدر تورّيه لمشرفك لو اتسألت عن طريقة كتابتك.'],
+    diff: ['شوف <em>إيه اللي اتغيّر</em> بين نسختين', 'مقارنة كلمة بكلمة بين أي نسختين حفظتهم، بالعربي والإنجليزي، والتشكيل بيتحسب جزء من الكلمة.'],
+    notes: ['لكل فقرة <em>مصدرها</em>', 'اكتب جنب كل فقرة جت منين، علشان لما ترجع لها أو حد يسألك تلاقي الإجابة.'],
+    disclose: ['قول <em>استخدمت إيه</em> وفي إيه', 'نص إفصاح جاهز بالعربي والإنجليزي عن أدوات الذكاء الاصطناعي التوليدي اللي استخدمتها، بالشكل اللي المجلات بتطلبه.']
+  };
   function authShell(cur, inner) {
-    return shell('minteg-auth', crumb('#integrity', 'فحص قبل التسليم') + '<header class="head minteg-head"><p class="minteg-eyebrow">سجل كتابتك والإفصاح</p><h1 class="mega" data-reveal="words">نسخ حقيقية من شغلك، <em>بتواريخها</em></h1>' +
-      '<p class="lead">كل نسخة بتحفظها هنا بتتسجل بوقت جهازك لحظة الحفظ، ومينفعش يتكتب لها تاريخ بإيدك. ده سجل حقيقي تقدر تورّيه لمشرفك لو اتسألت عن طريقة كتابتك.</p></header>' +
+    var hd = AHEAD[cur] || AHEAD[''];
+    return shell('minteg-auth', crumb('#integrity', 'فحص قبل التسليم') + '<header class="head minteg-head"><p class="minteg-eyebrow">سجل كتابتك والإفصاح</p><h1 class="mega" data-reveal="words">' + hd[0] + '</h1>' +
+      '<p class="lead">' + hd[1] + '</p></header>' +
       '<nav class="minteg-tabs" aria-label="أجزاء السجل">' + ATABS.map(function (t) { return '<a href="#integrity/auth' + (t[0] ? '/' + t[0] : '') + '"' + (t[0] === cur ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</nav>' + inner);
   }
   function authView(main, sub) {
@@ -640,11 +649,12 @@
       return '<li class="minteg-snap"><span class="minteg-snap-t">' + when(s.at) + '</span><div><strong dir="auto">' + esc(s.label || 'من غير اسم') + '</strong><span class="muted small"><span class="num">' + nf(s.words) + '</span> كلمة' + (dw != null ? ' · <bdi class="num" dir="ltr">' + (dw >= 0 ? '+' : '−') + nf(Math.abs(dw)) + '</bdi> عن اللي قبلها' : '') + '</span></div>' +
         '<button type="button" class="btn icon" data-del="' + esc(s.id) + '" aria-label="امسح نسخة ' + esc(s.label || '') + '">' + H.ic('trash') + '</button></li>';
     }).join('');
-    main.innerHTML = authShell('', '<section class="minteg-snapadd" aria-labelledby="mi-sa-h"><h2 id="mi-sa-h" class="minteg-sec">احفظ نسخة دلوقتي</h2>' +
+    main.innerHTML = authShell('', '<section class="minteg-snapadd" aria-labelledby="mi-sa-h"><div class="minteg-snapadd-main"><h2 id="mi-sa-h" class="minteg-sec">احفظ نسخة دلوقتي</h2>' +
       (ses.doc ? '<p class="row"><button class="btn primary" type="button" id="mi-snapdoc">احفظ نسخة من «' + esc(ses.doc.name) + '»</button></p>' : '') +
       '<details class="minteg-paste"' + (ses.doc ? '' : ' open') + '><summary>' + ic('paste') + 'الصق نص النسخة</summary><label for="mi-snt">النص</label><textarea id="mi-snt" rows="6" dir="auto"></textarea>' +
       '<label for="mi-snl">اسم النسخة<span class="hint">مثلاً: بعد ملاحظات المشرف، الفصل التالت</span></label><input type="text" id="mi-snl" maxlength="120"><p><button class="btn' + (ses.doc ? '' : ' primary') + '" type="button" id="mi-snsave">احفظ النسخة</button></p></details>' +
-      '<p class="small muted">' + (mode === 'idb' ? 'النسخ محفوظة في قاعدة بيانات المتصفح على الجهاز ده بس.' : 'المتصفح ده مش بيسمح بقاعدة البيانات، فالنسخ محفوظة في التخزين المحلي، والمساحة محدودة.') + '</p></section>' +
+      '<p class="small muted">' + (mode === 'idb' ? 'النسخ محفوظة في قاعدة بيانات المتصفح على الجهاز ده بس.' : 'المتصفح ده مش بيسمح بقاعدة البيانات، فالنسخ محفوظة في التخزين المحلي، والمساحة محدودة.') + '</p></div>' +
+      '<aside class="minteg-snapadd-why"><h3>اللي بيتحفظ مع كل نسخة</h3><ul><li>النص زي ما هو</li><li>الوقت من ساعة جهازك لحظة الحفظ</li><li>عدد الكلمات</li></ul><p>مفيش حاجة بتتبعت لحد. لو عايز تورّيها لمشرفك، افتحها قدامه أو قارن نسختين.</p></aside></section>' +
       '<section class="minteg-timeline" aria-labelledby="mi-tl-h"><h2 id="mi-tl-h" class="minteg-sec">النسخ المحفوظة <span class="num muted">(' + snaps.length + ')</span></h2>' +
       (snaps.length ? '<div class="minteg-tl-grid">' + rings(snaps) + '<ol class="minteg-snaps">' + rows + '</ol></div>' + (snaps.length > 1 ? '<p><a class="btn" href="#integrity/auth/diff">قارن نسختين</a></p>' : '') : '<p class="muted">لسه مفيش نسخ. أول نسخة بتحفظها هي أول حلقة في السجل.</p>') + '</section>');
     var sd = $('#mi-snapdoc', main); if (sd) sd.addEventListener('click', function () { saveSnap(ses.doc.text, ses.doc.name).then(function () { H.toast('اتحفظت'); authView(main, ''); }); });
@@ -748,7 +758,7 @@
       }).join('') + '</ol>' : '') + '</section>';
     }).join('');
     main.innerHTML = shell('minteg-report', '<p class="crumb minteg-noprint"><a href="#integrity/doc">' + H.ic('back') + 'نتايج الملف</a></p>' +
-      '<header class="minteg-rhead"><p class="minteg-eyebrow">OSMO · فحص قبل التسليم · تقرير ' + (which === 'summary' ? 'ملخّص' : esc(I.core.MODS[mods[0]].title)) + '</p><h1 dir="auto">' + esc(ses.doc.name) + '</h1>' +
+      '<header class="minteg-rhead"><p class="minteg-eyebrow">OSMO · فحص قبل التسليم · تقرير ' + (which === 'summary' ? 'ملخّص' : esc(I.core.MODS[mods[0]].title)) + '</p><h1><bdi>' + esc(ses.doc.name) + '</bdi></h1>' +
       '<p>' + kindLabel(ses.doc.kind) + '، <span class="num">' + nf(ses.doc.words) + '</span> كلمة، <span class="num">' + ses.doc.paras.length + '</span> فقرة. اتفحص ' + when(ses.rec.at) + '، والتقرير اتعمل ' + when(now) + '.</p>' +
       '<p>' + LOCAL + ' ده فحص ذاتي عمله صاحب الملف قبل التسليم، وكل نتيجة فيه ملاحظة تستحق المراجعة، مش حكم.</p>' + note() +
       (which === 'summary' ? '<p class="small">كل فحص تحت معروض لوحده بطريقته وحدوده. مفيش رقم مجمّع.</p>' : '') +
@@ -766,7 +776,7 @@
       var LANG = { ar: 'عربي', en: 'إنجليزي', all: 'الكل' };
       $('#mi-bench', main).innerHTML = '<p class="small muted">اتولّد ' + esc(b.generated || '') + ' من ' + esc(b.corpus.docs) + ' ملف (' + esc(b.corpus.note) + '). الإصدار ' + esc(b.version) + '.</p>' +
         '<div class="minteg-tablewrap"><table class="minteg-btab"><caption class="sr">نتايج معمل القياس لكل فحص ولغة</caption><thead><tr><th scope="col">الفحص</th><th scope="col">اللغة</th><th scope="col">الوحدات</th><th scope="col">صح لقاها</th><th scope="col">نبّه غلط</th><th scope="col">فاتته</th><th scope="col">الدقة</th><th scope="col">الاستدعاء</th><th scope="col">معدل التنبيه الغلط</th></tr></thead><tbody>' +
-        b.rows.map(function (r) { return '<tr><th scope="row">' + esc(r.title) + '</th><td>' + (LANG[r.lang] || esc(r.lang)) + '</td><td class="num">' + r.n + '</td><td class="num">' + r.tp + '</td><td class="num">' + r.fp + '</td><td class="num">' + r.fn + '</td><td class="num">' + pct(r.precision) + '</td><td class="num">' + pct(r.recall) + '</td><td class="num">' + pct(r.fpr) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        b.rows.map(function (r) { return '<tr><th scope="row">' + rich(r.title) + '</th><td>' + (LANG[r.lang] || esc(r.lang)) + '</td><td class="num">' + r.n + '</td><td class="num">' + r.tp + '</td><td class="num">' + r.fp + '</td><td class="num">' + r.fn + '</td><td class="num">' + pct(r.precision) + '</td><td class="num">' + pct(r.recall) + '</td><td class="num">' + pct(r.fpr) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
         '<dl class="minteg-rmeta minteg-bdef"><div><dt>الدقة</dt><dd>من كل اللي نبّه عليه، كام منه كان خطأ مزروع فعلاً.</dd></div><div><dt>الاستدعاء</dt><dd>من كل الأخطاء المزروعة، لقى كام.</dd></div><div><dt>معدل التنبيه الغلط</dt><dd>من الوحدات السليمة، نبّه على كام.</dd></div><div><dt>الوحدة</dt><dd>' + esc(b.unitNote) + '</dd></div></dl>' +
         (b.notes && b.notes.length ? '<h2 class="minteg-sec">ملاحظات على النتايج</h2><ul class="minteg-bnotes">' + b.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '');
     }).catch(function () { $('#mi-bench', main).textContent = 'ملف نتايج معمل القياس مش موجود أو مقدرناش نقراه.'; });

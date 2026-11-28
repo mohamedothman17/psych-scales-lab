@@ -243,6 +243,8 @@
     };
   }
 
+  /* W3CDTF dates from docProps read as 2026-01-10 09:00 UTC; anything else is shown as written */
+  function niceDate(v) { var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?Z$/.exec(String(v || '')); return m ? m[1] + ' ' + m[2] + ' UTC' : v; }
   var META_LABELS = [['creator', 'المؤلف'], ['lastModifiedBy', 'آخر من عدّل'], ['created', 'تاريخ الإنشاء'], ['modified', 'آخر تعديل'], ['application', 'البرنامج'], ['appVersion', 'إصدار البرنامج'], ['template', 'القالب'], ['attachedTemplate', 'مسار القالب المرفق'], ['company', 'الجهة'], ['manager', 'المدير'], ['title', 'العنوان في الخصائص'], ['subject', 'الموضوع'], ['keywords', 'الكلمات المفتاحية'], ['description', 'الوصف'], ['revision', 'رقم المراجعة']];
 
   /* ---------- read a .docx into a document and its file findings ---------- */
@@ -322,7 +324,7 @@
         conf: 'high', confWhy: 'التعليقات محفوظة في جزء التعليقات في الملف', innocent: ['ملاحظات المشرف أو ملاحظاتك لنفسك'],
         action: 'امسح التعليقات من «مراجعة ← حذف كل التعليقات» قبل التسليم.' }));
     }
-    var metaEv = META_LABELS.filter(function (l) { return meta[l[0]]; }).map(function (l) { return l[1] + ': ' + meta[l[0]]; });
+    var metaEv = META_LABELS.filter(function (l) { return meta[l[0]]; }).map(function (l) { return l[1] + ': ' + niceDate(meta[l[0]]); });
     if (metaEv.length) F.push(C.finding({ mod: 'file', cat: 'meta', key: 'meta', loc: null, title: 'خصائص الملف المحفوظة جواه',
       evidence: metaEv, conf: 'low', confWhy: 'دي معلومات مكتوبة في خصائص الملف، ومش بتقول حاجة عن مين كتب المحتوى',
       innocent: ['الملف اتعمل من قالب زميل أو من جهاز مشترك', 'البرنامج بيسجّل اسم صاحب الجهاز مش اسم الكاتب'],
@@ -354,6 +356,6 @@
     return { doc: doc, findings: C.uniqueIds(F), info: info, meta: meta, comments: comments };
   }
 
-  I.docx = { CAPS: CAPS, unzip: unzip, read: read, walk: walk, attr: attr, contrast: contrast, META_LABELS: META_LABELS };
+  I.docx = { CAPS: CAPS, niceDate: niceDate, unzip: unzip, read: read, walk: walk, attr: attr, contrast: contrast, META_LABELS: META_LABELS };
   if (typeof module !== 'undefined' && module.exports) module.exports = I;
 })(typeof window !== 'undefined' ? window : globalThis);
