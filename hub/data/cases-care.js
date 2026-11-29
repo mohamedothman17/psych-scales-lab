@@ -65,9 +65,10 @@
   function load() {
     try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); return j && typeof j === 'object' ? j : {}; } catch (e) { return mem || {}; }
   }
+  /* Nothing is kept once the plan is deleted: the key itself is removed. */
   function store(o) {
     mem = o;
-    try { if (o && Object.keys(o).length) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); return true; } catch (e) { return false; }
+    try { if (o && o.plan) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); return true; } catch (e) { return false; }
   }
   function cleanPlan(p) {
     if (!p || typeof p !== 'object') return null;
