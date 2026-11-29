@@ -48,12 +48,15 @@
     function val(B, k) { return E.val(B.S, k); }
 
     /* ---------- pieces ---------- */
-    function badge(l) { return '<span class="mcases-lb l-' + l + '">' + esc(LB[l]) + '</span>'; }
+    /* the label with a four-cell meter: the number of filled cells is the level (strong 4 … insufficient 1, ruled out 0) */
+    var LV = { strong: 4, mid: 3, weak: 2, insuf: 1, out: 0 };
+    function badge(l) { return '<span class="mcases-lb l-' + l + '"><span class="m" aria-hidden="true">' + [1, 2, 3, 4].map(function (i) { return '<i' + (i <= LV[l] ? ' class="on"' : '') + '></i>'; }).join('') + '</span><b>' + esc(LB[l]) + '</b></span>'; }
     function ruleText(r) {
       var d = DXBY[r.id], v = { k: r.k, K: r.K, need: r.need, g: r.gMet, n: r.nsrc, u: r.gUnk, c: (r.coreMiss || []).map(function (k) { return '«' + fl(k) + '»'; }).join('، ') };
       if (r.why === 'excl') return u('rule.excl') + ' ' + r.excl.map(function (x) { return x.why; }).join(' ');
       if (r.why === 'hard') return u('rule.hard', { g: r.hard.map(function (k) { return '«' + gateLabel(d, k) + '»'; }).join('، ') });
       if (r.why === 'few') return u('rule.few', v);
+      if (r.why === 'nocore') return u('rule.nocore', v);
       if (r.why === 'all') return u('rule.all', v);
       var bits = (r.short || []).map(function (s) { return u('rule.' + s, v); });
       return u(r.why === 'most' ? 'rule.most' : 'rule.part', v) + (bits.length ? ' ' + bits.join('، ') + '.' : '');
@@ -84,7 +87,7 @@
       var d = DXBY[r.id], id = 'dx-' + d.id, open = r.label === 'strong' || r.label === 'mid';
       var codes = d.kind === 'dx' ? '<dl class="mcases-codes"><div><dt>DSM-5-TR</dt><dd><span dir="ltr" lang="en">' + esc(d.dsm[0]) + '</span> <b class="num" dir="ltr">' + esc(d.dsm[1]) + '</b></dd></div><div><dt>ICD-11</dt><dd><span dir="ltr" lang="en">' + esc(d.icd[0]) + '</span> <b class="num" dir="ltr">' + esc(d.icd[1]) + '</b></dd></div></dl>' : '<p class="mcases-ctxk small">' + esc(u('dx.ctx')) + '</p>';
       return '<article class="mcases-dx l-' + r.label + '" id="' + id + '"><header><div><h3>' + esc(d.ar) + ' <span class="en" dir="ltr" lang="en">(' + esc(d.en) + ')</span></h3>' + codes + '</div>' + badge(r.label) + '</header>' +
-        '<p class="mcases-rule">' + esc(ruleText(r)) + '</p>' +
+        '<p class="mcases-rule"><span class="k">' + esc(u('dx.rulek')) + '</span>' + esc(ruleText(r)) + '</p>' +
         '<details' + (open ? ' open' : '') + '><summary>' + esc(u('dx.detail', { k: r.k, K: r.K })) + '</summary><div class="mcases-dxcols"><div><h4>' + esc(u('dx.key')) + ' <span class="num">' + r.k + '/' + r.K + '</span></h4><ul class="mcases-fl">' + r.key.map(function (x) { return frow(B, x.k, ro, id, false, (d.core || []).indexOf(x.k) > -1); }).join('') + '</ul></div>' +
         (r.gates.length ? '<div><h4>' + esc(u('dx.gates')) + '</h4><ul class="mcases-fl">' + r.gates.map(function (g) {
           if (g.k === '@age') return '<li class="mcases-frow v-' + g.v + '"><span class="mcases-fb"><b class="st" aria-hidden="true">' + (g.v === 'y' ? '✓' : g.v === 'n' ? '✕' : '؟') + '</b><span class="tx">' + esc(gateLabel(d, g.k)) + '</span><span class="who"><small>' + esc(B.ctx.age ? u('dx.age', { a: B.ctx.age }) : u('dx.noage')) + '</small></span></span></li>';
@@ -94,7 +97,8 @@
         medLine(B, d) + rateLine(d) + (d.tx ? '<p class="mcases-tx"><b>' + esc(u('dx.tx')) + '</b> ' + esc(d.tx) + '</p>' : '') + '</details></article>';
     }
     function counts(B) { var o = { strong: 0, mid: 0, weak: 0, insuf: 0, out: 0 }; B.res.forEach(function (r) { o[r.label]++; }); return o; }
-    function shown(B, all) { return B.res.filter(function (r) { return all || r.k > 0 || r.label === 'strong' || r.label === 'mid' || r.label === 'weak' || (r.label === 'out' && r.excl.length); }); }
+    /* by default: every candidate with some weight (strong, moderate, weak) and those ruled out despite evidence */
+    function shown(B, all) { return B.res.filter(function (r) { return all || r.label === 'strong' || r.label === 'mid' || r.label === 'weak' || (r.label === 'out' && r.k > 0); }); }
     function ruleBox() {
       return '<details class="mcases-rules"><summary>' + esc(u('dx.how')) + '</summary><ol>' + ['out', 'insuf', 'strong', 'mid', 'weak'].map(function (l) { return '<li>' + badge(l) + '<span>' + esc(u('how.' + l)) + '</span></li>'; }).join('') + '<li><span class="mcases-core">' + esc(u('dx.core')) + '</span><span>' + esc(u('how.core')) + '</span></li></ol><p class="small muted">' + esc(u('how.note')) + '</p></details>';
     }
@@ -138,13 +142,15 @@
       var cs = counts(B), list = shown(B, all), order = { strong: 0, mid: 1, weak: 2, out: 3, insuf: 4 };
       list.sort(function (a, b) { return order[a.label] - order[b.label] || b.k - a.k; });
       var ws = warnings(B);
-      return '<ul class="mcases-lbsum" aria-label="' + esc(u('dx.sum')) + '">' + ['strong', 'mid', 'weak', 'insuf', 'out'].map(function (l) { return '<li class="l-' + l + '"><b class="num">' + cs[l] + '</b><span>' + esc(LB[l]) + '</span></li>'; }).join('') + '</ul>' + ruleBox() +
+      var hidden = all ? 0 : B.res.length - list.length;
+      return '<div class="mcases-evh"><ul class="mcases-lbsum" aria-label="' + esc(u('dx.sum')) + '">' + ['strong', 'mid', 'weak', 'insuf', 'out'].map(function (l) { return '<li class="l-' + l + '">' + badge(l) + '<b class="num">' + cs[l] + '</b></li>'; }).join('') + '</ul>' + ruleBox() + '</div>' +
         (ws.length ? '<section class="mcases-warn" aria-label="' + esc(u('dx.warn')) + '"><h3>' + esc(u('dx.warn')) + '</h3><ul>' + ws.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></section>' : '') +
-        (list.length ? '<div class="mcases-dxs">' + list.map(function (r) { return card(B, r, ro); }).join('') + '</div>' : '<div class="empty"><p class="empty-t">' + esc(u('dx.empty')) + '</p><p>' + esc(u('dx.empty2')) + '</p></div>') +
-        '<div class="mcases-dxside"><section class="mcases-sec"><h2>' + esc(u('dx.nq')) + '</h2>' + nextQ(B, ro) + '</section>' +
-        '<section class="mcases-sec"><h2>' + esc(u('dx.pairs')) + '</h2>' + pairList(B) + '</section>' +
-        '<section class="mcases-sec"><h2>' + esc(u('dx.map')) + '</h2>' + coMap(B) + '</section>' +
-        '<section class="mcases-sec"><h2>' + esc(u('dx.excl')) + '</h2>' + exclList(B) + '</section></div>';
+        '<div class="mcases-dxgrid"><div class="mcases-dxs">' + (list.length ? list.map(function (r) { return card(B, r, ro); }).join('') : '<div class="empty"><p class="empty-t">' + esc(u('dx.empty')) + '</p><p>' + esc(u('dx.empty2')) + '</p></div>') +
+        (hidden ? '<p class="mcases-hid small muted">' + esc(u('dx.hidden', { n: hidden })) + '</p>' : '') + '</div>' +
+        '<aside class="mcases-dxside" aria-label="' + esc(u('dx.side')) + '"><section class="mcases-side nq"><h2>' + esc(u('dx.nq')) + '</h2>' + nextQ(B, ro) + '</section>' +
+        '<section class="mcases-side"><h2>' + esc(u('dx.pairs')) + '</h2>' + pairList(B) + '</section>' +
+        '<section class="mcases-side"><h2>' + esc(u('dx.map')) + '</h2>' + coMap(B) + '</section>' +
+        '<section class="mcases-side"><h2>' + esc(u('dx.excl')) + '</h2>' + exclList(B) + '</section></aside></div>';
     }
     function cycle(c, k) { c.dxm = c.dxm || {}; var m = c.dxm[k]; if (!m) c.dxm[k] = 'y'; else if (m === 'y') c.dxm[k] = 'n'; else delete c.dxm[k]; }
 
@@ -230,8 +236,8 @@
         else if (act === 'lens-reset') { c.vis = c.vis || {}; delete c.vis[t.getAttribute('data-id')]; H.save(); tVis(c); A.refocus('#vl-' + t.getAttribute('data-id')); }
         else if (act === 'setm') { c.dxm = c.dxm || {}; c.dxm[t.getAttribute('data-k')] = t.getAttribute('data-v'); H.save(); tVis(c); }
       }, change: function (el) {
-        var m = /^vf-(\w+)$/.exec(el.id); if (m) { c.five = c.five || {}; c.five[m[1]] = el.value; H.save(); H.toast('اتحفظ'); return; }
-        m = /^vl-(\w+)$/.exec(el.id); if (m) { c.vis = c.vis || {}; c.vis[m[1]] = el.value; H.save(); H.toast('اتحفظ'); }
+        var m = /^vf-(\w+)$/.exec(el.id); if (m) { c.five = c.five || {}; c.five[m[1]] = el.value; H.save(); H.toast(u('saved')); return; }
+        m = /^vl-(\w+)$/.exec(el.id); if (m) { c.vis = c.vis || {}; c.vis[m[1]] = el.value; H.save(); H.toast(u('saved')); }
       } });
     }
 
@@ -276,7 +282,7 @@
         h += '<section class="mcases-sec"><h3>' + esc(u('pt.when')) + '</h3>' + H.charts.timeline({ events: inc.map(function (e) { return { d: e.d, label: (e.b || '') + (e.act ? ' · ' + e.act : ''), kind: e.src === 'sess' ? 'edit' : 'done' }; }), label: u('pt.when'), what: u('pt.b') }) + '</section>';
         h += '<section class="mcases-sec"><div class="mcases-pdims">' + ['act', 'p', 'who', 'a', 'c'].map(function (id) {
           var d = dim(id);
-          return '<div class="mcases-pd"><h3>' + esc(u('dim.' + id)) + ' <span class="small muted">' + esc(u('pt.known', { n: d.known, of: P.n })) + '</span></h3>' + (d.values.length ? '<ul class="mcases-bars">' + d.values.map(function (x) { return '<li' + (x.flag ? ' class="hi"' : '') + '><span>' + esc(show(id, x.v)) + (x.flag ? ' <b class="mcases-flag">' + esc(u('pt.flag')) + '</b>' : '') + '</span><b class="num">' + esc(u('pt.of', { n: x.n, of: d.known })) + '</b><i data-w="' + Math.round(100 * x.n / Math.max(1, d.known)) + '"></i></li>'; }).join('') + '</ul>' : '<p class="small muted">' + esc(u('pt.none')) + '</p>') + '</div>';
+          return '<div class="mcases-pdim"><h3>' + esc(u('dim.' + id)) + ' <span class="small muted">' + esc(u('pt.known', { n: d.known, of: P.n })) + '</span></h3>' + (d.values.length ? '<ul class="mcases-bars">' + d.values.map(function (x) { return '<li' + (x.flag ? ' class="hi"' : '') + '><span>' + esc(show(id, x.v)) + (x.flag ? ' <b class="mcases-flag">' + esc(u('pt.flag')) + '</b>' : '') + '</span><b class="num">' + esc(u('pt.of', { n: x.n, of: d.known })) + '</b><i data-w="' + Math.round(100 * x.n / Math.max(1, d.known)) + '"></i></li>'; }).join('') + '</ul>' : '<p class="small muted">' + esc(u('pt.none')) + '</p>') + '</div>';
         }).join('') + '</div></section>';
         if (P.pairs.length) h += '<section class="mcases-sec"><h3>' + esc(u('pt.pairs')) + '</h3><ul class="mcases-bars">' + P.pairs.slice(0, 5).map(function (x) { return '<li><span>' + esc(show('a', x.a)) + ' ← ' + esc(show('c', x.c)) + '</span><b class="num">' + esc(u('pt.of', { n: x.n, of: P.pairN })) + '</b><i data-w="' + Math.round(100 * x.share) + '"></i></li>'; }).join('') + '</ul><p class="small muted">' + esc(u('pt.pairnote')) + '</p></section>';
         h += '<section class="mcases-sec"><h3>' + esc(u('pt.records')) + ' <span class="num">' + (c.abc || []).length + '</span></h3><div class="tablewrap"><table class="mcases-log"><thead><tr><th>' + esc(u('pt.d')) + '</th><th>' + esc(u('pt.t')) + '</th><th>' + esc(u('pt.p')) + '</th><th>' + esc(u('pt.act')) + '</th><th>' + esc(u('pt.who')) + '</th><th>' + esc(u('pt.a')) + '</th><th>' + esc(u('pt.b')) + '</th><th>' + esc(u('pt.c')) + '</th><th><span class="sr">' + esc(u('pt.del')) + '</span></th></tr></thead><tbody>' +
@@ -291,7 +297,7 @@
         function v(id) { var el = $('#' + id); return el ? el.value.trim() : ''; }
         var e = { d: v('pt-d') || H.today(), t: v('pt-t'), p: v('pt-p'), act: v('pt-act'), who: v('pt-who'), a: v('pt-a'), b: v('pt-b'), c: v('pt-c') };
         if (!e.b || !e.a || !e.c) { $('#pt-err').textContent = u('pt.need'); A.refocus(!e.b ? '#pt-b' : !e.a ? '#pt-a' : '#pt-c'); return; }
-        c.abc = c.abc || []; c.abc.push(e); H.save(); H.toast('اتسجّل'); tPat(c); A.refocus('#pt-b');
+        c.abc = c.abc || []; c.abc.push(e); H.save(); H.toast(u('logged')); tPat(c); A.refocus('#pt-b');
       } });
       $$('[data-w]', main()).forEach(function (el) { el.style.setProperty('--w', el.getAttribute('data-w') + '%'); });
     }
