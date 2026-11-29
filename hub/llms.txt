@@ -14,6 +14,7 @@
 - بحوث العمليات والقرار / Operations research and decisions: https://osom.site/s/decide/ · https://osom.site/en/s/decide/
 - مستكشف الأدبيات والفرص / Literature and opportunities: https://osom.site/s/explore/ · https://osom.site/en/s/explore/
 - فحص قبل التسليم / Pre-submission check: https://osom.site/s/integrity/ · https://osom.site/en/s/integrity/
+- صانع الامتحانات / Exam studio: https://osom.site/s/exams/ · https://osom.site/en/s/exams/
 - المساعد «مُحكَم» / The assistant (Muhkam): https://osom.site/s/assistant/ · https://osom.site/en/s/assistant/
 - مكتبة النظريات / Theory library: https://osom.site/ar/theories/ · https://osom.site/en/theories/
 - مسرد المصطلحات / Glossary: https://osom.site/ar/glossary/ · https://osom.site/en/glossary/

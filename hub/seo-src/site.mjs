@@ -34,13 +34,13 @@ export const UI = {
 export const HOME = {
   ar: {
     title: 'أوسوم OSOM: منصة عربية للبحث النفسي والقياس وتنمية الأطفال',
-    desc: 'خطة بحثك في عشر مراحل، ومختبرا القياس والإحصاء، ومكتبة نظريات بأدلتها، وفحص قبل التسليم، ومحاكي للأخصائي، وألعاب تنمّي قدرات الطفل. بالعربية، ومجانية.',
+    desc: 'خطة بحثك في عشر مراحل، ومختبرا القياس والإحصاء، ومكتبة نظريات بأدلتها، وفحص قبل التسليم، ومحاكي للأخصائي، وصانع امتحانات للمعلم والمحاضر، وألعاب تنمّي قدرات الطفل. بالعربية، ومجانية.',
     img: { file: 'og.jpg', l1: 'البحث النفسي', l2: 'من السؤال إلى النتيجة', sub: 'للباحث والطالب والأخصائي وولي الأمر', words: ['خطة بحثك خطوة بخطوة', 'مختبرا القياس والإحصاء', 'مكتبة النظريات', 'ألعاب لنمو الأطفال'], url: 'osom.site' },
     alt: 'بطاقة أوسوم: البحث النفسي من السؤال إلى النتيجة، للباحث والطالب والأخصائي وولي الأمر، مع أربعة من أقسام المنصة.'
   },
   en: {
     title: 'OSOM: an Arabic platform for psychology research, measurement and child development',
-    desc: 'Plan your study in ten stages, use the psychometrics and statistics labs, read theories with their evidence, check your file before you submit, and play games that build children’s abilities. Free.',
+    desc: 'Plan your study in ten stages, use the psychometrics and statistics labs, read theories with their evidence, check your file before you submit, build exams with controlled difficulty, and play games that build children’s abilities. Free.',
     img: { file: 'og-en.jpg', l1: 'Psychology research,', l2: 'from question to result', sub: 'For researchers, students, specialists and parents', words: ['Research projects', 'Two research labs', 'Theory library', 'Children’s activities'], url: 'osom.site' },
     alt: 'OSOM card: psychology research from question to result, for researchers, students, specialists and parents, with four of the platform’s sections.'
   }
@@ -355,6 +355,47 @@ export const SECTIONS = [
     }
   },
   {
+    id: 'exams', route: '#exams', hubspot: false,
+    ar: {
+      name: 'صانع الامتحانات',
+      title: 'صانع الامتحانات للمعلم والمحاضر: جدول مواصفات وصعوبة مضبوطة | أوسوم OSOM',
+      ogTitle: 'صانع الامتحانات: امتحانك على مقاس ما درّسته | أوسوم',
+      desc: 'ابنِ امتحانك من جدول مواصفات، واضبط صعوبته بنفسك أو تلقائيًا أو على نمط امتحاناتك السابقة. أسئلة موضوعية ومقالية بنموذج إجابة وسلّم تقدير، ونسخ متكافئة، وورقة إجابة بفقاعات ورمز QR، وتحليل للفقرات بعد التصحيح.',
+      h1: 'امتحانك على مقاس ما درّسته',
+      lead: 'للمعلم والمحاضر: من جدول المواصفات إلى ورقة الأسئلة المطبوعة، ثم إلى تحليل النتائج. وتشرح كل خطوة القاعدة التي بُنيت عليها.',
+      points: [
+        ['جدول المواصفات', 'الموضوعات ومستويات بلوم وعدد الأسئلة والدرجات. اكتبه بنفسك، أو الصق امتحانات سابقة ليُستنتج منها نمطها، مع بيان القاعدة وراء كل تصنيف.'],
+        ['صعوبة تحددها أنت', 'ثلاث طرق: نسب السهل والمتوسط والصعب أو متوسط درجات مستهدف، أو توازن تلقائي، أو نمط امتحاناتك السابقة. ويبيّن التقرير الفرق عن الهدف والحد المسموح به.'],
+        ['ثمانية أنواع من الأسئلة', 'اختيار من متعدد، وصواب وخطأ، وإكمال، ومزاوجة، وإجابات قصيرة، ومواقف، ومسائل إحصائية محسوبة الإجابة بأرقام جديدة لكل نسخة، وأسئلة مقالية بنموذج إجابة وسلّم تقدير تحليلي.'],
+        ['الطباعة وما بعدها', 'نسخ متكافئة، وورقة إجابة بفقاعات ورمز QR، ومفاتيح الإجابة، وتصدير إلى Moodle (صيغة GIFT) وإلى CSV. وبعد إدخال الإجابات: معامل الصعوبة والتمييز والارتباط الثنائي النقطي ومعامل KR-20، وتقرير لكل طالب.']
+      ],
+      who: 'لمعلمي المدارس ومحاضري الجامعات، وللباحثين والأخصائيين الذين يبنون اختبارات تحصيلية.',
+      note: 'الامتحان المبني على امتحانات سابقة امتحان تدريبي على النمط نفسه، لا توقّع لأسئلة قادمة. وقيم الصعوبة تقديرية حتى تُدخل نتائج حقيقية. وأسماء الطلبة وإجاباتهم تُحفظ في متصفحك ولا تُرسل إلى أي مكان.',
+      cta: 'افتح صانع الامتحانات',
+      img: { l1: 'صانع الامتحانات', l2: 'على مقاس ما درّسته', words: ['جدول المواصفات', 'صعوبة مضبوطة', 'أسئلة مقالية بسلّم تقدير', 'تحليل الفقرات'] },
+      alt: 'بطاقة أوسوم: صانع الامتحانات للمعلم والمحاضر، بجدول مواصفات وصعوبة مضبوطة وأسئلة مقالية بسلّم تقدير وتحليل للفقرات.'
+    },
+    en: {
+      name: 'Exam studio',
+      title: 'Exam studio for teachers and lecturers: blueprints and controlled difficulty | OSOM',
+      ogTitle: 'Exam studio: an exam shaped by what you taught | OSOM',
+      desc: 'Build your exam from a table of specifications and set its difficulty yourself, automatically, or to match your past papers. Objective and essay questions with model answers and rubrics, parallel versions, a bubble answer sheet with a QR code, and item analysis after marking.',
+      h1: 'An exam shaped by what you taught',
+      lead: 'For teachers and lecturers: from the table of specifications to the printed paper, then to the analysis of results. Each step explains the rule behind it.',
+      points: [
+        ['Table of specifications', 'Topics, Bloom levels, number of questions and marks. Write it yourself, or paste past papers to infer their pattern, with the rule behind each classification shown.'],
+        ['Difficulty you decide', 'Three ways: shares of easy, medium and hard or a target mean score, an automatic balance, or the pattern of your past papers. The report shows the gap from the target and the allowed limit.'],
+        ['Eight question types', 'Multiple choice, true or false, fill in the blank, matching, short answer, scenarios, statistics problems with computed answers and new numbers in each version, and essay questions with a model answer and an analytic rubric.'],
+        ['Printing and after', 'Parallel versions, a bubble answer sheet with a QR code, answer keys, and export to Moodle (GIFT format) and CSV. After you enter the answers: difficulty, discrimination, point-biserial correlation and KR-20, with a report for each student.']
+      ],
+      who: 'School teachers and university lecturers, and researchers and specialists who build achievement tests.',
+      note: 'An exam built from past papers is a practice exam in the same pattern, not a prediction of future questions. Difficulty values are estimates until you enter real results. Student names and answers stay in your browser and are not sent anywhere.',
+      cta: 'Open the exam studio',
+      img: { l1: 'Exam studio:', l2: 'shaped by what you taught', words: ['Table of specifications', 'Controlled difficulty', 'Essays with rubrics', 'Item analysis'] },
+      alt: 'OSOM card: the exam studio for teachers and lecturers, with a table of specifications, controlled difficulty, essay questions with rubrics and item analysis.'
+    }
+  },
+  {
     id: 'assistant', route: '#assistant', hubspot: true,
     ar: {
       name: 'المساعد «مُحكَم»',
@@ -402,7 +443,7 @@ export const LANDING = {
   ar: {
     title: 'أوسوم OSOM | منصة عربية للبحث النفسي والقياس وتنمية الأطفال',
     ogTitle: 'أوسوم OSOM: البحث النفسي من السؤال إلى النتيجة',
-    desc: 'منصة عربية مجانية للباحث وطالب علم النفس والأخصائي وولي الأمر: خطة بحثك في عشر مراحل، ومختبرا القياس والإحصاء، ومكتبة نظريات بأدلتها، وفحص قبل التسليم، وألعاب لنمو الطفل.',
+    desc: 'منصة عربية مجانية للباحث وطالب علم النفس والأخصائي والمعلم وولي الأمر: خطة بحثك في عشر مراحل، ومختبرا القياس والإحصاء، ومكتبة نظريات بأدلتها، وفحص قبل التسليم، وصانع امتحانات، وألعاب لنمو الطفل.',
     eyebrow: 'منصة عربية للبحث النفسي والقياس',
     h1a: 'البحث النفسي،', h1b: 'من السؤال إلى النتيجة',
     lead: 'أوسوم مكان واحد لمن يعمل في علم النفس بالعربية: يكتب الباحث خطة بحثه ويختار الاختبار الإحصائي، ويرتّب الأخصائي تفكيره في الحالة، ويلعب ولي الأمر مع طفله ألعابًا تنمّي قدراته. مجانية، وتعمل من المتصفح.',
@@ -425,16 +466,17 @@ export const LANDING = {
     ],
     howHead: 'كيف تعمل المنصة؟',
     how: [
-      ['اختر دورك', 'باحث، أو طالب، أو أخصائي، أو ولي أمر. يرتّب اختيارك الأقسام التي تظهر لك، ويمكنك تغييره في أي وقت.'],
+      ['اختر دورك', 'باحث، أو طالب، أو أخصائي، أو معلّم أو محاضر، أو ولي أمر. يرتّب اختيارك الأقسام التي تظهر لك، ويمكنك تغييره في أي وقت.'],
       ['اعمل في قسمك', 'كل قسم يقرأ ما كتبته في الأقسام الأخرى: متغيرات مشروعك تقترح الاختبار الإحصائي، وجلسات الطفل تظهر في متابعة الأخصائي.'],
       ['افتح المختبر عند الحاجة', 'للحسابات المفصّلة: مختبر المقاييس النفسية للبناء والثبات والصدق وتحليل البنود، ومختبر الإحصاء النفسي للاختبارات وحجم العينة والقوة وقراءة مخرجات SPSS.'],
       ['راجع قبل أن تسلّم', 'يراجع فحص قبل التسليم المراجع والأرقام والنص المخفي في ملفك داخل متصفحك.']
     ],
     featHead: 'ما في المنصة الآن',
-    featLead: 'ثمانية أقسام ومختبران، كلها تعمل اليوم. اختر ما يخصك:',
+    featLead: 'تسعة أقسام ومختبران، كلها تعمل اليوم. اختر ما يخصك:',
     groups: [
       ['للباحث والطالب', ['projects', 'theories', 'explore', 'integrity', 'decide', 'assistant']],
       ['للأخصائي', ['cases', 'kids', 'theories']],
+      ['للمعلم والمحاضر', ['exams', 'theories']],
       ['لولي الأمر', ['kids']]
     ],
     labsHead: 'المختبران',
@@ -465,13 +507,13 @@ export const LANDING = {
     cookieHead: 'ملفات الارتباط وقياس الزيارات',
     cookieText: [
       'في الصفحات التعريفية فقط (هذه الصفحة، والنسخة الإنجليزية، وصفحات التعريف بالأقسام) نستخدم أداة HubSpot لقياس الزيارات: الصفحات التي تزورها، والموقع الذي جئت منه، ونوع الجهاز والمتصفح. ولا تعمل إلا إذا وافقت، وتُحفظ بياناتها لدى HubSpot في الاتحاد الأوروبي.',
-      'لا تعمل HubSpot داخل المنصة نفسها، ولا في صفحتي التعريف بألعاب الأطفال ومحاكي الأخصائي، ولا في مكتبة النظريات، ولا في أي صفحة فيها بيانات نفسية أو بيانات أطفال. ويمكنك تغيير اختيارك في أي وقت.'
+      'لا تعمل HubSpot داخل المنصة نفسها، ولا في صفحات التعريف بألعاب الأطفال ومحاكي الأخصائي وصانع الامتحانات، ولا في مكتبة النظريات، ولا في أي صفحة فيها بيانات نفسية أو بيانات أطفال. ويمكنك تغيير اختيارك في أي وقت.'
     ]
   },
   en: {
     title: 'OSOM | An Arabic platform for psychology research, measurement and child development',
     ogTitle: 'OSOM: psychology research, from question to result',
-    desc: 'A free Arabic platform for researchers, psychology students, specialists and parents: plan your study in ten stages, two labs for measurement and statistics, a theory library with evidence, a pre-submission check and games for children’s development.',
+    desc: 'A free Arabic platform for researchers, psychology students, specialists, teachers and parents: plan your study in ten stages, two labs for measurement and statistics, a theory library with evidence, a pre-submission check, an exam studio and games for children’s development.',
     eyebrow: 'An Arabic platform for psychology research and measurement',
     h1a: 'Psychology research,', h1b: 'from question to result',
     lead: 'OSOM is one place for people who work in psychology in Arabic: researchers plan their study and choose the statistical test, specialists organise their thinking about a case, and parents play games with their child that build abilities. Free, and it runs in the browser.',
@@ -494,16 +536,17 @@ export const LANDING = {
     ],
     howHead: 'How does it work?',
     how: [
-      ['Choose your role', 'Researcher, student, specialist or parent. Your choice arranges the sections you see, and you can change it at any time.'],
+      ['Choose your role', 'Researcher, student, specialist, teacher or lecturer, or parent. Your choice arranges the sections you see, and you can change it at any time.'],
       ['Work in your section', 'Each section reads what you wrote in the others: your project’s variables suggest the statistical test, and a child’s sessions appear in the specialist’s follow-up.'],
       ['Open a lab when you need it', 'For detailed calculations: the psychometrics lab for scale building, reliability, validity and item analysis, and the statistics lab for tests, sample size and power, and reading SPSS output.'],
       ['Check before you submit', 'The pre-submission check reviews the references, numbers and hidden text in your file, inside your browser.']
     ],
     featHead: 'What is in OSOM today',
-    featLead: 'Eight sections and two labs, all working today. Pick what fits you:',
+    featLead: 'Nine sections and two labs, all working today. Pick what fits you:',
     groups: [
       ['For researchers and students', ['projects', 'theories', 'explore', 'integrity', 'decide', 'assistant']],
       ['For specialists', ['cases', 'kids', 'theories']],
+      ['For teachers and lecturers', ['exams', 'theories']],
       ['For parents', ['kids']]
     ],
     labsHead: 'The two labs',
@@ -534,7 +577,7 @@ export const LANDING = {
     cookieHead: 'Cookies and visit measurement',
     cookieText: [
       'On the introduction pages only (this page, the Arabic version and the section introduction pages) we use HubSpot to measure visits: the pages you view, the site you came from, and your device and browser type. It runs only if you agree, and HubSpot stores the data in the European Union.',
-      'HubSpot never runs inside the platform itself, on the introduction pages for the children’s games and the case workbench, in the theory library, or on any page with psychological or children’s data. You can change your choice at any time.'
+      'HubSpot never runs inside the platform itself, on the introduction pages for the children’s games, the case workbench and the exam studio, in the theory library, or on any page with psychological or children’s data. You can change your choice at any time.'
     ]
   }
 };
@@ -604,6 +647,7 @@ export const SAY = {
   decide: ['توزيع العينة، والميزانية مقابل القوة، والمفاضلة بين البدائل', 'Sample allocation, budget against power, comparing options'],
   explore: ['أبحاث بروابطها، وفرص موثّقة بتواريخها', 'Papers with links, and checked opportunities with their dates'],
   integrity: ['راجع ملفك ومراجعك وأرقامك قبل أن تسلّم', 'Check your file, references and numbers before you submit'],
+  exams: ['جدول مواصفات، وصعوبة مضبوطة، ونسخ متكافئة، وتحليل للفقرات', 'Blueprints, controlled difficulty, parallel versions and item analysis'],
   assistant: ['اسأله عن بحثك، أو دعه يعمل معك خطوة بخطوة', 'Ask about your research, or work through it step by step']
 };
 
