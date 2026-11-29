@@ -31,6 +31,7 @@
     'n.cases': ['محاكي الأخصائي', '', 'Specialist case workbench'], 'n.cases.s': ['الحالات', '', 'Cases'], 'n.cases.d': ['اكتب الحالة، وخذ فروضًا وخطة تتحقق بها', 'احكي الحالة، وخد فروض وخطة تتأكد بيها', 'Describe a case, then test hypotheses with a plan'],
     'n.assistant': ['المساعد الذكي', '', 'Assistant'], 'n.assistant.s': ['المساعد', '', 'Assistant'], 'n.assistant.d': ['اسأله عن بحثك، أو دعه يعمل معك خطوة بخطوة', 'اسأله عن بحثك، أو خلّيه يشتغل معاك خطوة خطوة', 'Ask about your research, or work through it step by step'],
     'n.exams': ['صانع الامتحانات', '', 'Exam studio'], 'n.exams.s': ['الامتحانات', '', 'Exams'], 'n.exams.d': ['جدول مواصفات، وصعوبة مضبوطة، ونسخ متكافئة، وتحليل للفقرات', 'جدول مواصفات، وصعوبة مظبوطة، ونسخ متكافئة، وتحليل للفقرات', 'Blueprints, controlled difficulty, parallel versions and item analysis'],
+    'n.schools': ['المدارس والجامعات', '', 'Schools and universities'], 'n.schools.s': ['المدارس', '', 'Schools'], 'n.schools.d': ['الجدول والاحتياطي والإشراف والحضور، على جهاز المدرسة', 'الجدول والاحتياطي والإشراف والحضور، على جهاز المدرسة', 'Timetable, cover, duties and attendance, on the school’s own device'],
     'n.account': ['حسابي', '', 'My account'], 'n.admin': ['لوحة الإدارة', '', 'Administration'], 'n.admin.s': ['الإدارة', '', 'Admin'],
     'n.careers': ['التوجيه المهني وملف الإنجاز', 'التوجيه المهني والبورتفوليو', 'Career guidance and portfolio'], 'n.careers.d': ['ميولك ومساراتك وملف إنجازاتك', 'ميولك، مساراتك، وملف إنجازاتك', 'Your interests, paths and record of work'],
 
@@ -42,6 +43,8 @@
     'role.specialist.say': ['تتابع حالات أو أطفالًا، وتريد أنشطة وخطط متابعة قائمة على أساس علمي.', 'بتتابع حالات أو أطفال، وعاوز أنشطة وخطط متابعة مبنية على أساس علمي.', 'Following cases or children, with activities and follow-up plans grounded in evidence.'],
     'role.parent.say': ['تريد ألعاب تفكير قصيرة تلعبها مع طفلك (من الصف الأول إلى السادس الابتدائي)، وترى ماذا لعب.', 'عاوز ألعاب تفكير قصيرة تلعبها مع ابنك أو بنتك (من أولى لسادسة ابتدائي)، وتشوف لعب إيه.', 'Short thinking games to play with your child (grades 1 to 6), and a view of what they played.'],
     'role.teacher.say': ['تُعدّ امتحانات مدرسية أو جامعية، وتريد جدول مواصفات وصعوبة مضبوطة ونسخًا متكافئة وتحليلًا للنتائج.', 'بتعمل امتحانات في مدرسة أو جامعة، وعاوز جدول مواصفات وصعوبة مظبوطة ونسخ متكافئة وتحليل للنتايج.', 'Setting school or university exams, with a blueprint, controlled difficulty, parallel versions and analysis of results.'],
+    'role.school': ['إدارة مدرسة أو كلية', '', 'School or faculty office'],
+    'role.school.say': ['مدير أو وكيل أو مسؤول جدول: الجدول والاحتياطي والإشراف والحضور، وكلها على جهاز المدرسة فقط.', 'مدير أو وكيل أو مسؤول جدول: الجدول والاحتياطي والإشراف والحضور، وكله على جهاز المدرسة بس.', 'Principal, deputy or timetable officer: timetable, cover, duties and attendance, all kept on the school’s own device.'],
     'role.current': ['اختيارك الحالي', '', 'Your current choice'],
 
     /* rail chips */
@@ -123,6 +126,9 @@
     'h.first.t': ['ابدأ مشروعك <em>البحثي الأول</em>', '', 'Start your <em>first research project</em>'],
     'h.teacher.t': ['امتحانك <em>على مقاس ما درّسته</em>', 'امتحانك <em>على مقاس اللي درّسته</em>', 'An exam <em>shaped by what you taught</em>'],
     'h.teacher.lead': ['ابدأ بجدول المواصفات، أو الصق امتحانات سابقة لتبني امتحانًا تدريبيًا على النمط نفسه.', 'ابدأ بجدول المواصفات، أو الصق امتحانات قديمة وابني امتحان تدريبي على نفس النمط.', 'Start from a table of specifications, or paste past papers to build a practice exam on the same pattern.'],
+    'h.school.t': ['ديوان المدرسة <em>على جهاز واحد</em>', 'ديوان المدرسة <em>على جهاز واحد</em>', 'The school office <em>on one device</em>'],
+    'h.school.lead': ['اكتب اسم مدرستك، وأضف المعلمين والطلبة، وابنِ الجدول، ونظّم الاحتياطي والحضور. كل ذلك محفوظ في هذا المتصفح فقط.', 'اكتب اسم مدرستك، وضيف المدرسين والطلبة، واعمل الجدول، ونظّم الاحتياطي والحضور. كله محفوظ في المتصفح ده بس.', 'Write your school’s name, add staff and students, build the timetable, and organise cover and attendance. Everything stays in this browser.'],
+    'h.school.tile': ['الجدول، والاحتياطي، والحضور', '', 'Timetable, cover and attendance'], 'h.school.go': ['افتح ديوان المدرسة', '', 'Open the school office'],
     'h.teacher.none': ['لا امتحانات بعد', 'لسه مفيش امتحانات', 'No exams yet'], 'h.teacher.has': ['امتحاناتك: {n}', '', 'Your exams: {n}'], 'h.teacher.bank': ['في بنكك {n} سؤالًا بإحصاءات حقيقية', 'في بنكك {n} سؤال بإحصاءات حقيقية', '{n} questions with real statistics in your bank'], 'h.teacher.go': ['افتح صانع الامتحانات', '', 'Open the exam studio'],
     'h.first.lead': ['سنمضي معك خطوة بخطوة، من السؤال إلى خطة التحليل.', 'هنمشي معاك خطوة خطوة، من السؤال لخطة التحليل.', 'We will go step by step with you, from the question to the analysis plan.'],
     'h.signup.t': ['أكمل <em>تسجيلك</em>', 'كمّل <em>تسجيلك</em>', 'Finish <em>signing up</em>'],
