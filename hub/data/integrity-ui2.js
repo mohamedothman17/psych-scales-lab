@@ -54,7 +54,7 @@
       return '<rect class="minteg-bar-r" x="' + x + '" y="' + y + '" width="22" height="' + Math.max(h, p[1] ? 2 : 0) + '" rx="3"/><text class="minteg-bar-n" x="' + (x + 11) + '" y="' + (y - 5) + '" text-anchor="middle">' + p[1] + '</text><text class="minteg-bar-x" x="' + (x + 11) + '" y="113" text-anchor="middle">' + esc(p[0]) + '</text>';
     }).join('');
     var sum = pairs.map(function (p) { return p[0] + ': ' + p[1]; }).join('، ');
-    return '<figure class="minteg-chart ' + (cls || '') + '"><svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + esc(label + ' — ' + sum) + '"><line class="minteg-bar-base" x1="4" x2="' + (W - 4) + '" y1="96.5" y2="96.5"/>' + g + '</svg><figcaption>' + esc(label) + '</figcaption></figure>';
+    return '<figure class="minteg-chart ' + (cls || '') + '"><svg dir="ltr" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + esc(label + ' — ' + sum) + '"><line class="minteg-bar-base" x1="4" x2="' + (W - 4) + '" y1="96.5" y2="96.5"/>' + g + '</svg><figcaption>' + esc(label) + '</figcaption></figure>';
   }
   function countsBars(counts, lo, hi, items, label) {
     var keys = [], step = 1 / (items || 1);
@@ -188,7 +188,7 @@
     }
     var x = r.exact;
     if (x && x.status !== 'error' && !(x.status === 'impossible' && x.reason === 'grim')) {
-      if (x.status === 'possible') C.push(sig({ st: 'ok', title: t('fk.x.t'), result: tr('fk.x.ok', { n: o.n, m: num(x.mean, dM + 1), sd: num(x.sd, dS + 1) }), extra: countsBars(x.witness, o.lo, o.hi, o.items, T('fk.chart', { i: '·' })), how: T('fk.x.how'), cite: CITE.bounds }));
+      if (x.status === 'possible') C.push(sig({ st: 'ok', title: t('fk.x.t'), result: tr('fk.x.ok', { n: o.n, m: num(x.mean, dM + 1), sd: num(x.sd, dS + 1) }), extra: '<div class="minteg-fk-sprite">' + countsBars(x.witness, o.lo, o.hi, o.items, T('fk.chart', { i: '·' })) + '</div>', how: T('fk.x.how'), cite: CITE.bounds }));
       else if (x.status === 'impossible') C.push(sig({ st: 'flag', title: t('fk.x.t'), result: tr('fk.x.bad', { n: o.n }), inn: list('fk.gm.inn').concat(list('fk.b.inn').slice(0, 1)), how: T('fk.x.how'), cite: CITE.bounds }));
       else C.push(sig({ st: 'na', title: t('fk.x.t'), result: tr('fk.x.unk'), how: T('fk.x.how'), cite: CITE.bounds }));
     }
@@ -234,7 +234,7 @@
         '<div class="minteg-tablewrap"><table class="minteg-fk-tab"><thead><tr><th scope="col">' + t('fk.col') + '</th><th scope="col">' + t('fk.role') + '</th><th scope="col">' + t('fk.vals') + '</th></tr></thead><tbody>' +
         Tb.cols.map(function (c, i) {
           return '<tr><th scope="row" dir="auto">' + esc(c.name) + '</th><td><label class="sr" for="fk-r' + i + '">' + t('fk.role') + ': ' + esc(c.name) + '</label><select id="fk-r' + i + '" data-role="' + i + '">' + ROLES.map(function (r) { return '<option value="' + r + '"' + (st.roles[i] === r ? ' selected' : '') + '>' + t('fk.role.' + r) + '</option>'; }).join('') + '</select></td>' +
-            '<td class="num" dir="ltr">' + (c.num ? esc(num(c.min, c.dec)) + ' … ' + esc(num(c.max, c.dec)) + ' · ' + c.distinct : c.distinct) + '</td></tr>';
+            '<td class="minteg-fk-vals">' + (c.num ? bdi(num(c.min, c.dec) + ' – ' + num(c.max, c.dec)) + ' ' : '') + '<span class="muted small">' + t('fk.distinct', { n: c.distinct }) + '</span></td></tr>';
         }).join('') + '</tbody></table></div>' +
         '<div class="minteg-fk-grid is-3">' + field('fk-xlo', T('fk.lo'), st.lo, { int: true }) + field('fk-xhi', T('fk.hi'), st.hi, { int: true }) + '<p class="minteg-fk-go"><button class="btn primary" type="button" id="fk-xrun">' + t('fk.data.run') + '</button></p></div><p class="err" id="fk-x-err2" role="alert"></p></div>' +
         '<ol class="minteg-sigs" id="fk-x-out" aria-live="polite">' + (st.res ? dataCards(st) : '') + '</ol>';
@@ -263,7 +263,7 @@
         extra: R.dup.groups.length ? '<ul class="minteg-fk-rows">' + R.dup.groups.slice(0, 20).map(function (g) { return '<li>' + t('rows') + ': ' + rowsList(g) + '</li>'; }).join('') + '</ul>' : '', inn: list('fk.dup.inn'), how: T('fk.dup.how'), cite: CITE.dup }));
     }
     if (R.near.ran) {
-      var pct = Math.round(R.near.thr * 100), hist = R.near.hist, labels = ['<50%', '50–69%', '70–84%', '85–94%', '95–99%', '100%'];
+      var pct = Math.round(R.near.thr * 100), hist = R.near.hist, labels = ['<50', '50+', '70+', '85+', '95+', '100'];
       C.push(sig({ st: R.near.total ? 'flag' : 'ok', title: t('fk.near.t'), result: (R.near.total ? tr('fk.near.bad', { p: R.near.total, t: pct, m: R.near.of }) : tr('fk.near.ok', { t: pct, m: R.near.of })) + (R.near.at85 ? ' ' + tr('fk.near.85', { n: R.near.at85 }) : ''),
         extra: (R.near.pairs.length ? '<ul class="minteg-fk-rows">' + R.near.pairs.slice(0, 15).map(function (p) { return '<li>' + bdi(p.a + ' ↔ ' + p.b) + ' · ' + bdi(p.same + '/' + p.of) + '</li>'; }).join('') + '</ul>' : '') + bars(labels.map(function (l, i) { return [l, hist[i]]; }), T('fk.near.hist'), 'is-wide'),
         caution: T('fk.near.caution'), inn: list('fk.dup.inn'), how: T('fk.near.how'), cite: CITE.dup }));
@@ -431,10 +431,15 @@
     return '<div class="minteg-or-src is-oa"><p class="minteg-or-srct" dir="auto">' + esc(c.title || '') + '</p><p class="small muted" dir="auto">' + esc([who, c.year, c.venue].filter(Boolean).join(' · ')) + '</p>' +
       '<p class="small">' + (c.retracted ? '<span class="minteg-vs vs-bad">' + t('or.src.retracted') + '</span> ' : '') + t(c.text && c.text.kind === 'abstract' ? 'or.src.abstract' : 'or.src.title') + (c.url ? ' · <a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + t('or.src.open') + '</a>' : '') + (c.doi ? ' · <a href="' + esc(c.doi) + '" target="_blank" rel="noopener noreferrer" dir="ltr">' + esc(c.doi.replace('https://doi.org/', 'doi:')) + '</a>' : '') + '</p></div>';
   }
+  /* the passage with highlights and a little context, never past its own line (paragraph) */
   function marked(text, s, e, spans, pad) {
-    var a = Math.max(0, s - pad), b = Math.min(text.length, e + pad), out = a > 0 ? '…' : '', at = a;
+    var ls = text.lastIndexOf('\n', s - 1) + 1, le = text.indexOf('\n', e); if (le < 0) le = text.length;
+    var a = Math.max(ls, s - pad), b = Math.min(le, e + pad);
+    while (a > ls && /\S/.test(text[a - 1])) a--;
+    while (b < le && /\S/.test(text[b])) b++;
+    var out = a > ls ? '…' : '', at = a;
     spans.filter(function (x) { return x[1] > a && x[0] < b; }).sort(function (x, y) { return x[0] - y[0]; }).forEach(function (x) { var x0 = Math.max(x[0], at), x1 = Math.min(x[1], b); if (x1 <= x0) return; out += esc(text.slice(at, x0)) + '<mark>' + esc(text.slice(x0, x1)) + '</mark>'; at = x1; });
-    return out + esc(text.slice(at, b)) + (b < text.length ? '…' : '');
+    return out + esc(text.slice(at, b)) + (b < le ? '…' : '');
   }
   function passage(st, m) {
     var D = st.D, st2 = srcText(st, m), ev = [];
@@ -461,7 +466,7 @@
     var rep = st.report, cats = O().ORDER, by = {}, cov = coverage(rep, st);
     rep.matches.forEach(function (m) { (by[m.category] = by[m.category] || []).push(m); });
     var ledger = cats.filter(function (c) { return c !== 'common' && rep.totals[c].passages; }).map(function (c) { return '<li class="c-' + c + (O().ACTION[c] ? ' is-act' : '') + '"><span class="minteg-or-dot" aria-hidden="true"></span><a href="#or-g-' + c + '" data-jump="or-g-' + c + '">' + t('or.cat.' + c) + '</a><span class="num">' + t('or.words', { n: rep.totals[c].words }) + '</span><span class="num muted">' + t('or.passages', { n: rep.totals[c].passages }) + '</span></li>'; }).join('');
-    var groups = cats.filter(function (c) { return c !== 'common' && by[c]; }).map(function (c) { return '<section class="minteg-or-g" id="or-g-' + c + '" aria-labelledby="or-gh-' + c + '"><h3 id="or-gh-' + c + '" class="c-' + c + '"><span class="minteg-or-dot" aria-hidden="true"></span>' + t('or.cat.' + c) + ' <span class="num muted">(' + by[c].length + ')</span></h3><ol class="minteg-or-ps">' + by[c].slice(0, 60).map(function (m) { return passage(st, m); }).join('') + '</ol></section>'; }).join('');
+    var groups = cats.filter(function (c) { return c !== 'common' && by[c]; }).map(function (c) { return '<section class="minteg-or-g" id="or-g-' + c + '" aria-labelledby="or-gh-' + c + '"><h3 id="or-gh-' + c + '" class="c-' + c + '"><span class="minteg-or-dot" aria-hidden="true"></span><span>' + t('or.cat.' + c) + ' <span class="num muted">(' + by[c].length + ')</span></span></h3><ol class="minteg-or-ps">' + by[c].slice(0, 60).map(function (m) { return passage(st, m); }).join('') + '</ol></section>'; }).join('');
     var common = by.common ? '<details class="minteg-or-common"><summary>' + t('or.show.common', { n: by.common.length }) + '</summary><ol class="minteg-or-ps">' + by.common.slice(0, 40).map(function (m) { return passage(st, m); }).join('') + '</ol></details>' : '';
     var errNote = st.err && st.err !== 'off' ? '<p class="minteg-or-warn" role="status">' + t('or.err.' + (st.err === 'time' || st.err === 'server' || st.err === 'bad' || st.err === 'shape' ? 'net' : st.err)) + '</p>' : '';
     return '<section class="minteg-or-rep" aria-labelledby="or-rep-h"><header class="minteg-or-rephead"><p class="minteg-eyebrow">' + t('or.print.h') + '</p><h2 id="or-rep-h" class="minteg-sec">' + t('or.rep.h') + '</h2><p class="small muted">' + X.rich(T('or.rep.when', { name: st.name, w: rep.words, at: stamp(rep.createdAt) })) + '</p></header>' + errNote +
@@ -476,7 +481,7 @@
   function saved() { var d = X.D(); if (!Array.isArray(d.orig)) d.orig = []; return d.orig; }
   function savedHTML() {
     var s = saved(); if (!s.length) return '';
-    return '<section class="minteg-or-saved minteg-noprint" aria-labelledby="or-sv-h"><h2 id="or-sv-h" class="minteg-sec">' + t('or.saved.h') + '</h2><ul>' + s.map(function (r, i) {
+    return '<section class="minteg-or-saved minteg-noprint" aria-labelledby="or-sv-h"><h2 id="or-sv-h" class="minteg-or-h">' + t('or.saved.h') + '</h2><ul>' + s.map(function (r, i) {
       return '<li><span dir="auto">' + esc(r.name) + '</span><span class="muted small">' + bdi(stamp(r.at)) + ' · ' + X.rich(T('or.action', { n: r.actionWords })) + (r.passages ? ' · ' + bdi(String(r.passages.length)) : '') + '</span><button type="button" class="btn ghost" data-orsv="' + i + '">' + t('or.saved.rm') + '</button></li>';
     }).join('') + '</ul></section>';
   }
@@ -501,9 +506,9 @@
     $$('[data-jump]', main).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); var el = document.getElementById(a.getAttribute('data-jump')); if (el) { el.scrollIntoView({ block: 'start' }); var h = $('h3', el); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } }); });
   }
 
-  /* home: the two cards (text in MSA on the Arabic-only home when the interface is English) */
+  /* home: the two cards that lead here */
   function homeCards() {
-    function hT(k) { return H.rtl() ? T(k) : (window.HubIntegrityText && window.HubIntegrityText[k] ? window.HubIntegrityText[k][0] : T(k)); }
+    var hT = T;
     return '<section class="minteg-deep" aria-labelledby="mi-deep-h"><div class="minteg-deep-head"><h2 id="mi-deep-h" class="minteg-sec">' + esc(hT('home.h')) + '</h2><p class="muted">' + esc(hT('home.lead')) + '</p></div><div class="minteg-deep-grid">' +
       ['fake', 'orig'].map(function (k) { return '<a class="minteg-deep-card is-' + k + '" href="#integrity/' + k + '"><span class="minteg-deep-art">' + ART[k] + '</span><strong>' + esc(hT('home.' + k + '.t')) + '</strong><span class="minteg-deep-s">' + esc(hT('home.' + k + '.s')) + '</span><span class="minteg-deep-f" dir="auto">' + esc(hT('home.' + k + '.f')) + '</span></a>'; }).join('') + '</div></section>';
   }

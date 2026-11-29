@@ -467,8 +467,8 @@ a.minteg-ck-a:hover .minteg-ck-t{text-decoration:underline;text-decoration-thick
 .minteg-fk-sprite .minteg-chart{flex:1 1 180px;max-width:260px}
 
 /* bar charts */
-.minteg-chart{margin:10px 0 4px;max-width:340px}
-.minteg-chart.is-wide{max-width:420px}
+.minteg-chart{margin:10px 0 4px;max-width:250px}
+.minteg-chart.is-wide{max-width:300px}
 .minteg-chart svg{display:block;width:100%;height:auto;overflow:visible}
 .minteg-chart figcaption{font-size:.82rem;color:var(--ink-3);margin-top:2px}
 .minteg-bar-r{fill:var(--brand)}
@@ -488,7 +488,8 @@ a.minteg-ck-a:hover .minteg-ck-t{text-decoration:underline;text-decoration-thick
 .minteg-fk-tab th,.minteg-fk-tab td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
 .minteg-fk-tab thead th{font-size:.85rem;color:var(--ink-3);font-weight:700}
 .minteg-fk-tab tbody th{font-weight:600;max-width:16ch;overflow-wrap:anywhere}
-.minteg-fk-tab select{min-width:11rem;margin:0}
+.minteg-fk-tab select{width:auto;min-width:11rem;max-width:22rem;margin:0}
+.minteg-fk-vals{white-space:nowrap}
 .minteg-fk-rows{margin:6px 0;padding-inline-start:20px;font-size:.94rem;line-height:1.8}
 .minteg-fk-ev{margin:4px 0 6px;padding-inline-start:20px;line-height:1.75;color:var(--ink-2);overflow-wrap:anywhere}
 
@@ -529,7 +530,7 @@ a.minteg-ck-a:hover .minteg-ck-t{text-decoration:underline;text-decoration-thick
 .minteg-or-files li>span:first-child{overflow-wrap:anywhere;font-weight:600}
 .minteg-or-add{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:6px}
 .minteg-or-add .minteg-fk-f{flex:1 1 200px;margin-top:8px}
-.minteg-or-send{display:flex;gap:10px;align-items:flex-start;margin:14px 0 6px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:600;line-height:1.75}
+.minteg-or-send{display:flex;gap:10px;align-items:flex-start;margin:14px 0 6px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:500;line-height:1.75}
 .minteg-or-send .ic{flex:none;margin-top:.3em;color:var(--gold-ink)}
 .minteg-or-q ol{margin:4px 0 8px;padding-inline-start:22px;display:grid;gap:6px;font-size:.93rem}
 .minteg-or-q q{overflow-wrap:anywhere}
@@ -555,7 +556,7 @@ a.minteg-ck-a:hover .minteg-ck-t{text-decoration:underline;text-decoration-thick
 .c-own .minteg-or-dot{border-color:var(--ink-3)}
 .minteg-or-none{margin:0;line-height:1.8;font-weight:600}
 .minteg-or-g{margin:0 0 28px;scroll-margin-top:24px}
-.minteg-or-g h3{display:flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:700;margin:0 0 10px}
+.minteg-or-g h3{display:flex;align-items:baseline;gap:10px;font-size:1.2rem;font-weight:700;margin:0 0 10px}
 .minteg-or-ps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .minteg-or-p{padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--brand);border-radius:18px 18px 18px 6px}
 .minteg-or-p.c-uncited,.minteg-or-p.c-quoted_uncited,.minteg-or-p.c-cited_unquoted,.minteg-or-p.c-para{border-inline-start-color:var(--accent)}
