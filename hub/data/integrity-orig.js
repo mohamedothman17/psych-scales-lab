@@ -246,7 +246,7 @@
   /* -> { queries: [{ id, mode: 'phrase'|'keywords'|'semantic', text, words, from: [s, e], si }], sent, share, skipped } */
   function plan(D, o) {
     o = o || {};
-    var maxShare = o.share || PARAMS.share, words = D.words || 1, nPhrase = Math.min(o.maxPhrase || 24, Math.max(1, Math.ceil(words / 150))), nKw = Math.min(o.maxKw || 8, Math.max(1, Math.ceil(words / 400)));
+    var maxShare = o.share || PARAMS.share, words = D.words || 1, nPhrase = Math.min(o.maxPhrase || 24, Math.max(3, Math.ceil(words / 150))), nKw = Math.min(o.maxKw || 8, Math.max(1, Math.ceil(words / 400)));
     var skipped = { refs: 0, formula: 0, short: 0, quoted: 0, boiler: 0, repeat: 0 }, cand = [], sdf = {}, seenText = {};
     /* in how many sentences each stem occurs: words repeated all over the document say little about a source */
     D.sentToks.forEach(function (idx) { var u = {}; idx.forEach(function (i) { u[D.toks[i].s] = 1; }); Object.keys(u).forEach(function (k) { sdf[k] = (sdf[k] || 0) + 1; }); });
@@ -261,7 +261,7 @@
       var stems = idx.map(function (i) { return D.toks[i].s; });
       var boiler = boilerHit(stems); if (boiler && cont.length < 10) { skipped.boiler++; return; }
       var key = stems.join(' '); if (seenText[key]) { skipped.repeat++; return; } seenText[key] = 1;
-      var score = cont.reduce(function (a, i) { return a + Math.min(9, D.toks[i].s.length) / (1 + Math.log(sdf[D.toks[i].s] || 1)); }, 0) / Math.sqrt(idx.length) + (cited ? 0 : 3) - (boiler ? 6 : 0);
+      var score = cont.reduce(function (a, i) { return a + Math.min(9, D.toks[i].s.length) / (1 + Math.log(sdf[D.toks[i].s] || 1)); }, 0) / Math.sqrt(idx.length) + (cited ? 0 : 3) - (boiler ? 2 : 0);
       cand.push({ si: si, idx: idx, cont: cont, score: score });
     });
     cand.sort(function (a, b) { return b.score - a.score; });

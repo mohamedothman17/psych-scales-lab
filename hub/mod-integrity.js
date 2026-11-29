@@ -3,11 +3,12 @@
    innocent explanations and a suggested action. No combined score, no verdict, no AI-writing detector.
    Files are read inside the browser and never uploaded; the only outside request is OpenAlex, on request.
    Routes: #integrity, #integrity/doc, #integrity/m/<text|file|refs|stats|sim>, #integrity/auth[/diff|notes|disclose],
-   #integrity/report/<summary|module>, #integrity/bench. Logic lives in data/integrity-*.js. */
+   #integrity/report/<summary|module>, #integrity/bench, and the two screens drawn by data/integrity-ui2.js:
+   #integrity/fake[/data|/refs] («كاشف التزييف») and #integrity/orig (originality pre-check). Logic lives in data/integrity-*.js. */
 (function () {
   'use strict';
   var H = window.Hub, esc = H.esc, $ = H.$, $$ = H.$$, I = null;
-  var DEPS = ['data/integrity-core.js', 'data/integrity-text.js', 'data/integrity-docx.js', 'data/integrity-pdf.js', 'data/integrity-refs.js', 'data/integrity-stats.js', 'data/integrity-sim.js', 'data/integrity-auth.js'];
+  var DEPS = ['data/integrity-core.js', 'data/integrity-text.js', 'data/integrity-docx.js', 'data/integrity-pdf.js', 'data/integrity-refs.js', 'data/integrity-stats.js', 'data/integrity-orig.js', 'data/integrity-sim.js', 'data/integrity-auth.js', 'data/integrity-i18n.js', 'data/integrity-ui2.js'];
   var ORDER = ['text', 'file', 'refs', 'stats', 'sim'];
   var LOOK = { text: 'violet', file: 'coral', refs: 'sun', stats: 'mint', sim: 'lilac' };
   var SAY = {
@@ -34,6 +35,8 @@
   }
   var fflateP = null, pdfP = null;
   function needFflate() { if (window.fflate) return Promise.resolve(window.fflate); if (!fflateP) fflateP = script('vendor-integrity/fflate.min.js').then(function () { if (!window.fflate) { fflateP = null; throw code('noscript'); } return window.fflate; }); return fflateP; }
+  var fakeP = null;
+  function needFake() { if (I.fake) return Promise.resolve(true); if (!fakeP) fakeP = script('data/integrity-fake.js').then(function (ok) { if (!ok || !I.fake) { fakeP = null; return false; } return true; }); return fakeP; }
   function needPdf() { if (window.HubPdfjs) return Promise.resolve(window.HubPdfjs); if (!pdfP) pdfP = script('data/integrity-pdfboot.js', 'module').then(function () { if (!window.HubPdfjs) { pdfP = null; throw code('noscript'); } return window.HubPdfjs; }); return pdfP; }
   function code(c) { var e = new Error(c); e.code = c; return e; }
 
@@ -213,7 +216,7 @@
         }).join('') +
         '<li class="minteg-ck minteg-ck-auth"><a class="minteg-ck-a" href="#integrity/auth"><span class="minteg-ck-art">' + ART.auth + '</span><strong class="minteg-ck-t">سجل كتابتك والإفصاح</strong>' +
           '<span class="minteg-ck-s">احفظ نسخ حقيقية من شغلك بتواريخها، قارن بينها كلمة بكلمة، واكتب إفصاح جاهز عن الأدوات اللي استخدمتها.</span><span class="minteg-ck-f">افتح السجل</span></a></li>' +
-      '</ol></section>' +
+      '</ol></section>' + I.ui2.homeCards() +
       '<section class="minteg-why" aria-labelledby="mi-why-h"><h2 id="mi-why-h">ليه مفيش هنا كاشف «مكتوب بالذكاء الاصطناعي»؟</h2>' +
         '<p>لأن الكواشف دي مش موثوقة: بتغلط في الاتجاهين، واتنشر إنها بتظلم اللي بيكتبوا بلغة مش لغتهم الأم أكتر من غيرهم، ومفيش كاشف منها اتثبتت دقته على النص العربي. رقم زي «70% ذكاء اصطناعي» ممكن يأذي باحث بريء من غير أي دليل. فبدل التخمين ده بنديك حاجتين تنفعك فعلاً: سجل لنسخ كتابتك بتواريخها الحقيقية تقدر تورّيه لمشرفك، ونص إفصاح جاهز بالعربي والإنجليزي عن الأدوات اللي استخدمتها وفي إيه.</p>' +
         '<p class="row"><a class="btn" href="#integrity/auth">افتح سجل الكتابة</a><a class="btn ghost" href="#integrity/auth/disclose">اكتب الإفصاح</a></p></section>' +
@@ -476,9 +479,11 @@
     var vb = $('#mi-verify', box); if (vb) vb.addEventListener('click', function () { verifyAll(main); });
     var sb = $('#mi-vstop', box); if (sb) sb.addEventListener('click', function () { ses.vr.stop = true; });
   }
-  function verifyAll(main) {
+  /* redraw: what to draw when the run ends (the references check by default); tick(n, of): progress while it runs */
+  function verifyAll(main, redraw, tick) {
     if (ses.vr.on) return;
-    if (navigator.onLine === false) { ses.vr.err = I.refs.ERR.net; modView(main, 'refs'); return; }
+    redraw = redraw || function () { modView(main, 'refs'); };
+    if (navigator.onLine === false) { ses.vr.err = I.refs.ERR.net; redraw(); return; }
     var refs = ses.M.refs.slice(0, 120), key = (H.data('explore') || {}).key || '';
     ses.vr = { on: true, n: 0, of: refs.length, err: '', stop: false, done: '' };
     var at = location.hash;
@@ -486,7 +491,7 @@
     var cache = { get: function (k) { return mem[k]; }, set: function (k, v) { mem[k] = v; DB.put('oa', k, v); } };
     refs.forEach(function (r) { keys = keys.concat(I.refs.cacheKeys(r)); });
     Promise.all(keys.map(function (k) { return DB.get('oa', k).then(function (v) { if (v) mem[k] = v; }); })).then(function () {
-      if (location.hash === at) modView(main, 'refs');
+      if (location.hash === at) redraw();
       var i = 0;
       function wait() { return new Promise(function (res) { setTimeout(res, 220); }); }
       function next() {
@@ -497,6 +502,7 @@
           if (v.status === 'error') { ses.vr.err = I.refs.ERR[v.err] || I.refs.ERR.net; return end(); }
           ses.V[r.i] = v; ses.vr.n = i;
           var s = $('#mi-vstat'); if (s && location.hash === at) s.textContent = 'بنتحقق: ' + i + ' من ' + refs.length;
+          if (tick && location.hash === at) tick(i, refs.length);
           next();
         });
       }
@@ -505,7 +511,7 @@
         if (!ses.vr.err) ses.vr.done = 'خلص التحقق من ' + pl(ses.vr.n, 'مرجع واحد', 'مرجعين', 'مراجع', 'مرجع') + (ses.vr.stop ? ' (وقفته قبل الآخر)' : '') + '.';
         ses.res.refs.findings = I.refs.findings(ses.doc, ses.M).concat(I.refs.verifyFindings(ses.doc, ses.M, ses.V));
         saveRec();
-        if (location.hash === at) modView(main, 'refs');
+        if (location.hash === at) redraw();
       }
       next();
     });
@@ -782,6 +788,12 @@
     }).catch(function () { $('#mi-bench', main).textContent = 'ملف نتايج معمل القياس مش موجود أو مقدرناش نقراه.'; });
   }
 
+  /* What data/integrity-ui2.js may use: this section's session, storage, file readers and drawing helpers. */
+  function host() {
+    return { ses: ses, DB: DB, D: D, needFflate: needFflate, decodeText: decodeText, readSource: readSource, simRun: simRun, verifyAll: verifyAll, saveRec: saveRec,
+      shell: shell, crumb: crumb, ic: ic, rich: rich, vis: vis, nf: nf, download: download, copy: copy, ART: ART, errText: function (e) { return ERRS[e && e.code] || ERRS.pdf; } };
+  }
+
   /* ================= router ================= */
   H.register('integrity', function (main, a, b) {
     main.innerHTML = '<header class="head"><h1>فحص قبل التسليم</h1><p class="lead" role="status">جارٍ التحميل…</p></header>';
@@ -796,6 +808,8 @@
         else if (a === 'auth') authView(main, b);
         else if (a === 'report') reportView(main, b || 'summary');
         else if (a === 'bench') benchView(main);
+        else if (a === 'orig') I.ui2.orig(main, b, host());
+        else if (a === 'fake') { main.innerHTML = '<header class="head"><h1>' + esc(H.t('ig.fk.kicker')) + '</h1><p class="lead" role="status">' + esc(H.t('ig.loading')) + '</p></header>'; return needFake().then(function (ok) { if (location.hash !== at) return; if (ok) I.ui2.fake(main, b, host()); else main.innerHTML = '<header class="head"><h1>' + esc(H.t('ig.fk.kicker')) + '</h1><p class="lead">ملفات الفحص ما اتحمّلتش. جرّب تاني بعد شوية.</p></header>'; if (window.HubMotion && window.HubMotion.after) window.HubMotion.after(main, 'integrity'); }); }
         else home(main);
         if (window.HubMotion && window.HubMotion.after) window.HubMotion.after(main, 'integrity');
       });
