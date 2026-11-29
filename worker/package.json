@@ -1,6 +1,6 @@
 {
-  "name": "malaka-assistant",
+  "name": "osom-assistant",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test test/*.test.mjs", "deploy": "wrangler deploy", "sync-prompt": "node sync-prompt.mjs" }
+  "scripts": { "test": "node --test test/*.test.mjs", "deploy": "wrangler deploy", "sync": "node sync-prompt.mjs", "eval-public": "node eval/run-public.mjs" }
 }

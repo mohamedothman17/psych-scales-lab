@@ -6,7 +6,7 @@
   'use strict';
   var H = window.Hub; if (!H) return;
   var esc = H.esc, $ = H.$, $$ = H.$$, ic = H.ic, C = null;
-  var KEY_STORE = 'hub-assistant-key', DEPS = ['data/assistant-config.js', 'data/assistant-kb.js', 'data/assistant-prompt.js', 'data/assistant-core.js'];
+  var KEY_STORE = 'hub-assistant-key', DEPS = ['data/assistant-config.js', 'data/assistant-kb.js', 'data/assistant-prompt.js', 'data/assistant-check.js', 'data/assistant-core.js'];
   var loading = null, ui = null, sheet = null, busy = false, abort = null, waiting = null, blockedAt = 0;
   document.addEventListener('securitypolicyviolation', function (e) { if (/connect-src/.test(e.violatedDirective || e.effectiveDirective || '')) blockedAt = Date.now(); });
 
@@ -59,7 +59,7 @@
     if (m === 'byok') return 'نموذج ذكاء اصطناعي: ' + C.byok[c.provider].label + ' (مفتاحك)';
     return 'بدون اتصال: قواعد وبحث';
   }
-  var PROVIDERS = { 'workers-ai': 'Workers AI', gemini: 'Gemini', claude: 'Claude', safety: 'خادم المنصة' };
+  var PROVIDERS = { 'workers-ai': 'Workers AI', gemini: 'Gemini', claude: 'Claude', openrouter: 'OpenRouter', groq: 'Groq', cerebras: 'Cerebras', deepseek: 'DeepSeek', zai: 'GLM', moonshot: 'Kimi', qwen: 'Qwen', safety: 'خادم المنصة' };
 
   /* ---------- drawing ---------- */
   function sigil(cls) {
@@ -73,7 +73,7 @@
   var STOP = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="5.500" y="5.500" width="9" height="9" rx="1.500"/></svg>';
 
   /* Text to safe HTML: escapes everything, keeps line breaks, **bold**, "- " lists, and isolates Latin/number runs for bidi. */
-  var TEL = /^(16328|08008880700|16000|123|122)$/;
+  var TEL = /^(16328|16000|123|122)$/;
   function inline(s, care) {
     var out = '', re = /\*\*([^*]+)\*\*|([A-Za-zηχα²][A-Za-z0-9ηχα²_\-]*(?:[ ]?[(=<>≤≥+×,.:\/%][ ]?[A-Za-z0-9ηχα²_.\-()%]+)*)|(\d+(?:\.\d+)?%?)/g, last = 0, m;
     while ((m = re.exec(s))) {
@@ -133,7 +133,8 @@
     var el = root.firstChild, me = { root: el, page: !!opts.page, thread: $('.massistant-thread', el), input: $('.massistant-in', el), tab: '' };
     ui = me;
     el.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-act],[data-say],[data-go],[data-confirm],[data-tab],[data-rm],[data-copy]'); if (!b || !el.contains(b)) return;
+      var b = e.target.closest('[data-act],[data-say],[data-go],[data-confirm],[data-tab],[data-rm],[data-copy],[data-kb]'); if (!b || !el.contains(b)) return;
+      if (b.hasAttribute('data-kb')) return showKb(b.getAttribute('data-kb'));
       if (b.hasAttribute('data-say')) return send(b.getAttribute('data-say'));
       if (b.hasAttribute('data-go')) { var hsh = b.getAttribute('data-go'); if (sheet) closeSheet(); H.go(hsh); return; }
       if (b.hasAttribute('data-confirm')) return decide(b.getAttribute('data-id'), b.getAttribute('data-confirm') === 'yes');
@@ -189,6 +190,8 @@
     if (m.confirm) h += confirmHtml(m);
     if (m.links && m.links.length) h += '<p class="massistant-links">' + m.links.map(function (l) { return '<button type="button" class="btn" data-go="' + esc(l.hash) + '">' + esc(l.label) + ic('fwd') + '</button>'; }).join('') + '</p>';
     if (m.flags && m.flags.length) h += '<div class="massistant-flags"><p class="massistant-flags-t">راجع قبل ما تعتمد</p><ul>' + m.flags.map(function (f) { return '<li>' + inline(f) + '</li>'; }).join('') + '</ul></div>';
+    if (m.basis) h += '<p class="massistant-meta massistant-basis">' + ic('check') + 'مستند إلى قاعدة المعرفة في المنصة: «' + esc(m.basis.title) + '»</p>';
+    if (m.unsure) h += '<div class="massistant-unsure"><p><strong>مش متأكد</strong> إن الإجابة دي دقيقة: لا قاعدة المعرفة في المنصة أكّدتها ولا مراجعة تانية. راجعها مع مشرفك أو مرجع منهجي.</p>' + (m.kb && C.kbAnswer(m.kb) ? '<button type="button" class="btn" data-kb="' + esc(m.kb) + '">اعرض إجابة قاعدة المعرفة: «' + esc(C.kbAnswer(m.kb).title) + '»</button>' : '') + '</div>';
     if (m.checked) h += '<p class="massistant-meta">' + ic('check') + 'اتراجعت مراجعة تانية وملقتش ملاحظات. ده مش ضمان.</p>';
     if (last && m.chips && m.chips.length) h += '<p class="massistant-chips">' + m.chips.map(function (c) { return '<button type="button" data-say="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</p>';
     return h + '</div>';
@@ -269,6 +272,11 @@
       box.innerHTML = fmt(full, m.src === 'safety'); node.setAttribute('data-state', 'done'); scrollEnd(); if (done) done();
     })();
   }
+  /* The knowledge-base answer behind an uncertain model answer, shown on this device without any request. */
+  function showKb(id) {
+    var k = C.kbAnswer(id); if (!k || busy) return;
+    say({ r: 'a', t: k.text, basis: { id: k.id, title: k.title }, links: k.go ? [{ label: 'افتح: ' + (C.sections[k.go.slice(1)] || 'القسم'), hash: k.go }] : [], src: 'kb' });
+  }
   function fromReply(r) { return { r: 'a', t: r.text, chips: r.chips || [], links: r.links || [], src: r.src || '' }; }
   function fromTool(res) { return { r: 'a', t: res.say, links: res.link ? [res.link] : [], src: 'tool' }; }
 
@@ -315,8 +323,14 @@
     var d = D(), cfg = { mode: mode(), base: baseUrl(), key: getKey(), provider: d.cfg.provider, model: d.cfg.model, client: d.cfg.client, token: '' };
     var hist = d.msgs.filter(function (m) { return m.t && !m.err && m.src !== 'safety' && !m.confirm; }).slice(-12).map(function (m) { return { role: m.r === 'u' ? 'user' : 'assistant', content: m.t }; });
     if (ui && ui.context && hist.length) hist[hist.length - 1].content = '[السياق الحالي في المنصة: ' + ui.context + ']\n' + hist[hist.length - 1].content;
-    var hold = cfg.mode === 'worker' && d.cfg.redteam, live = null, buf = '', links = [];
+    /* Factual and statistical questions are grounded on the knowledge base first and cross-checked afterwards. */
+    var sci = C.science(text), ground = sci ? C.groundFor(text) : [];
+    cfg.ground = ground;
+    cfg.private = !!(ui && ui.context && /(حالة|حالات|طفل|أطفال|أولادي|ملاحظة|ABC|5Ps)/.test(ui.context));
+    var hold = cfg.mode === 'worker' && d.cfg.redteam, live = null, buf = '', links = [], timedOut = false;
     abort = window.AbortController ? new AbortController() : null;
+    /* A last safety net over the whole turn (several rounds and the review): never an endless «بيكتب». */
+    var hard = abort ? window.setTimeout(function () { timedOut = true; abort.abort(); }, C.limits().total * 2) : 0;
     setBusy(true); status(hold ? 'بيكتب، وبعدها هيراجع الإجابة…' : 'بيكتب…');
     function liveNode() {
       if (live || !ui) return live;
@@ -325,12 +339,14 @@
       ui.thread.insertAdjacentHTML('beforeend', '<div class="massistant-msg it" data-state="typing"><span class="massistant-who">مُحكَم</span><div class="massistant-text"></div></div>');
       return live = ui.thread.lastElementChild;
     }
+    function dropLive() { if (live) { live.remove(); live = null; } }
     var io = {
       delta: function (t) { buf += t; if (hold || !liveNode()) return; $('.massistant-text', live).textContent = buf; scrollEnd(true); },
+      reset: function () { buf = ''; if (live) $('.massistant-text', live).textContent = ''; status('بيجرّب نموذج تاني…'); },
       status: function () { status('بينفّذ جوه المنصة…'); },
       tool: function (name, res) { C.noteProject(res.project); if (res.link) links.push(res.link); drawSide(); },
       confirm: function (t, args) {
-        if (live) { live.remove(); live = null; }
+        dropLive();
         var lead = buf.trim(); buf = '';
         status('مستني تأكيدك');
         return new Promise(function (resolve) {
@@ -341,31 +357,43 @@
     };
     var tokenP = window.HubAuth && typeof window.HubAuth.idToken === 'function' ? Promise.resolve(window.HubAuth.idToken()).catch(function () { return ''; }) : Promise.resolve('');
     tokenP.then(function (tok) { cfg.token = typeof tok === 'string' ? tok : ''; return C.agent(cfg, hist, io, abort && abort.signal); }).then(function (out) {
-      var answer = (out.text || buf || '').trim() || 'النموذج مرجّعش رد. جرّب تاني.';
-      if (out.meta && out.meta.provider) { d.cfg.seen = out.meta.provider; drawBadge(); }
-      var flags = C.refFlags(answer), science = answer.length > 260 || /\d/.test(answer);
-      var check = hold && science ? (status('بيراجع الإجابة مراجعة تانية…'), C.redTeam(cfg, text, answer, abort && abort.signal)) : Promise.resolve(null);
+      var answer = (out.text || buf || '').trim() || 'النموذج مرجّعش رد. جرّب تاني.', by = (out.meta && out.meta.provider) || '';
+      if (by) { d.cfg.seen = by; drawBadge(); }
+      if (by === 'safety') { dropLive(); return say({ r: 'a', t: answer, src: 'safety' }); }
+      /* A known wrong claim is never shown as the answer: the knowledge-base entry (or a fixed safe text) replaces it. */
+      var cc = C.crossCheck(text, answer, ground);
+      if (cc.status === 'conflict' && (cc.entry || cc.say)) {
+        dropLive();
+        return say({ r: 'a', t: 'إجابة النموذج كان فيها نقطة غلط معروفة (' + cc.note + ')، فدي الإجابة من قاعدة المعرفة في المنصة بدلها:\n\n' + (cc.entry ? cc.entry.text : cc.say), basis: cc.entry ? { id: cc.entry.id, title: cc.entry.title } : null, links: links.slice(0, 3), src: 'kb-check' });
+      }
+      var flags = C.refFlags(answer).concat(C.numberFlags(text, answer, out.nums)), long = answer.length > 260 || /\d/.test(answer);
+      var check = hold && (sci || long) ? (status('بيراجع الإجابة مراجعة تانية…'), C.redTeam(cfg, text, answer, abort && abort.signal, { reference: ground[0] && ground[0].text, avoid: by, private: cfg.private })) : Promise.resolve(null);
       return check.then(function (issues) {
-        if (live) { live.remove(); live = null; }
-        say({ r: 'a', t: answer, links: links.slice(0, 3), flags: flags.concat(issues || []), checked: !!(issues && !issues.length && !flags.length), src: 'model' });
+        dropLive();
+        var toolBased = (out.usedTools || []).some(function (n) { return /^(sample_size|recommend_test|search_kb|search_theories)$/.test(n); });
+        var agreed = cc.status === 'agree' || !!(issues && !issues.length) || toolBased;
+        var m = { r: 'a', t: answer, links: links.slice(0, 3), flags: flags.concat(issues || []), checked: !!(issues && !issues.length && !flags.length), src: 'model' };
+        if (ground.length && agreed) m.basis = { id: ground[0].id, title: ground[0].title };
+        if (sci && !agreed) { m.unsure = true; if (ground.length) m.kb = ground[0].id; }
+        say(m);
       });
     }).catch(function (e) {
-      if (live) { live.remove(); live = null; }
+      dropLive();
       if (waiting) waiting = null;
-      if (e && e.name === 'AbortError') return say({ r: 'a', t: (buf.trim() ? buf.trim() + '\n\n' : '') + 'وقّفت الرد زي ما طلبت.', src: 'model' });
-      var code = e && e.code || 'unknown';
+      if (e && e.name === 'AbortError' && !timedOut) return say({ r: 'a', t: (buf.trim() ? buf.trim() + '\n\n' : '') + 'وقّفت الرد زي ما طلبت.', src: 'model' });
+      var code = timedOut ? 'timeout' : (e && e.code) || 'unknown';
       /* the browser reports a policy block just after the request fails, so look for it a moment later */
       return new Promise(function (res) { window.setTimeout(res, code === 'network' ? 80 : 0); }).then(function () {
         if (code === 'network' && Date.now() - blockedAt < 4000) code = 'blocked';
         say({ r: 'a', t: (C.errors[code] || C.errors.unknown) + '\n\nهجاوبك دلوقتي من الوضع بدون اتصال:', err: code, src: 'error' }, function () { offline(text); });
       });
-    }).then(function () { abort = null; setBusy(false); status(''); });
+    }).then(function () { window.clearTimeout(hard); abort = null; setBusy(false); status(''); });
   }
 
   /* ---------- export and clear ---------- */
   function exportChat() {
     var ms = D().msgs; if (!ms.length) return H.toast('مفيش محادثة لسه.');
-    var text = 'مُحكَم - محادثة من منصة OSMO\n' + H.today() + '\nالوضع: ' + modeLabel() + '\n\n' + ms.map(function (m) { return (m.r === 'u' ? 'إنت' : 'مُحكَم') + ':\n' + (m.t || '') + (m.confirm ? '\n[طلب تغيير: ' + m.confirm.tool + ' - ' + (m.confirm.state === 'done' ? 'اتنفّذ' : 'متنفّذش') + ']' : '') + (m.flags && m.flags.length ? '\n[للمراجعة: ' + m.flags.join(' | ') + ']' : ''); }).join('\n\n') + '\n\nتنبيه: المحادثة دي للمساعدة والشرح. مش تشخيص ولا بديل عن مشرفك أو متخصص.\n';
+    var text = 'مُحكَم - محادثة من منصة «أوسوم» (OSOM)\n' + H.today() + '\nالوضع: ' + modeLabel() + '\n\n' + ms.map(function (m) { return (m.r === 'u' ? 'إنت' : 'مُحكَم') + ':\n' + (m.t || '') + (m.confirm ? '\n[طلب تغيير: ' + m.confirm.tool + ' - ' + (m.confirm.state === 'done' ? 'اتنفّذ' : 'متنفّذش') + ']' : '') + (m.flags && m.flags.length ? '\n[للمراجعة: ' + m.flags.join(' | ') + ']' : ''); }).join('\n\n') + '\n\nتنبيه: المحادثة دي للمساعدة والشرح. مش تشخيص ولا بديل عن مشرفك أو متخصص.\n';
     try {
       var url = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/plain;charset=utf-8' })), a = document.createElement('a');
       a.href = url; a.download = 'instinct-' + H.today() + '.txt'; document.body.appendChild(a); a.click(); a.remove();

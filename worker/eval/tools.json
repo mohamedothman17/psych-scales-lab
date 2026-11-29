@@ -1,0 +1,304 @@
+[
+ {
+  "name": "get_state",
+  "description": "يقرا دور المستخدم وملفه ومشاريعه البحثية (العنوان، الأجزاء المكتملة، الخطوة الجاية، المتغيرات). لا يرجّع أسماء أطفال.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_project",
+  "description": "ينشئ مشروع بحثي جديد بعنوان. يتعرض على المستخدم للتأكيد قبل التنفيذ.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "title"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_project_field",
+  "description": "يكتب نص في خانة من خانات مشروع كمسودة يأكدها المستخدم. الخانات: title, problem, q, theory, lit, gap, h, tools, perm, pop, n, plan, irb, consent, sup, next, dnote. mode: replace أو append.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string"
+    },
+    "field": {
+     "type": "string",
+     "enum": [
+      "title",
+      "problem",
+      "q",
+      "theory",
+      "lit",
+      "gap",
+      "h",
+      "tools",
+      "perm",
+      "pop",
+      "n",
+      "plan",
+      "irb",
+      "consent",
+      "sup",
+      "next",
+      "dnote"
+     ]
+    },
+    "value": {
+     "type": "string"
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "replace",
+      "append"
+     ]
+    }
+   },
+   "required": [
+    "field",
+    "value"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "add_variable",
+  "description": "يضيف متغير لجدول متغيرات مشروع. role: iv/dv/med/mod/cov. level: nominal/ordinal/scale. groups لعدد المجموعات لو فئوي.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "role": {
+     "type": "string",
+     "enum": [
+      "iv",
+      "dv",
+      "med",
+      "mod",
+      "cov"
+     ]
+    },
+    "level": {
+     "type": "string",
+     "enum": [
+      "nominal",
+      "ordinal",
+      "scale"
+     ]
+    },
+    "groups": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "name",
+    "role",
+    "level"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "recommend_test",
+  "description": "مرشد الاختبار الإحصائي. إما لمشروع (project) من متغيراته، أو لحالة موصوفة: dv_level و iv_level (nominal/ordinal/scale) و groups و paired (ind/rel).",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string"
+    },
+    "dv_level": {
+     "type": "string"
+    },
+    "iv_level": {
+     "type": "string"
+    },
+    "groups": {
+     "type": "number"
+    },
+    "paired": {
+     "type": "string",
+     "enum": [
+      "ind",
+      "rel"
+     ]
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "sample_size",
+  "description": "يحسب أصغر حجم عينة للقوة المطلوبة. test: two_t (مجموعتين مستقلتين، effect = Cohen d)، paired_t (قياسين مرتبطين، effect = dz)، corr (ارتباط بيرسون، effect = r). الافتراضي alpha 0.05 و power 0.80 وذيلين.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "test": {
+     "type": "string",
+     "enum": [
+      "two_t",
+      "paired_t",
+      "corr"
+     ]
+    },
+    "effect": {
+     "type": "number"
+    },
+    "alpha": {
+     "type": "number"
+    },
+    "power": {
+     "type": "number"
+    },
+    "tails": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "test",
+    "effect"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "open_section",
+  "description": "يعرض للمستخدم رابط لقسم في المنصة: home, projects, profile, family, labs, theories, kids, decide, explore, assistant, role. مع explore ممكن query للبحث. مع project و step يفتح جزء من مشروع.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "section": {
+     "type": "string"
+    },
+    "query": {
+     "type": "string"
+    },
+    "project": {
+     "type": "string"
+    },
+    "step": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "search_theories",
+  "description": "يبحث في مكتبة النظريات بتاعة المنصة لو متاحة ويرجّع أقرب النظريات. لو المكتبة مش متاحة بيقول كده.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "search_kb",
+  "description": "يبحث في قاعدة معرفة المنصة (استخدام المنصة، المنهج، الإحصاء، القياس، الأخلاقيات، كتابة النتائج). استخدمه قبل الإجابة عن سؤال علمي.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "add_reading",
+  "description": "يضيف عنصر لقايمة القراءة (عنوان، ورابط اختياري، وملاحظة). لا تضف مرجع لم يذكره المستخدم أو لم يأتِ من نتيجة بحث.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "url": {
+     "type": "string"
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "title"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "draft_abc",
+  "description": "يجهّز هيكل سجل ABC (سوابق، سلوك، توابع) ويحفظه في المسودات بعد تأكيد المستخدم. يستخدم كود للطفل وليس اسمه.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "behavior": {
+     "type": "string"
+    },
+    "antecedent": {
+     "type": "string"
+    },
+    "consequence": {
+     "type": "string"
+    },
+    "setting": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "draft_5ps",
+  "description": "يجهّز هيكل صياغة حالة بنموذج 5Ps ويحفظه في المسودات بعد تأكيد المستخدم. فرضيات للمراجعة وليس تشخيصاً.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "presenting": {
+     "type": "string"
+    },
+    "predisposing": {
+     "type": "string"
+    },
+    "precipitating": {
+     "type": "string"
+    },
+    "perpetuating": {
+     "type": "string"
+    },
+    "protective": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ }
+]

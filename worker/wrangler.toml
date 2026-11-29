@@ -1,9 +1,10 @@
-# Settings for the assistant's server. Deploy with:  npx wrangler deploy   (run inside the worker folder)
-name = "malaka-assistant"
+# Settings for the assistant's server (Cloudflare Worker "osom-assistant"). Deploy with:  npx wrangler deploy   (inside the worker folder)
+# The owner normally pastes src/index.js into the dashboard editor instead; see README.md.
+name = "osom-assistant"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 
-# Workers AI: the default model provider. Needs no key.
+# Workers AI: hosted by Cloudflare, needs no key, does not train on requests.
 [ai]
 binding = "AI"
 
@@ -14,20 +15,24 @@ binding = "AI"
 # id = "PASTE_THE_ID_HERE"
 
 [vars]
-ALLOWED_ORIGINS = "https://mohamedothman17.github.io"
+ALLOWED_ORIGINS = "https://osom.site,https://www.osom.site,https://scales.osom.site,https://stats.osom.site,https://mohamedothman17.github.io"
 PROVIDER_ORDER = "gemini,workers-ai"
-WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+PRIVATE_PROVIDERS = "workers-ai,claude"
+WORKERS_AI_MODELS = "@cf/google/gemma-4-26b-a4b-it,@cf/qwen/qwen3.8-27b,@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 GEMINI_MODEL = "gemini-flash-latest"
-CLAUDE_MODEL = "claude-opus-5-5"
-CLAUDE_CHECK_MODEL = "claude-haiku-5-5"
+GEMINI_THINKING = "low"
+OPENROUTER_MODELS = "google/gemma-4-31b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-26b-a4b-it:free"
 ANON_DAILY = "15"
 USER_DAILY = "60"
 PER_MINUTE = "6"
 GLOBAL_DAILY = "400"
 MAX_OUTPUT_TOKENS = "800"
+FIRST_TOKEN_MS = "12000"
+PROVIDER_TIMEOUT_MS = "40000"
 FIREBASE_PROJECT_ID = ""
 
 # Secrets are never written in this file. Add them with:
 #   npx wrangler secret put GEMINI_API_KEY
-#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put OPENROUTER_API_KEY
 #   npx wrangler secret put QUOTA_SALT
+#   npx wrangler secret put EVAL_TOKEN        (owner-only evaluation; delete it when not needed)
