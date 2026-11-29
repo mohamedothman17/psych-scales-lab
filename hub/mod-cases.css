@@ -720,3 +720,26 @@ button.mcases-fb:focus-visible{outline:2px solid var(--focus);outline-offset:2px
 .mcases .hc-tick{font-family:var(--text);letter-spacing:0}
 .mcases input[type=time]{display:block;width:100%;margin-top:6px;padding:10px 14px;border:1px solid var(--field-line);border-radius:var(--r-s);background-color:var(--well);min-height:48px;color:var(--ink);font:inherit}
 .mcases input[type=time]:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+
+/* ---------- diagnosis tools, «الرؤية» and «النمط المتكرر» ---------- */
+.mcases-notdx{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:var(--warn-wash);border-inline-start:3px solid var(--accent);font-weight:600;max-width:80ch;line-height:1.8}
+.mcases-ctxk{color:var(--ink-3);margin:4px 0 0}
+.mcases-lenses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:12px}
+.mcases-lens{padding:16px 18px;border-radius:18px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.mcases-lens h3{margin:0 0 6px}
+.mcases-lens ul{padding-inline-start:20px;line-height:1.8}
+.mcases-minds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.mcases-mind{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-width:0;line-height:1.8}
+.mcases-seq{padding-inline-start:22px;display:grid;gap:8px;line-height:1.8}
+.mcases-prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.mcases-prog>div{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.mcases-caut,.mcases-conf{margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--warn-wash);border-inline-start:3px solid var(--accent);line-height:1.8}
+.mcases-caut ul,.mcases-conf ul{margin:4px 0 0;padding-inline-start:20px}
+.mcases-pthyp{padding-inline-start:20px;line-height:1.8}
+.mcases-flag{display:inline-block;padding:0 6px;border-radius:6px;background:var(--accent);color:var(--on-accent);font-size:.78rem}
+.mcases-pcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.mcases-pc{padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.mcases-pc h3{margin:0 0 6px}
+.mcases-pdims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.mcases-pdim{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.mcases-pdim h3{margin:0 0 8px}
