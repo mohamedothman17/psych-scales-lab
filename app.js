@@ -292,6 +292,7 @@ const ICON = {
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   check: '<path d="m5 12 5 5 9-10"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', back: '<path d="m9 6 6 6-6 6"/>',
   fire: '<path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-9z" fill="currentColor" stroke="none"/>',
+  cal: '<path d="M4 5h16v15H4z" fill="none"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/><path d="M7 12.5h3v3H7z" fill="currentColor" stroke="none"/>',
   star: '<path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="currentColor" stroke="none"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor" stroke="none"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
@@ -312,8 +313,33 @@ const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none"
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const KEY = 'scaleslab-v2';
 const RANKS = [[0, 'مساعد باحث'], [150, 'باحث مبتدئ'], [400, 'باحث'], [800, 'باحث أول'], [1400, 'خبير قياس'], [2200, 'محكّم مقاييس'], [3200, 'عالِم قياس نفسي']];
-function fresh() { return { v: 2, xp: 0, streak: 0, best: 0, last: null, goal: 40, hist: {}, read: {}, quiz: {}, cards: {}, miss: [], badges: [], quests: null, correct: 0, answered: 0, perfect: 0, labs: {}, probs: 0, matches: 0, fs: 1, theme: '', name: '', updated: 0 }; }
-let S = Object.assign(fresh(), LS.get(KEY, {}));
+function fresh() { return { v: 3, xp: 0, studied: {}, goal: 40, hist: {}, read: {}, quiz: {}, cards: {}, miss: [], badges: [], quests: null, correct: 0, answered: 0, perfect: 0, labs: {}, probs: 0, matches: 0, fs: 1, theme: '', name: '', updated: 0 }; }
+/* ---------- study days: «أيام ذاكرت فيها الشهر ده» ----------
+   A day counts when something was studied (any points earned). Days are counted per calendar month; a missed day
+   costs nothing and is never mentioned. Older saves kept a streak (streak, best, last): their days move into
+   `studied` from the points history, and the streak fields are dropped. */
+const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+function migrateDays(o) {
+  o.studied = o.studied && typeof o.studied === 'object' ? o.studied : {};
+  Object.keys(o.hist || {}).forEach(k => { if (o.hist[k] > 0 && DAY_RE.test(k)) o.studied[k] = 1; });
+  if (typeof o.last === 'string' && DAY_RE.test(o.last)) o.studied[o.last] = 1;
+  delete o.streak; delete o.best; delete o.last;
+  if (!(o.v >= 3)) o.v = 3;
+  return o;
+}
+function monthDays(o, now) { const pre = dkey(now || new Date()).slice(0, 8); return Object.keys(((o || S).studied) || {}).filter(k => k.startsWith(pre)).length; }
+function bestMonth(o) { const m = {}; Object.keys(((o || S).studied) || {}).forEach(k => { const x = k.slice(0, 7); m[x] = (m[x] || 0) + 1; }); return Math.max(0, ...Object.values(m)); }
+/* the month as cells: one cell per day, filled where something was studied; days still ahead are dashed, never "missed" */
+function monthCells(o, now) {
+  const d = now || new Date(), y = d.getFullYear(), mo = d.getMonth(), n = new Date(y, mo + 1, 0).getDate(), lead = new Date(y, mo, 1).getDay() % 7, td = d.getDate();
+  const name = d.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric', numberingSystem: 'latn' });
+  let h = '<div class="mdays-wk" aria-hidden="true">' + ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span>${x}</span>`).join('') + '</div><div class="mdays-grid" role="list" aria-label="أيام ' + esc(name) + '">';
+  for (let i = 0; i < lead; i++) h += '<span class="pad" aria-hidden="true"></span>';
+  for (let i = 1; i <= n; i++) { const k = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(i).padStart(2, '0'), on = !!(((o || S).studied || {})[k]); h += `<span role="listitem" class="${on ? 'on' : ''}${i === td ? ' today' : ''}${i > td ? ' later' : ''}" aria-label="${i}${on ? ': ذاكرت' : ''}">${i}</span>`; }
+  return h + '</div>';
+}
+let S = migrateDays(Object.assign(fresh(), LS.get(KEY, {})));
 const Cloud = { push: null }; /* set by account layer */
 let saveT = null;
 function save() { S.updated = Date.now(); LS.set(KEY, S); clearTimeout(saveT); if (Cloud.push) saveT = setTimeout(() => Cloud.push(S), 1500); }
@@ -325,7 +351,6 @@ const QPOOL = [
   { k: 'lab', n: 1, t: 'استخدم معملًا حسابيًا' }, { k: 'cards', n: 10, t: 'راجع 10 بطاقات' }, { k: 'items', n: 5, t: 'أضف 5 عبارات لمقياسك' }, { k: 'prob', n: 3, t: 'حل 3 مسائل حسابية' }];
 function tick() {
   const t = today();
-  if (S.last && S.last !== t && dayDiff(S.last, t) > 1) S.streak = 0;
   if (!S.quests || S.quests.day !== t) {
     let x = (t.split('-').join('') | 0) % 9973; const chosen = [];
     while (chosen.length < 3) { x = (x * 9301 + 49297) % 233280; const q = QPOOL[x % QPOOL.length]; if (!chosen.some(c => c.k === q.k)) chosen.push(Object.assign({ p: 0, done: false }, q)); }
@@ -336,7 +361,7 @@ function quest(k, amt = 1) { if (!S.quests) return; S.quests.list.forEach(q => {
 function addXP(n) {
   if (typeof MOTION !== 'undefined') MOTION.xp(n);
   const t = today(); S.xp += n; S.hist[t] = (S.hist[t] || 0) + n; quest('xp', n);
-  if (S.last !== t) { S.streak = (S.last && dayDiff(S.last, t) === 1) ? S.streak + 1 : 1; S.last = t; S.best = Math.max(S.best, S.streak); if (S.streak > 1) toast('سلسلتك الآن ' + S.streak + ' أيام متتالية'); }
+  if (n > 0 && !S.studied[t]) { S.studied[t] = 1; const m = monthDays(); if (m > 1) setTimeout(() => toast('اتسجّل النهارده: ذاكرت ' + m + ' أيام الشهر ده'), 1200); }
   checkBadges(); save(); renderStats();
 }
 const BADGES = [
@@ -346,8 +371,8 @@ const BADGES = [
   { id: 'lab6', t: 'متمكن من المعادلات', d: 'استخدم 6 معامل مختلفة', f: () => Object.keys(S.labs).length >= 6 },
   { id: 'scale1', t: 'باني المقاييس', d: 'أنشئ أول مقياس', f: () => (typeof SCALES !== 'undefined') && SCALES.list().length >= 1 },
   { id: 'resp30', t: 'جامع البيانات', d: 'اجمع 30 استجابة لمقياسك', f: () => (typeof SCALES !== 'undefined') && SCALES.list().some(s => (s.responses || []).length >= 30) },
-  { id: 's3', t: 'ثلاثة أيام', d: 'سلسلة 3 أيام', f: () => S.best >= 3 },
-  { id: 's7', t: 'أسبوع بحثي', d: 'سلسلة 7 أيام', f: () => S.best >= 7 },
+  { id: 's3', t: 'ثلاثة أيام', d: 'ذاكر 3 أيام في شهر واحد', f: () => bestMonth() >= 3 },
+  { id: 's7', t: 'أسبوع بحثي', d: 'ذاكر 7 أيام في شهر واحد', f: () => bestMonth() >= 7 },
   { id: 'perfect', t: 'ثبات تام', d: 'اختبار كامل بلا أخطاء', f: () => S.perfect >= 1 },
   { id: 'c100', t: 'مئة إجابة صحيحة', d: '100 إجابة صحيحة', f: () => S.correct >= 100 },
   { id: 'prob10', t: 'حاسب ماهر', d: 'حل 10 مسائل حسابية', f: () => S.probs >= 10 },
@@ -416,7 +441,13 @@ const NAV = [
   ['home', 'الرئيسية', 'home'], ['know', 'اعرف نفسك', 'heart'], ['tests', 'مكتبة الاختبارات', 'check'], ['learn', 'الدروس', 'book'], ['labs', 'المعامل', 'flask'], ['build', 'ابنِ مقياسك', 'build'], ['exam', 'أسئلة موضوعية', 'check'], ['bank', 'بنك الأسئلة', 'cards'],
   ['formulas', 'المعادلات', 'sigma'], ['laws', 'القوانين الإحصائية', 'sigma'], ['practice', 'التدريب', 'cards'], ['neuro', 'المختبر العصبي', 'flask'], ['respond', 'أجب عن مقياس', 'form'], ['schedules', 'جداول التعزيز', 'trophy'], ['me', 'إنجازاتي', 'trophy'], ['account', 'حسابي', 'user'], ['admin', 'لوحة المسؤول', 'shield']
 ];
-const LOGO_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#1f1452"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lgS)"/><rect x="8.5" y="7" width="23" height="27" rx="3.4" fill="#fff"/><rect x="14.5" y="5" width="11" height="4.2" rx="1.6" fill="#bef264"/><circle cx="27" cy="13.5" r="2.3" fill="#65a30d" stroke="#65a30d" stroke-width="1.3"/><path d="M25.9 13.5 l.8 .8 1.5-1.6" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="12.4" width="11" height="2.2" rx="1.1" fill="#b9b0e8"/><circle cx="27" cy="20.1" r="2.3" fill="#65a30d" stroke="#65a30d" stroke-width="1.3"/><path d="M25.9 20.1 l.8 .8 1.5-1.6" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="19.0" width="8" height="2.2" rx="1.1" fill="#b9b0e8"/><circle cx="27" cy="26.7" r="2.3" fill="#fff" stroke="#7c5cff" stroke-width="1.3"/><rect x="13" y="25.599999999999998" width="10" height="2.2" rx="1.1" fill="#b9b0e8"/></svg>`;
+/* OSOM marks: the master «و» (ring and tail, square-Kufic) and this lab's seal in its counter (a Guttman staircase). */
+const WAW_D = 'M0,0L4,0L4,4L-0.6,7.07L-2.4,7.07L2.2,4L0,4ZM1,1L1,3L3,3L3,1Z';
+const MARK_SVG = `<svg class="mark-m" viewBox="-2.4 0 6.4 7.07" aria-hidden="true" focusable="false"><path d="${WAW_D}"/></svg>`;
+const LOCKUP_SVG = MARK_SVG + '<span class="lockup"><svg class="wm-ar" viewBox="0.5 -6.6 23.6 15.4" aria-hidden="true" focusable="false"><path d="M21.5,-3.2L22.5,-3.2L22.5,5L21.5,5ZM21.1,-6L23.1,-6L23.1,-5.3L21.8,-5.3L21.8,-4.7L23.1,-4.7L23.1,-4L20.5,-4L20.5,-4.7L21.1,-4.7ZM16.5,1L20.5,1L20.5,5L15.9,8.07L14.1,8.07L18.7,5L16.5,5ZM17.5,2L17.5,4L19.5,4L19.5,2ZM9,5L9,4L10.5,4L10.5,2L11.5,2L11.5,4L12.5,4L12.5,2L13.5,2L13.5,4L14.5,4L14.5,2L15.5,2L15.5,5ZM5.5,1L9.5,1L9.5,5L4.9,8.07L3.1,8.07L7.7,5L5.5,5ZM6.5,2L6.5,4L8.5,4L8.5,2ZM1.5,2L4.5,2L4.5,5L2.5,5L2.5,8.07L1.5,8.07ZM2.5,3L2.5,4L3.5,4L3.5,3Z"/></svg><svg class="wm-la" viewBox="0 0 23 5" aria-hidden="true" focusable="false"><path d="M0,0L5,0L5,5L0,5ZM1,1L1,4L4,4L4,1ZM6,0L11,0L11,1L7,1L7,2L11,2L11,5L6,5L6,4L10,4L10,3L6,3ZM12,0L17,0L17,5L12,5ZM13,1L13,4L16,4L16,1ZM18,0L23,0L23,5L22,5L22,1L21,1L21,5L20,5L20,1L19,1L19,5L18,5Z"/></svg></span>';
+const SEAL = [[2, 0], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]];
+const SMARK_SVG = (label) => `<svg class="smark" viewBox="-2.4 0 6.4 7.07"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true" focusable="false"'}><path class="sm-ring" d="${WAW_D}"/>${SEAL.map(([c, r]) => `<rect class="sm-seal" x="${(1.247 + 0.5 * c).toFixed(3)}" y="${(1.247 + 0.5 * r).toFixed(3)}" width="0.506" height="0.506"/>`).join('')}</svg>`;
+const LOGO_SVG = MARK_SVG;
 const GUEST_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><circle cx="12" cy="9" r="3.6" fill="currentColor"/><path d="M5.2 19.2c1.3-3.1 3.9-4.7 6.8-4.7s5.5 1.6 6.8 4.7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 const avatarInner = nm => nm && nm.trim() ? esc(nm.trim()[0]) : GUEST_SVG;
 const VIEWS = {};
@@ -442,19 +473,22 @@ let current = 'home';
 function shell() {
   $('#app').innerHTML = `
   <aside class="rail" aria-label="التنقل">
-    <a class="brand" href="#home"><span class="logo">${LOGO_SVG}</span><span>مختبر المقاييس النفسية<small>تعلّم · احسب · ابنِ مقياسك</small></span></a>
+    <a class="osom-brand" href="#home" aria-label="مختبر المقاييس النفسية من أوسوم: الرئيسية">${LOCKUP_SVG}</a>
+    <a class="lab-sub" href="#home">مختبر المقاييس النفسية</a>
     <nav>${NAV.slice(0, 10).map(n => `<button data-go="${n[0]}">${ic(n[2])}${n[1]}</button>`).join('')}<div class="navsep">أدوات أخرى</div>${NAV.slice(10).map(n => `<button data-go="${n[0]}">${ic(n[2])}${n[1]}</button>`).join('')}</nav>
     <div class="me" id="railMe"></div>
+    <a class="osom-back" href="https://osom.site/">${ic('back')}منصة أوسوم</a>
   </aside>
   <div class="col">
     <header class="topbar">
-      <a class="brand" href="#home"><span class="logo">${LOGO_SVG}</span><span>مختبر المقاييس النفسية</span></a>
-      <span class="pill fire" id="pStreak" title="أيام متتالية"></span><span class="pill xp" id="pXp" title="نقاطك"></span>
+      <a class="brand" href="#home">${MARK_SVG}<span>مختبر المقاييس النفسية</span></a>
+      <span class="pill days" id="pDays" title="أيام ذاكرت فيها الشهر ده"></span><span class="pill xp" id="pXp" title="نقاطك"></span>
       <button class="ibtn" id="bSearch" aria-label="بحث">${ic('search')}</button>
       <button class="ibtn" id="bTheme" aria-label="تبديل الوضع الليلي">${ic('moon')}</button>
       <button class="avatar" id="bAcct" aria-label="حسابي"></button>
     </header>
     <main class="main" id="view" tabindex="-1"></main>
+    <footer class="foot osom-foot"><p>مختبر المقاييس النفسية جزء من <a href="https://osom.site/">منصة أوسوم OSOM</a> للبحث النفسي: للباحث والأخصائي وولي الأمر.</p><p>إعداد الطالب: محمد عثمان، الدبلوم الخاص في علم النفس · إشراف: الدكتورة نجاة زكي</p></footer>
   </div>
   <nav class="tabbar" aria-label="التنقل السفلي">${[['home', 'الرئيسية', 'home'], ['learn', 'الدروس', 'book'], ['labs', 'المعامل', 'flask'], ['build', 'ابنِ مقياسك', 'build'], ['more', 'المزيد', 'more']].map(n => `<button data-go="${n[0]}">${ic(n[2])}${n[1]}</button>`).join('')}</nav>`;
   $$('[data-go]').forEach(b => b.onclick = () => b.dataset.go === 'more' ? moreSheet() : go(b.dataset.go));
@@ -485,13 +519,12 @@ function route() {
 let routeKeepScroll = false;
 function rerender() { routeKeepScroll = true; route(); }
 function renderStats() {
-  const done = (S.hist[today()] || 0) > 0;
-  $('#pStreak').innerHTML = ic('fire') + `<span class="num">${S.streak}</span>`; $('#pStreak').style.opacity = done ? 1 : .55;
+  $('#pDays').innerHTML = ic('cal') + `<span class="num">${monthDays()}</span><span class="sr">يوم ذاكرت فيه الشهر ده</span>`;
   $('#pXp').innerHTML = ic('bolt') + `<span class="num">${S.xp}</span>`;
   const nm = (window.ACCT && ACCT.displayName()) || S.name || '';
   $('#bAcct').innerHTML = avatarInner(nm); $('#bAcct').classList.toggle('guest', !(nm && nm.trim()));
   const rk = rankOf(S.xp);
-  const rm = $('#railMe'); if (rm) rm.innerHTML = `<div class="row" style="gap:8px"><span class="avatar${nm && nm.trim() ? '' : ' guest'}">${avatarInner(nm)}</span><div class="grow small"><b>${esc(nm || 'زائر')}</b><div class="muted">${esc(rk.name)}</div></div></div><div class="row small"><span class="pill xp">${ic('bolt')}<span class="num">${S.xp}</span></span><span class="pill fire">${ic('fire')}<span class="num">${S.streak}</span></span></div>${window.ACCT && !ACCT.signedIn() && ACCT.available() ? `<button class="btn sm soft" data-go2="account">احفظ تقدمك بحساب</button>` : ''}<div class="row"><button class="btn sm ghost" id="rTheme">${ic('moon')} الوضع</button><button class="btn sm ghost" id="rFs">أ± الخط</button></div>`;
+  const rm = $('#railMe'); if (rm) rm.innerHTML = `<div class="row" style="gap:8px"><span class="avatar${nm && nm.trim() ? '' : ' guest'}">${avatarInner(nm)}</span><div class="grow small"><b>${esc(nm || 'زائر')}</b><div class="muted">${esc(rk.name)}</div></div></div><div class="row small"><span class="pill xp">${ic('bolt')}<span class="num">${S.xp}</span></span><span class="pill days" title="أيام ذاكرت فيها الشهر ده">${ic('cal')}<span class="num">${monthDays()}</span><span class="sr">يوم ذاكرت فيه الشهر ده</span></span></div>${window.ACCT && !ACCT.signedIn() && ACCT.available() ? `<button class="btn sm soft" data-go2="account">احفظ تقدمك بحساب</button>` : ''}<div class="row"><button class="btn sm ghost" id="rTheme">${ic('moon')} الوضع</button><button class="btn sm ghost" id="rFs">أ± الخط</button></div>`;
   $$('[data-go2]').forEach(b => b.onclick = () => go(b.dataset.go2));
   const rt = $('#rTheme'); if (rt) rt.onclick = () => $('#bTheme').click();
   const rf = $('#rFs'); if (rf) rf.onclick = () => { S.fs = S.fs >= 1.2 ? 1 : +(S.fs + 0.1).toFixed(1); applyPrefs(); save(); };
@@ -521,32 +554,50 @@ function searchSheet() {
 
 /* ---------- home ---------- */
 const RULES12 = ['الوضوح المفاهيمي', 'المراجعة الأدبية', 'تحديد الأبعاد', 'جدول المواصفات', 'فيض الفقرات', 'جودة الصياغة', 'سلم الاستجابة', 'صدق المحتوى', 'التجريب الاستطلاعي', 'تحليل الفقرات', 'الثبات', 'الصدق العاملي والتقنين'];
+/* The room's motif: item characteristic curves on millimetre paper (the brand keeps the curve for where something is
+   measured, and this is that place) beside a small Guttman scalogram. Laid out per direction in code: θ runs right to left. */
+function iccSVG(R) {
+  const W = 560, H = 260, L = 30, B = 34, top = 16, lg = (th, a, b) => 1 / (1 + Math.exp(-1.7 * a * (th - b)));
+  const X = th => { const u = (th + 3) / 6; return R ? W - L - u * (W - 2 * L) : L + u * (W - 2 * L); }, Y = q => H - B - q * (H - B - top);
+  const path = (a, b) => { let d = ''; for (let th = -3; th <= 3.001; th += .1) d += (d ? 'L' : 'M') + X(th).toFixed(1) + ' ' + Y(lg(th, a, b)).toFixed(1); return d; };
+  let h = `<line class="icc-ax" x1="${X(-3)}" x2="${X(3)}" y1="${Y(0)}" y2="${Y(0)}"/><line class="icc-ax" x1="${X(-3)}" x2="${X(-3)}" y1="${Y(0)}" y2="${Y(1)}"/>`;
+  [-3, -2, -1, 0, 1, 2, 3].forEach(th => { h += `<text class="t-mono" x="${X(th)}" y="${H - 12}" text-anchor="middle">${th}</text>`; });
+  h += `<text class="t-mono" x="${R ? X(-3) + 6 : X(-3) - 6}" y="${Y(1) + 4}" text-anchor="${R ? 'start' : 'end'}">1</text><text class="t-mono" x="${R ? X(-3) + 6 : X(-3) - 6}" y="${Y(.5) + 4}" text-anchor="${R ? 'start' : 'end'}">.5</text>`;
+  [[1.1, -1.2], [.8, .9], [1.6, 1.8]].forEach(([a, b]) => { h += `<path class="icc alt" d="${path(a, b)}"/>`; });
+  h += `<path class="icc draw" pathLength="1" d="${path(1.4, .2)}"/><line class="icc-ax" x1="${X(.2)}" x2="${X(.2)}" y1="${Y(.5) + 6}" y2="${Y(0)}" stroke-dasharray="3 4"/><rect class="icc-here draw" x="${X(.2) - 6}" y="${Y(.5) - 6}" width="12" height="12"/>`;
+  h += `<text class="t-mono" x="${X(.2)}" y="${Y(.5) - 14}" text-anchor="middle">b = 0.2</text><text class="t-mono" x="${(X(-3) + X(3)) / 2}" y="${H}" text-anchor="middle">θ</text>`;
+  return `<svg class="mo mo-icc" viewBox="0 0 ${W} ${H + 4}" role="img" aria-label="رسم توضيحي: منحنيات خصائص أربعة بنود؛ كل منحنى يبيّن احتمال الإجابة كلما زادت السمة θ، والبند المميّز صعوبته b = 0.2">${h}</svg>`;
+}
+function scalogramSVG(R) {
+  const P = 9, I = 6, cs = 20, g = 3, W = I * (cs + g) + 30, H = P * (cs + g) + 4, score = [6, 5, 5, 4, 3, 3, 2, 1, 1]; let h = '';
+  for (let p = 0; p < P; p++) for (let i = 0; i < I; i++) { const x = R ? W - 30 - (i + 1) * (cs + g) : 30 + i * (cs + g), on = i < score[p]; h += `<rect class="gs${on ? ' on' : ' no'}" x="${x}" y="${p * (cs + g)}" width="${cs}" height="${cs}"/>`; }
+  return `<svg class="mo mo-gs" viewBox="0 0 ${W} ${H}" role="img" aria-label="مخطط جتمان توضيحي: تسعة أشخاص وستة بنود مرتبة بالصعوبة">${h}</svg>`;
+}
 function heroX(rk, nx) {
-  const lo = (RANKS.filter(r => r[0] <= S.xp).pop() || RANKS[0])[0], hi = rk.next ? rk.next[0] : lo + 1, pct = rk.next ? Math.min(100, (S.xp - lo) / (hi - lo) * 100) : 100;
   const lvl = RANKS.filter(r => r[0] <= S.xp).length, nScales = (typeof SCALES !== 'undefined') ? SCALES.list().length : 0;
-  return `<section class="hx" aria-labelledby="hxT"><div class="hx-in">
-    <p class="hx-kick"><span class="chip lime">${ic('star')} ${esc(rk.name)}</span><span>المستوى <b class="num">${lvl}</b> من ${RANKS.length}</span></p>
-    <h1 class="hx-title" id="hxT">قِسْ ما لا يُرى، وابنِ مقياسك بيدك</h1>
-    <p class="hx-sub">دروس قصيرة، ومعامل تحسب الصدق والثبات في ثوانٍ، ومعالج يبني مقياسك ويجمع بياناته ويحللها. كل خطوة تكسبك نقاطًا وتقربك من رتبة «عالِم قياس نفسي».</p>
-    <div class="hx-cta"><button class="btn lime magnet" id="hCont">${ic('play')}${S.xp ? 'تابع' : 'ابدأ'}: ${esc(nx.short)}</button><button class="btn glass magnet" data-go3="build">${ic('build')}ابنِ مقياسك</button><button class="btn glass" data-go3="exam">${ic('timer')}تحدّي الامتحان</button></div>
-    <div class="hx-stats"><div><b class="num" data-count="${S.xp}">${S.xp}</b><small>نقطة</small></div><div><b class="num" data-count="${S.streak}">${S.streak}</b><small>يوم متتالٍ</small></div><div><b class="num" data-count="${LEARN.doneCount()}">${LEARN.doneCount()}</b><small>من ${LEARN.total()} دروس</small></div><div><b class="num" data-count="${nScales}">${nScales}</b><small>مقياس بنيته</small></div></div>
-    <div class="ruler" aria-hidden="true">${Array.from({ length: 61 }, (_, i) => `<i class="${i % 10 === 0 ? 'l' : i % 5 === 0 ? 'm' : ''}"></i>`).join('')}<span class="needle" style="left:${100 - pct}%"><b class="num">${S.xp}</b></span></div>
-    <p class="ruler-cap">${rk.next ? `باقٍ <b class="num">${hi - S.xp}</b> نقطة لتصبح «${esc(rk.next[1])}»` : 'وصلت إلى أعلى رتبة. أنت عالِم قياس!'}</p>
-  </div>
-  <aside class="hx-live" aria-label="مثال حي: كلما زادت الاستجابات المتسقة ارتفع معامل ألفا">
-    <div class="lq-head"><b>مقياس التسويف الأكاديمي</b><span>ن = <b class="lq-n num">0</b></span></div>
-    ${['أؤجل المذاكرة حتى الليلة السابقة للامتحان', 'أنشغل بالهاتف عندما أجلس للمذاكرة', 'أترك المهام الصعبة إلى آخر لحظة', 'أفاجأ بقرب موعد التسليم'].map(t => `<div class="lq-row"><span>${t}</span><div class="lq-dots">${[1, 2, 3, 4, 5].map(() => '<i class="lq-dot"></i>').join('')}</div></div>`).join('')}
-    <div class="lq-gauge"><svg viewBox="0 0 120 70" aria-hidden="true"><path d="M10 62a50 50 0 0 1 100 0" class="lq-bg"/><path d="M10 62a50 50 0 0 1 100 0" class="lq-arc"/></svg><div><small>ثبات ألفا كرونباخ</small><b class="lq-a num">0.00</b><small class="lq-ok">≥ 0.70 مقبول</small></div></div>
-  </aside></section>`;
+  const lo = (RANKS.filter(r => r[0] <= S.xp).pop() || RANKS[0])[0], hi = rk.next ? rk.next[0] : lo + 1, frac = rk.next ? Math.min(1, (S.xp - lo) / (hi - lo)) : 1;
+  const filled = Math.min(10, Math.floor(frac * 10)), cells = Array.from({ length: 10 }, (_, i) => `<i class="${i < filled ? 'on' : i === filled ? 'here' : ''}"></i>`).join('');
+  const md = monthDays();
+  return `<div class="hx2"><section class="sec-hero mm" aria-labelledby="hxT"><div class="sec-split"><div>
+    <p class="sec-plate">${SMARK_SVG()}<span>مختبر المقاييس النفسية <span class="sub" dir="ltr">scales.osom.site</span></span></p>
+    <h1 class="sec-h1" id="hxT">قِس ما لا يُرى، وابنِ مقياسك بيدك</h1>
+    <p class="sec-lead">دروس قصيرة، ومعامل تحسب الصدق والثبات في ثوانٍ، ومعالج يبني مقياسك ويجمع بياناته ويحلّلها.</p>
+    <div class="sec-act"><button class="btn primary big" id="hCont">${ic('play')}${S.xp ? 'تابع' : 'ابدأ'}: ${esc(nx.short)}</button><button class="btn" data-go3="build">${ic('build')}ابنِ مقياسك</button><button class="btn ghost" data-go3="exam">${ic('timer')}تحدّي الامتحان</button></div>
+  </div><div class="lab-hero">${iccSVG(true)}<div class="gs-wrap">${scalogramSVG(true)}<p class="t-cap">مخطط جتمان: الأشخاص × البنود</p></div></div></div></section>
+  <section class="ledger" aria-label="تقدمك">
+    <dl class="kpis4"><div><dt>النقاط</dt><dd class="num" data-count="${S.xp}">${S.xp}</dd></div><div><dt>أيام ذاكرت فيها الشهر ده</dt><dd><span class="num" data-count="${md}">${md}</span></dd></div><div><dt>الدروس المكتملة</dt><dd><span class="num" data-count="${LEARN.doneCount()}">${LEARN.doneCount()}</span> <small>من ${LEARN.total()}</small></dd></div><div><dt>مقاييس بنيتها</dt><dd class="num" data-count="${nScales}">${nScales}</dd></div></dl>
+    <div class="rank-row"><span class="chip lime">${ic('star')} ${esc(rk.name)}</span><span class="small muted">المستوى <b class="num">${lvl}</b> من ${RANKS.length}</span><span class="cells10" role="img" aria-label="${rk.next ? 'التقدم نحو الرتبة التالية: ' + Math.round(frac * 100) + '٪' : 'أعلى رتبة'}">${cells}</span>
+    <p class="rank-cap">${rk.next ? `باقٍ <b class="num">${hi - S.xp}</b> نقطة لتصبح «${esc(rk.next[1])}». كل خطوة تتعلمها تكسبك نقاطًا.` : 'وصلت إلى أعلى رتبة: عالِم قياس نفسي.'}</p></div>
+  </section></div>`;
 }
 function journeyX() {
   const lit = (typeof BUILD !== 'undefined' && BUILD.bestSteps) ? BUILD.bestSteps() : 0;
   const pos = i => { const row = i < 6 ? 0 : 1, k = row ? i - 6 : i; return [row ? 90 + k * 164 : 910 - k * 164, row ? 235 : 75]; };
   const pts = RULES12.map((_, i) => pos(i));
   let d = `M ${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i < 12; i++) { const [x, y] = pts[i], [px, py] = pts[i - 1]; d += i === 6 ? ` C ${px - 120} ${py}, ${px - 120} ${y}, ${x} ${y}` : ` L ${x} ${y}`; }
-  return `<section class="card journey"><div class="row"><h3 class="grow" style="margin:0">${ic('trophy')} رحلة الباحث: 12 مستوى</h3><span class="chip ${lit === 12 ? 'good' : 'lime'}">${lit}/12</span></div>
+  return `<section class="card journey"><div class="row"><h3 class="grow" style="margin:0">${ic('trophy')} رحلة الباحث: 12 مستوى</h3><span class="chip ${lit === 12 ? 'good' : 'lime'}"><span class="num">${lit}/12</span></span></div>
     <p class="small muted" style="margin:0">كل مستوى قاعدة من قواعد بناء المقياس. أكمل خطواته في «ابنِ مقياسك» لتضيء الخريطة.</p>
-    <svg class="jmap" viewBox="0 0 1000 310" role="img" aria-label="أكملت ${lit} من 12 مستوى"><path class="trail-bg" d="${d}"/><path class="trail" d="${d}" style="--lit:${lit / 11}"/>${pts.map(([x, y], i) => `<g class="jn ${i < lit ? 'lit' : i === lit ? 'now' : ''}" transform="translate(${x} ${y})"><circle r="30"/><text class="n" y="9">${i < lit ? '✓' : i + 1}</text><text class="l" y="${y > 100 ? 62 : -44}">${RULES12[i]}</text></g>`).join('')}<g class="jtoken" transform="translate(${pts[0][0]} ${pts[0][1]})"><circle r="17" class="t1"/><circle r="9" class="t2"/></g></svg>
+    <svg class="jmap" viewBox="0 0 1000 310" role="img" aria-label="أكملت ${lit} من 12 مستوى"><path class="trail-bg" d="${d}"/><path class="trail" d="${d}" style="--lit:${lit / 11}"/>${pts.map(([x, y], i) => `<g class="jn ${i < lit ? 'lit' : i === lit ? 'now' : ''}" transform="translate(${x} ${y})"><rect x="-27" y="-27" width="54" height="54"/><text class="n" y="9">${i < lit ? '✓' : i + 1}</text><text class="l" y="${y > 100 ? 62 : -44}">${RULES12[i]}</text></g>`).join('')}<g class="jtoken" transform="translate(${pts[0][0]} ${pts[0][1]})"><circle r="17" class="t1"/><circle r="9" class="t2"/></g></svg>
     <ol class="jlist">${RULES12.map((r, i) => `<li class="${i < lit ? 'lit' : i === lit ? 'now' : ''}"><span>${i < lit ? '✓' : i + 1}</span>${r}</li>`).join('')}</ol>
     <div class="row"><button class="btn soft sm" data-go3="build">${ic('build')} ${lit ? 'تابع رحلتك' : 'ابدأ المستوى الأول'}</button><button class="btn ghost sm" id="hRules2">اقرأ القواعد</button></div></section>`;
 }
@@ -555,8 +606,8 @@ VIEWS.home = el => {
   const acctNudge = window.ACCT && ACCT.available() && !ACCT.signedIn();
   el.innerHTML = `
   ${heroX(rk, nx)}
-  ${(() => { let k = null; try { k = JSON.parse(localStorage.getItem('know-v1') || 'null'); } catch (e) { } const n = k && k.done ? Object.keys(k.done).length : 0; return n >= 8 ? '' : `<button class="linkcard" data-go3="know" style="--c:var(--coral);--s:var(--bad-soft)"><span class="ic">${ic('heart')}</span><span><b>${n ? 'كمّل رحلة «اعرف نفسك» (' + n + ' من 8)' : 'ابدأ هنا: رحلة «اعرف نفسك»'}</b><span>اختيارية، حوالي 15 دقيقة بشكل لعبة: المزاج، والذاكرة، والتركيز، والحالة النفسية، وحياتك الرقمية: ضغط التواجد الرقمي الدائم، وعلاقتك بالذكاء الاصطناعي (الاعتماد المعرفي عليه).</span></span></button>`; })()}
-  ${acctNudge ? `<div class="notice amber row"><div class="grow"><b>احفظ تقدمك على كل أجهزتك</b><span class="small">أنشئ حسابًا مجانيًا بالبريد الإلكتروني (اختياري): تحفظ نقاطك وسلسلتك ومقاييسك، وتظهر في لوحة المتصدرين.</span></div><button class="btn amber sm" data-go3="account">إنشاء حساب</button></div>` : ''}
+  ${(() => { let k = null; try { k = JSON.parse(localStorage.getItem('know-v1') || 'null'); } catch (e) { } const n = k && k.done ? Object.keys(k.done).length : 0; return n >= 8 ? '' : `<button class="linkcard" data-go3="know" style="--c:var(--people);--s:var(--surface-2)"><span class="ic">${ic('heart')}</span><span><b>${n ? 'كمّل رحلة «اعرف نفسك» (' + n + ' من 8)' : 'ابدأ هنا: رحلة «اعرف نفسك»'}</b><span>اختيارية، حوالي 15 دقيقة بشكل لعبة: المزاج، والذاكرة، والتركيز، والحالة النفسية، وحياتك الرقمية: ضغط التواجد الرقمي الدائم، وعلاقتك بالذكاء الاصطناعي (الاعتماد المعرفي عليه).</span></span></button>`; })()}
+  ${acctNudge ? `<div class="notice row"><div class="grow"><b>احفظ تقدمك على كل أجهزتك</b><span class="small">أنشئ حسابًا مجانيًا بالبريد الإلكتروني (اختياري): تحفظ نقاطك وأيام مذاكرتك ومقاييسك، وتظهر في لوحة المتصدرين.</span></div><button class="btn amber sm" data-go3="account">إنشاء حساب</button></div>` : ''}
   <div class="grid2">
     <section class="card"><h3>${ic('bolt')} مهام اليوم</h3>${S.quests.list.map(q => `<div class="quest"><span>${esc(q.t)} ${q.done ? '<span class="chip good">تم</span>' : ''}</span><span class="muted num small">+10</span><div class="pbar amber"><i style="width:${Math.min(100, q.p / q.n * 100)}%"></i></div></div>`).join('')}</section>
     <section class="card"><h3>${ic('book')} تقدمك في الدروس</h3><p class="muted small" style="margin:0 0 8px">${LEARN.doneCount()} من ${LEARN.total()} أجزاء مكتملة</p><div class="pbar good"><i style="width:${LEARN.doneCount() / LEARN.total() * 100}%"></i></div><div class="row" style="margin-top:12px"><button class="btn soft sm" data-go3="learn">كل الدروس</button><button class="btn ghost sm" data-go3="practice">تدرّب</button></div></section>
@@ -564,21 +615,20 @@ VIEWS.home = el => {
   <div class="section-title"><h2>اختصارات</h2></div>
   <div class="grid3">
     ${[['labs', 'flask', 'المعامل الحسابية', 'ألفا، KR‑20، التجزئة النصفية، كابا، صدق المحتوى، تحليل الفقرات', '--primary', '--primary-soft'],
-      ['build', 'build', 'ابنِ مقياسك', 'معالج من 12 خطوة، جمع البيانات مباشرة، وتحليل فوري', '--good', '--good-soft'],
-      ['formulas', 'sigma', 'المعادلات', 'كل المعادلات برموزها ومتى تُستخدم وأمثلة محلولة', '--violet', '--violet-soft'],
+      ['build', 'build', 'ابنِ مقياسك', 'معالج من 12 خطوة، جمع البيانات مباشرة، وتحليل فوري', '--primary', '--primary-soft'],
+      ['formulas', 'sigma', 'المعادلات', 'كل المعادلات برموزها ومتى تُستخدم وأمثلة محلولة', '--primary', '--primary-soft'],
       ['laws', 'sigma', 'القوانين الإحصائية', '75 قانونًا من القديم للحديث بمسائل محلولة وتدريب', '--primary', '--primary-soft'],
-      ['practice', 'cards', 'التدريب', 'بطاقات مراجعة، ومطابقة، ومسائل حسابية مولدة', '--amber', '--amber-soft'],
-      ['bank', 'cards', 'بنك الأسئلة', 'أكثر من 200 سؤال بإجاباتها: صح وخطأ، واختيار، ومسائل، ومقالي', '--lime', '--lime-soft'],
-      ['exam', 'check', 'أسئلة موضوعية والامتحان', 'صح وخطأ واختيار من متعدد بنمط امتحان القسم، ونموذج محلول', '--bad', '--bad-soft']]
+      ['practice', 'cards', 'التدريب', 'بطاقات مراجعة، ومطابقة، ومسائل حسابية مولدة', '--primary', '--primary-soft'],
+      ['bank', 'cards', 'بنك الأسئلة', 'أكثر من 200 سؤال بإجاباتها: صح وخطأ، واختيار، ومسائل، ومقالي', '--primary', '--primary-soft'],
+      ['exam', 'check', 'أسئلة موضوعية والامتحان', 'صح وخطأ واختيار من متعدد بنمط امتحان القسم، ونموذج محلول', '--primary', '--primary-soft']]
       .map(c => `<button class="linkcard" data-go3="${c[0]}" style="--c:var(${c[4]});--s:var(${c[5]})"><span class="ic">${ic(c[1])}</span><span><b>${c[2]}</b><span>${c[3]}</span></span></button>`).join('')}
   </div>
   ${journeyX()}
-  <p class="foot"><a href="https://osom.site/">جديد: منصة أوسوم OSOM للباحث والأخصائي وولي الأمر (نسخة تجريبية) ←</a></p>
-  <p class="foot">إعداد الطالب: محمد عثمان — الدبلوم الخاص في علم النفس · إشراف: الدكتورة نجاة زكي</p>`;
+`;
   $('#hCont').onclick = () => LEARN.open(nx.key);
   $('#hRules2').onclick = () => LEARN.open('rules12');
   $$('[data-go3]', el).forEach(b => b.onclick = () => go(b.dataset.go3));
-  if (typeof MOTION !== 'undefined') { MOTION.hero($('.hx', el)); MOTION.journey($('.journey', el)); MOTION.magnetic(el); }
+  if (typeof MOTION !== 'undefined') { MOTION.hero($('.hx2', el)); MOTION.journey($('.journey', el)); }
   /* The journey map counts builder steps (BUILD lives in the lazy builder chunk): load it only when there are scales to count. */
   if (typeof BUILD === 'undefined' && SCALES.list().length) needChunks(['clib', 'build']).then(() => {
     const j = $('.journey', el); if (!el.isConnected || !j || !BUILD.bestSteps()) return;
@@ -759,7 +809,7 @@ const LEARN = (() => {
   function openOv(html) { let o = $('#ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; o.className = 'ov'; o.innerHTML = '<div class="in" id="ovIn"></div>'; document.body.appendChild(o); } $('#ovIn').innerHTML = html; o.hidden = false; document.body.style.overflow = 'hidden'; o.scrollTop = 0; }
   function closeOv() { const o = $('#ov'); if (o) o.hidden = true; document.body.style.overflow = ''; clearInterval(Q && Q.tm); Q = null; L = null; if (openKey && current === 'learn') renderLesson(); else rerender(); }
   let Q = null;
-  function startPartQuiz(p) { const g = poolFor(p); runQuiz({ title: p.short, qs: pick(g, Math.min(8, g.length)).map(f => f()), onEnd: r => { const prev = S.quiz[p.key]?.best || 0; S.quiz[p.key] = { best: Math.max(prev, r.acc), last: today() }; quest('quiz', 1); } }); }
+  function startPartQuiz(p) { const g = poolFor(p); runQuiz({ title: p.short, qs: pick(g, Math.min(8, g.length)).map(f => f()), onEnd: r => { const prev = S.quiz[p.key]?.best || 0; S.quiz[p.key] = { best: Math.max(prev, r.acc), last: today() }; quest('quiz', 1); if (r.acc >= 0.8) needChunks(['exam']).then(() => REWARD.sync(true), () => { }); } }); }
   function runQuiz(cfg) { Q = Object.assign({ i: 0, ok: 0, combo: 0, best: 0, xp: 0, wrong: [] }, cfg); showQ(); }
   function showQ() {
     if (Q.timer && Date.now() >= Q.deadline) return endQuiz();
@@ -800,10 +850,10 @@ const LEARN = (() => {
   const dueCards = () => { const t = today(); return allCards().filter(c => !S.cards[c.id] || S.cards[c.id].due <= t); };
   VIEWS.practice = el => {
     const items = [['cards', 'cards', 'بطاقات المراجعة المتباعدة', 'تقلب البطاقة وتقيّم نفسك؛ ما تعرفه يعود بعد أيام.', dueCards().length + ' بطاقة مستحقة', '--primary', '--primary-soft'],
-      ['probs', 'calc', 'مسائل حسابية مولّدة', 'ألفا، KR‑20، سبيرمان–براون، جتمان، كابا، CVR، الخطأ المعياري، الدرجة التائية.', 'أرقام جديدة كل مرة', '--good', '--good-soft'],
-      ['match', 'match', 'سباق المطابقة', 'طابق المصطلح العربي بمقابله الإنجليزي خلال 60 ثانية.', '+2 لكل زوج', '--amber', '--amber-soft'],
+      ['probs', 'calc', 'مسائل حسابية مولّدة', 'ألفا، KR‑20، سبيرمان–براون، جتمان، كابا، CVR، الخطأ المعياري، الدرجة التائية.', 'أرقام جديدة كل مرة', '--primary', '--primary-soft'],
+      ['match', 'match', 'سباق المطابقة', 'طابق المصطلح العربي بمقابله الإنجليزي خلال 60 ثانية.', '+2 لكل زوج', '--primary', '--primary-soft'],
       ['mistakes', 'redo', 'مراجعة الأخطاء', 'الأسئلة التي أخطأت فيها سابقًا حتى تتقنها.', S.miss.length + ' سؤال', '--bad', '--bad-soft'],
-      ['rapid', 'timer', 'تحدّي الدقيقة', 'أكبر عدد من الإجابات الصحيحة في 60 ثانية.', 'من كل الأجزاء', '--violet', '--violet-soft'],
+      ['rapid', 'timer', 'تحدّي الدقيقة', 'أكبر عدد من الإجابات الصحيحة في 60 ثانية.', 'من كل الأجزاء', '--primary', '--primary-soft'],
       ['scholars', 'users', 'من صاحب الإسهام؟', 'العلماء وإسهاماتهم في القياس النفسي.', '8 أسئلة', '--primary', '--primary-soft']];
     el.innerHTML = `<div class="section-title"><h2>التدريب</h2></div><div class="grid3">${items.map(([k, i, t, d, e, c, s]) => `<button class="linkcard" data-pr="${k}" style="--c:var(${c});--s:var(${s})"><span class="ic">${ic(i)}</span><span><b>${t}</b><span>${d}</span><span class="chip" style="margin-top:6px">${e}</span></span></button>`).join('')}</div>`;
     $$('[data-pr]', el).forEach(b => b.onclick = () => practice(b.dataset.pr));
@@ -873,7 +923,9 @@ const LEARN = (() => {
     const rk = rankOf(S.xp), acc = S.answered ? Math.round(S.correct / S.answered * 100) : 0;
     const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); days.push([S.hist[k] || 0, d.toLocaleDateString('ar-EG', { weekday: 'short' })]); }
     el.innerHTML = `<div class="section-title"><h2>إنجازاتي</h2><span class="chip amber">${ic('star')} ${esc(rk.name)}</span></div>
-    <div class="kpis">${[['النقاط', S.xp], ['السلسلة الحالية', S.streak + ' يوم'], ['أطول سلسلة', S.best + ' يوم'], ['الدقة', acc + '%'], ['دروس مكتملة', Object.keys(S.read).length], ['أجزاء منجزة', doneCount() + '/' + total()]].map(([a, b]) => `<div class="tile"><small>${a}</small><b>${b}</b></div>`).join('')}</div>
+    <div class="kpis">${[['النقاط', S.xp], ['أيام ذاكرت فيها الشهر ده', monthDays()], ['الدقة', acc + '%'], ['دروس مكتملة', Object.keys(S.read).length], ['أجزاء منجزة', doneCount() + '/' + total()]].map(([a, b]) => `<div class="tile"><small>${a}</small><b>${b}</b></div>`).join('')}</div>
+    <section class="card mdays"><div class="mdays-h"><h3 style="margin:0">${ic('cal')} أيام ذاكرت فيها الشهر ده</h3><b>${monthDays()}</b></div>${monthCells()}<p class="small muted" style="margin:0">كل خانة يوم من الشهر، وتتلوّن لما تذاكر فيه أي حاجة. العدد بيبدأ من جديد أول كل شهر، ومفيش حاجة بتضيع لو يوم فاتك.</p></section>
+    <section class="card" id="meCards"><h3>${ic('star')} كروت العلماء</h3><p class="small muted" style="margin:0 0 8px">كل كارت بيتفتح لما تتقن درس معيّن: 80٪ أو أكتر في اختبار الدرس.</p><div class="row"><span id="meCardsN" class="muted small grow"></span><button class="btn sm" data-go3="schedules">افتح المجموعة</button></div></section>
     <section class="card"><h3>${ic('chart')} نقاطك في آخر سبعة أيام</h3>${barSVG(days.map(d => d[0]), days.map(d => d[1]), { d: 0, ref: S.goal, refLabel: 'الهدف ' + S.goal, max: S.goal, label: 'النقاط اليومية', color: v => v >= S.goal ? 'var(--amber)' : 'var(--primary)' })}</section>
     <section class="card"><h3>${ic('trophy')} الأوسمة (${S.badges.length}/${BADGES.length})</h3><div class="badges">${BADGES.map(b => `<div class="badge ${S.badges.includes(b.id) ? '' : 'off'}"><div class="m">${ic('star')}</div><b>${b.t}</b><small>${b.d}</small></div>`).join('')}</div></section>
     <section class="card"><h3>${ic('gear')} الإعدادات</h3><div class="stack">
@@ -881,8 +933,10 @@ const LEARN = (() => {
       <div class="row"><span class="grow">حجم الخط</span><div class="seg">${[[1, 'عادي'], [1.1, 'كبير'], [1.2, 'أكبر']].map(([z, t]) => `<button data-fs="${z}" aria-pressed="${(S.fs || 1) === z}">${t}</button>`).join('')}</div></div>
       <div class="row"><span class="grow">مسح كل التقدم على هذا الجهاز</span><button class="btn sm danger" id="reset">مسح</button></div></div></section>`;
     $$('[data-goal]', el).forEach(b => b.onclick = () => { S.goal = +b.dataset.goal; save(); rerender(); });
+    $$('[data-go3]', el).forEach(b => b.onclick = () => go(b.dataset.go3));
+    needChunks(['exam']).then(() => { const n = $('#meCardsN', el); if (n && typeof REWARD !== 'undefined') { REWARD.sync(); n.innerHTML = REWARD.summaryHTML(); } }, () => { });
     $$('[data-fs]', el).forEach(b => b.onclick = () => { S.fs = +b.dataset.fs; applyPrefs(); save(); rerender(); });
-    $('#reset').onclick = () => confirmBox('سيُمسح تقدمك ونقاطك وسلسلتك على هذا الجهاز نهائيًا.', 'نعم، امسح', () => { S = fresh(); tick(); save(); toast('بدأت من جديد'); rerender(); });
+    $('#reset').onclick = () => confirmBox('سيُمسح تقدمك ونقاطك وأيام مذاكرتك على هذا الجهاز نهائيًا.', 'نعم، امسح', () => { S = fresh(); tick(); save(); toast('بدأت من جديد'); rerender(); });
   };
 
   const doneCount = () => learnParts().filter(partDone).length, total = () => learnParts().length;
@@ -1230,7 +1284,7 @@ var TESTS = (function () {
   var fsOK = function () { try { return !!(window.ACCT && ACCT.fs && ACCT.fs.ready()); } catch (e) { return false; } };
   var shared = function () { return !!(window.PRIVACY && PRIVACY.ok()); };
   window.addEventListener('privacy-accepted', function () { sync(); });
-  async function sync() { if (!shared() || !fsOK()) return; try { await ACCT.fs.set('tests/' + ACCT.fs.uid(), { name: (ACCT.fs.name() || '').slice(0, 60), email: ACCT.fs.email(), consent: true, results: JSON.stringify(Object.assign({}, st.r, { _p: (function () { try { if (typeof S === 'undefined' || !S) return null; var d = S.done || {}, n = Object.keys(d).filter(function (k) { return d[k]; }).length; return { xp: S.xp || 0, lessons: n, streak: S.streak || 0, site: document.title.indexOf('الإحصاء') >= 0 ? 'stats' : 'scales', at: Date.now() }; } catch (e) { return null; } })() })).slice(0, 59000), done: Object.keys(st.r).length }); } catch (e) { } }
+  async function sync() { if (!shared() || !fsOK()) return; try { await ACCT.fs.set('tests/' + ACCT.fs.uid(), { name: (ACCT.fs.name() || '').slice(0, 60), email: ACCT.fs.email(), consent: true, results: JSON.stringify(Object.assign({}, st.r, { _p: (function () { try { if (typeof S === 'undefined' || !S) return null; var d = S.done || {}, n = Object.keys(d).filter(function (k) { return d[k]; }).length; return { xp: S.xp || 0, lessons: n, days: typeof monthDays === 'function' ? monthDays() : 0, month: new Date().toISOString().slice(0, 7), site: document.title.indexOf('الإحصاء') >= 0 ? 'stats' : 'scales', at: Date.now() }; } catch (e) { return null; } })() })).slice(0, 59000), done: Object.keys(st.r).length }); } catch (e) { } }
   var A5 = ['لا تنطبق إطلاقًا', 'لا تنطبق', 'محايد', 'تنطبق', 'تنطبق تمامًا'];
   /* ---------- questionnaires: [text, reversed, subscale] ---------- */
   var Q = {
@@ -1428,7 +1482,7 @@ var ADMIN = (function () {
     g = g || { mode: 'seq', upto: 7, hold: false, note: '' };
     return '<section class="ad-card"><h3>إعدادات الرحلة لكل الطلاب</h3><div class="ad-row"><label>طريقة الفتح <select id="gM">' + MODES.map(function (m) { return '<option value="' + m[0] + '"' + (g.mode === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></label><label id="gUL">لحد مرحلة <select id="gU">' + ST.map(function (t, i) { return '<option value="' + i + '"' + ((g.upto != null ? g.upto : 7) === i ? ' selected' : '') + '>' + (i + 1) + '. ' + t + '</option>'; }).join('') + '</select></label></div><label class="ad-row"><input type="checkbox" id="gH" ' + (g.hold ? 'checked' : '') + '> وقّف الطالب بعد «الحالة النفسية» لو نتايجه مرتفعة (PHQ-8 أو GAD-7 من 10 فأكثر، أو WHO-5 من 28% فأقل) لحد ما أراجعها وأسمح له</label><label>رسالة تظهر للطلاب (اختياري) <input type="text" id="gN" maxlength="300" style="width:100%" value="' + E(g.note || '') + '"></label><div><button class="ad-btn" id="gS">احفظ للكل</button></div></section>';
   }
-  function progCell(r, id) { var t = window.__TR && window.__TR[id], tr = {}; try { tr = t ? JSON.parse(t.results || '{}') : {}; } catch (e) { } var p = r._p || tr._p; return p ? (p.lessons + ' درس · ' + p.xp + ' نقطة' + (p.streak ? ' · سلسلة ' + p.streak : '')) : '—'; }
+  function progCell(r, id) { var t = window.__TR && window.__TR[id], tr = {}; try { tr = t ? JSON.parse(t.results || '{}') : {}; } catch (e) { } var p = r._p || tr._p; return p ? (p.lessons + ' درس · ' + p.xp + ' نقطة' + (p.days ? ' · ' + p.days + ' يوم مذاكرة في ' + (p.month || '').split('-').reverse().join('/') : '')) : '—'; }
   function testsCell(id) { var t = window.__TR && window.__TR[id]; if (!t) return '—'; var tr = {}; try { tr = JSON.parse(t.results || '{}'); } catch (e) { } var keys = Object.keys(tr).filter(function (k) { return k !== '_p'; }); if (!keys.length) return '—'; var NM = { bigfive: 'الشخصية', rses: 'تقدير الذات', pss: 'الضغط', swls: 'الرضا', brs: 'الصمود', ucla: 'الوحدة', grit: 'المثابرة', erq: 'تنظيم الانفعال', asrs: 'فرز الانتباه', matrix: 'المصفوفات', series: 'المتسلسلات', analog: 'التناظر', rotate: 'التدوير', coding: 'السرعة' }; return '<span style="font-size:12px">' + keys.map(function (k) { var x = tr[k], v = x.total != null ? x.total : x.mean != null ? (+x.mean).toFixed(2) : x.pct != null ? x.pct + '%' : x.shaded != null ? x.shaded + '/6' : x.sub ? Object.keys(x.sub).map(function (q) { return q + ' ' + x.sub[q]; }).join(' ') : ''; return E(NM[k] || k) + ': <b>' + E(String(v)) + '</b>'; }).join('<br>') + '</span>'; }
   function studentRow(k, gt) {
     var r = {}; try { r = JSON.parse(k.results || '{}'); } catch (e) { }
@@ -1576,7 +1630,7 @@ const MOTION = (() => {
       .to(f, { scale: 1.25, autoAlpha: 1, duration: 0.3, ease: 'back.out(2.5)' })
       .to(f, { left: r.left + r.width / 2, top: r.top + r.height / 2, scale: 0.5, duration: 0.65, ease: 'power3.in' }, '+=0.15')
       .to(f, { autoAlpha: 0, duration: 0.12 })
-      .add(() => pill && G.fromTo(pill, { scale: 1.3, backgroundColor: 'rgba(190,242,100,.6)' }, { scale: 1, backgroundColor: '', duration: 0.5, ease: 'elastic.out(1,.4)', clearProps: 'backgroundColor' }), '-=0.12');
+      .add(() => pill && G.fromTo(pill, { scale: 1.3, backgroundColor: 'rgba(214,162,60,.55)' }, { scale: 1, backgroundColor: '', duration: 0.5, ease: 'elastic.out(1,.4)', clearProps: 'backgroundColor' }), '-=0.12');
   }
 
   /* ---- badge stamp: the medal slams in with a shock ring (used for badges and perfect scores) ---- */
@@ -1597,9 +1651,9 @@ const MOTION = (() => {
     if (!root) return;
     const live = root.querySelector('.hx-live');
     if (!on) return;
-    const h = root.querySelector('.hx-title');
+    const h = root.querySelector('.sec-h1');
     if (h && SPLIT) { const sp = new SPLIT(h, { type: 'words', mask: 'words' }); G.from(sp.words, { yPercent: 120, duration: 0.9, ease: 'expo.out', stagger: 0.07 }); }
-    G.from(root.querySelectorAll('.hx-kick, .hx-sub, .hx-cta > *, .hx-stats > div'), { y: 18, autoAlpha: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05, delay: 0.3, clearProps: 'all' });
+    G.from(root.querySelectorAll('.sec-plate, .sec-lead, .sec-act > *, .kpis4 > div, .rank-row'), { y: 14, autoAlpha: 0, duration: 0.6, ease: 'expo.out', stagger: 0.05, delay: 0.2, clearProps: 'all' });
     root.querySelectorAll('[data-count]').forEach(n => { const v = +n.dataset.count || 0, o = { v: 0 }; G.to(o, { v, duration: 1.4, ease: 'expo.out', delay: 0.4, onUpdate: () => n.textContent = Math.round(o.v).toLocaleString('en-US') }); });
     const ticks = root.querySelectorAll('.ruler i'); if (ticks.length) G.from(ticks, { scaleY: 0, transformOrigin: '50% 100%', duration: 0.6, ease: 'expo.out', stagger: { each: 0.01, from: 'end' }, delay: 0.4 });
     const needle = root.querySelector('.ruler .needle'); if (needle) G.from(needle, { left: '100%', duration: 1.6, ease: 'expo.out', delay: 0.6 });
@@ -1639,7 +1693,7 @@ const MOTION = (() => {
 
   /* ---- 3D tilt with a cursor-following light ---- */
   function tilt(root) {
-    if (!on || !hover) return;
+    return; /* OSOM: depth comes from the rail and the grid, not from tilting cards or cursor light */
     root.querySelectorAll('.linkcard, .hx-stats > div, .tile').forEach(el => {
       if (el.dataset.tilt) return; el.dataset.tilt = '1';
       const rx = G.quickTo(el, 'rotationX', { duration: 0.5, ease: 'power3' }), ry = G.quickTo(el, 'rotationY', { duration: 0.5, ease: 'power3' });
@@ -1649,7 +1703,7 @@ const MOTION = (() => {
     });
   }
   function magnetic(root) {
-    if (!on || !hover) return;
+    return;
     root.querySelectorAll('.magnet').forEach(b => {
       const qx = G.quickTo(b, 'x', { duration: 0.4, ease: 'power3' }), qy = G.quickTo(b, 'y', { duration: 0.4, ease: 'power3' });
       b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * 0.22); qy((e.clientY - r.top - r.height / 2) * 0.3); });
@@ -1926,7 +1980,7 @@ const AI = (() => {
   function renderPanel(el) {
     const s = getS(), rk = typeof rankOf === 'function' ? rankOf(s.xp).name : '';
     const perks = `<ul class="stack small" style="list-style:none;padding:0;margin:0;gap:6px">
-      <li>${ic('check')} يُحفظ تقدمك (النقاط، والسلسلة، والدروس، و${APP === 'scales' ? 'مقاييسك واستجاباتها' : 'نتائج اختباراتك'}) على كل أجهزتك.</li>
+      <li>${ic('check')} يُحفظ تقدمك (النقاط، وأيام المذاكرة، والدروس، و${APP === 'scales' ? 'مقاييسك واستجاباتها' : 'نتائج اختباراتك'}) على كل أجهزتك.</li>
       <li>${ic('check')} حساب واحد للموقعين: مختبر المقاييس ومختبر الإحصاء.</li>
       <li>${ic('check')} تظهر في لوحة المتصدرين الأسبوعية (يمكنك إخفاء اسمك).</li>
       ${APP === 'scales' ? `<li>${ic('check')} تنشر نموذج مقياسك أونلاين وتصلك الإجابات لحظيًا.</li>` : ''}
@@ -1936,7 +1990,7 @@ const AI = (() => {
       return;
     }
     if (st.mode !== 'firebase') {
-      el.innerHTML = `<div class="section-title"><h2>حسابي</h2></div><section class="card stack"><h3>${ic('user')} التسجيل غير مفعّل في هذه النسخة بعد</h3><p style="margin:0">تقدمك محفوظ الآن في هذا المتصفح (${s.xp} نقطة، سلسلة ${s.streak} يوم). يُفعَّل التسجيل بالبريد الإلكتروني بعد ربط الموقع بمشروع Firebase مجاني (ملف SETUP-FIREBASE.md).</p><div class="field"><label class="fl" for="nmLocal">اسمك في هذا المتصفح (اختياري)</label><input type="text" id="nmLocal" maxlength="40" value="${h(s.name || '')}"></div></section><section class="card">${perks}</section>`;
+      el.innerHTML = `<div class="section-title"><h2>حسابي</h2></div><section class="card stack"><h3>${ic('user')} التسجيل غير مفعّل في هذه النسخة بعد</h3><p style="margin:0">تقدمك محفوظ الآن في هذا المتصفح (${s.xp} نقطة، و${typeof monthDays === 'function' ? monthDays(s) : 0} يوم مذاكرة الشهر ده). يُفعَّل التسجيل بالبريد الإلكتروني بعد ربط الموقع بمشروع Firebase مجاني (ملف SETUP-FIREBASE.md).</p><div class="field"><label class="fl" for="nmLocal">اسمك في هذا المتصفح (اختياري)</label><input type="text" id="nmLocal" maxlength="40" value="${h(s.name || '')}"></div></section><section class="card">${perks}</section>`;
       $('#nmLocal', el).onchange = e => { const x = getS(); x.name = e.target.value.trim().slice(0, 40); setS(x); changed(); };
       return;
     }
@@ -1955,7 +2009,7 @@ const AI = (() => {
             <button class="btn" type="submit">${mode === 'up' ? 'إنشاء الحساب' : 'دخول'}</button>
             ${mode === 'in' ? '<button class="btn ghost sm" type="button" id="aReset">نسيت كلمة المرور</button>' : ''}
           </form></section>
-          <section class="card stack"><h3>${ic('star')} لماذا تنشئ حسابًا؟</h3><div class="tile hl"><small>تقدمك الحالي في هذا المتصفح</small><b style="direction:rtl;text-align:start;font-family:inherit">${s.xp} نقطة · ${s.streak} يوم</b></div>${perks}<p class="small muted" style="margin:0">الحساب اختياري تمامًا؛ كل أدوات الموقع تعمل بدونه.</p></section></div>`;
+          <section class="card stack"><h3>${ic('star')} لماذا تنشئ حسابًا؟</h3><div class="tile hl"><small>تقدمك الحالي في هذا المتصفح</small><b style="direction:rtl;text-align:start;font-family:inherit">${s.xp} نقطة · ${typeof monthDays === 'function' ? monthDays(s) : 0} يوم مذاكرة الشهر ده</b></div>${perks}<p class="small muted" style="margin:0">الحساب اختياري تمامًا؛ كل أدوات الموقع تعمل بدونه.</p></section></div>`;
         $$('[data-am]', el).forEach(b => b.onclick = () => { mode = b.dataset.am; draw(); });
         const pw = $('#aPw', el), bar = $('#pwBar', el); if (bar) pw.oninput = () => { const k = pwStrength(pw.value); bar.style.width = k * 25 + '%'; bar.style.background = k >= 3 ? 'var(--good)' : k === 2 ? 'var(--amber)' : 'var(--bad)'; $('#pwTxt', el).textContent = ['ضعيفة جدًا', 'ضعيفة', 'متوسطة', 'جيدة', 'قوية'][k]; };
         const err = m => { const e = $('#aErr', el); e.hidden = false; e.textContent = m; };
@@ -2063,10 +2117,47 @@ Object.keys(LAZY_VIEWS).forEach(name => {
 window.addEventListener('privacy-accepted', () => { if (typeof KNOW === 'undefined') needChunks(['know']).then(() => KNOW.sync(), () => { }); });
 window.ACCT_HOOKS = {
   get: () => S,
-  set: x => { S = Object.assign(fresh(), x); save(); },
+  set: x => { const days = Object.assign({}, S.studied, x && x.studied); S = migrateDays(Object.assign(fresh(), x)); Object.assign(S.studied, days); save(); },
   changed: () => { checkBadges(); renderStats(); if (current === 'account' || current === 'home') rerender(); }
 };
+/* Arabic labels inside charts. The lab charts are drawn in left-to-right coordinates (x grows to the right), but the
+   page is right to left, and SVG text inherits that direction: "start" and "end" anchors swap sides, so labels slid off
+   the chart or past their marks, and numbers such as -1.96 were reordered. Each chart SVG gets a left-to-right base;
+   a label that contains Arabic is set right to left with its anchor swapped, so it keeps the place the code gave it.
+   SVGs that are laid out per direction already (class "mo", the room motifs) are left alone. */
+const SVGDIR = (() => {
+  const AR = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
+  function fix(svg) {
+    if (svg.classList.contains('mo')) return;
+    const ts = svg.querySelectorAll('text:not([data-dir-fixed])'); if (!ts.length) return;
+    svg.style.direction = 'ltr';
+    ts.forEach(t => {
+      t.setAttribute('data-dir-fixed', '');
+      if (!AR.test(t.textContent || '')) { t.style.direction = 'ltr'; return; }
+      const a = getComputedStyle(t).textAnchor;
+      t.style.direction = 'rtl';
+      if (a !== 'middle') t.style.textAnchor = a === 'end' ? 'start' : 'end';
+    });
+  }
+  function scan(n) {
+    if (!n || n.nodeType !== 1) return;
+    const own = n.closest ? n.closest('svg') : null;
+    if (own) fix(own); else n.querySelectorAll('svg').forEach(fix);
+  }
+  let pending = [];
+  function start() {
+    scan(document.body);
+    new MutationObserver(ms => {
+      ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) pending.push(n); }));
+      if (pending.length === 0 || pending.queued) return;
+      pending.queued = true;
+      requestAnimationFrame(() => { const list = pending; pending = []; list.forEach(n => { if (n.isConnected) scan(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  return { start, fix, scan };
+})();
 applyPrefs(); tick(); shell();
+SVGDIR.start();
 if (typeof MOTION !== 'undefined') MOTION.initLenis();
 if (typeof AI !== 'undefined') AI.fab();
 window.addEventListener('hashchange', route);

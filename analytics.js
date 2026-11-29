@@ -23,7 +23,7 @@
   function row(u, A) {
     var s = parse(u[A] && u[A].state) || {}, upd = u.updated && u.updated.toDate ? u.updated.toDate() : null, days = u.days || {}, now = Date.now();
     var act30 = Object.keys(days).filter(function (k) { return now - new Date(k).getTime() <= 30 * DAY; }).length;
-    var r = { id: u.id, name: u.name || '—', email: u.email || '', phone: u.phone || '', last: upd, xp: s.xp | 0, streak: s.streak | 0, acc: s.answered ? Math.round(100 * (s.correct || 0) / s.answered) : null, answered: s.answered | 0, labs: Object.keys(s.labs || {}).length, act30: act30, days: days, s: s };
+    var r = { id: u.id, name: u.name || '—', email: u.email || '', phone: u.phone || '', last: upd, xp: s.xp | 0, mdays: Object.keys(s.studied || {}).filter(function (k) { return k.slice(0, 7) === new Date().toISOString().slice(0, 7); }).length, acc: s.answered ? Math.round(100 * (s.correct || 0) / s.answered) : null, answered: s.answered | 0, labs: Object.keys(s.labs || {}).length, act30: act30, days: days, s: s };
     if (A === 'stats') { r.prog = Object.keys(s.done || {}).length; r.exams = (s.exams || []).length; r.best = (s.exams || []).reduce(function (m, e) { return Math.max(m, e.n ? Math.round(100 * e.s / e.n) : 0); }, 0); }
     else { r.prog = Object.keys(s.read || {}).length; var q = s.quiz || {}, ks = Object.keys(q); r.exams = ks.length; r.best = ks.length ? Math.round(100 * ks.reduce(function (m, k) { return m + ((q[k] && q[k].best) || 0); }, 0) / ks.length) : 0; }
     return r;
