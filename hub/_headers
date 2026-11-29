@@ -1,0 +1,23 @@
+# Response headers for osom.site on Cloudflare Pages (GitHub Pages ignores this file).
+# The Content-Security-Policy stays in each page's <meta> tag, because introduction pages that may load HubSpot after
+# consent need a different policy from the app; a header policy would be combined with the meta one and block it.
+# Only directives a <meta> tag cannot carry are sent here. Add "; preload" to HSTS only after weeks without problems.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'
+  X-Frame-Options: SAMEORIGIN
+
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/og/*
+  Cache-Control: public, max-age=604800
+
+/img/*
+  Cache-Control: public, max-age=604800
+
+/vendor/*
+  Cache-Control: public, max-age=2592000
