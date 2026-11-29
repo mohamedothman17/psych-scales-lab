@@ -89,7 +89,7 @@
   /* ---------- staff ---------- */
   function staffView(a) {
     if (a === 'import') return importView('staff');
-    if (imp && imp.step === 'done') imp = null;
+    imp = null;
     if (a && X.byId('staff', a)) return staffCard(a);
     var L = X.list('staff').slice().sort(function (x, y) { return String(x.name).localeCompare(String(y.name), 'ar'); });
     var subs = subjectsList(), last = lastBatch('staff');
@@ -168,7 +168,7 @@
   /* ---------- students ---------- */
   function studentsView(a) {
     if (a === 'import') return importView('students');
-    if (imp && imp.step === 'done') imp = null;
+    imp = null;
     if (a && X.byId('students', a)) return studentCard(a);
     var cls = X.classes(), cur = X.stuClass && X.byId('units', X.stuClass) ? X.stuClass : (cls[0] ? cls[0].id : ''), last = lastBatch('students');
     var q = X.stuQuery || '', all = X.list('students'), L;
@@ -255,6 +255,7 @@
     X.ST.tx(ops).then(function () { return X.ST.loadAll(); }).then(function (d) { X.D = d; H.toast(t('imp.undone')); imp = null; X.render(); });
   }
   function importView(kind) {
+    if (imp && imp.step === 'done' && X.newRoute) imp = null;
     if (!imp || imp.kind !== kind) imp = { kind: kind, step: 'pick', opts: { skipErrors: true, update: true }, create: {} };
     if (imp.step === 'pick') return pickStep();
     if (imp.step === 'enc') return encStep();

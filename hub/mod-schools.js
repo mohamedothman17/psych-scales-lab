@@ -645,6 +645,7 @@
   function parts() { return (location.hash || '').replace(/^#/, '').split('/').slice(1); }
   function render() {
     var p = parts(), tab = p[0] || 'home', I = inst();
+    X.newRoute = location.hash !== X.lastHash; X.lastHash = location.hash;
     document.body.classList.remove('msch-printing');
     if (tab === 'backup' && X.views.backup && (!I || p[1] === 'restore')) return X.views.backup(p[1], p[2]);
     if (!I || (I.setupStep || 1) < 7) { if (tab === 'setup' && p[1]) return wizard(p[1]); if (!I) return firstVisit(X.main); return wizard(I.setupStep); }
