@@ -1,11 +1,43 @@
 # OSOM — أوسوم
 
-> منصة عربية للبحث النفسي والقياس وتنمية قدرات الأطفال، للباحث والأخصائي والطالب وولي الأمر: مشروعك البحثي من السؤال إلى التحليل، ومختبرا القياس والإحصاء، ومكتبة نظريات علم النفس، وفحص قبل التسليم، وأنشطة لأطفال المرحلة الابتدائية.
-> An Arabic platform for psychological research, measurement and child development: research projects from question to analysis, two labs (psychometrics and statistics), a theory library, a pre-submission check and activities for primary-school children.
+> منصة عربية للبحث النفسي والقياس وتنمية قدرات الأطفال، للباحث والطالب والأخصائي وولي الأمر: خطة البحث في عشر مراحل، ومختبرا القياس والإحصاء، ومكتبة نظريات علم النفس بأدلتها ونقدها، وفحص قبل التسليم، ومحاكي للأخصائي، وألعاب لأطفال المرحلة الابتدائية.
+> An Arabic platform for psychology research, measurement and child development: a ten-stage research plan, two labs (psychometrics and statistics), a theory library with evidence and critique, a pre-submission check, a specialist case workbench and games for primary-school children.
 
-- الرئيسية / Home: https://osom.site/
+## الصفحات / Pages
+
+- المنصة (التطبيق) / The app: https://osom.site/
+- عن المنصة / About: https://osom.site/ar/ · https://osom.site/en/
+- مشاريعي البحثية / My research projects: https://osom.site/s/projects/ · https://osom.site/en/s/projects/
+- مكتبة النظريات / Theory library: https://osom.site/s/theories/ · https://osom.site/en/s/theories/
+- محاكي الأخصائي / Specialist case workbench: https://osom.site/s/cases/ · https://osom.site/en/s/cases/
+- ألعاب الأطفال وأنشطتهم / Children’s games and activities: https://osom.site/s/kids/ · https://osom.site/en/s/kids/
+- بحوث العمليات والقرار / Operations research and decisions: https://osom.site/s/decide/ · https://osom.site/en/s/decide/
+- مستكشف الأدبيات والفرص / Literature and opportunities: https://osom.site/s/explore/ · https://osom.site/en/s/explore/
+- فحص قبل التسليم / Pre-submission check: https://osom.site/s/integrity/ · https://osom.site/en/s/integrity/
+- المساعد «مُحكَم» / The assistant (Muhkam): https://osom.site/s/assistant/ · https://osom.site/en/s/assistant/
+- مكتبة النظريات / Theory library: https://osom.site/ar/theories/ · https://osom.site/en/theories/
+- مسرد المصطلحات / Glossary: https://osom.site/ar/glossary/ · https://osom.site/en/glossary/
 - مختبر المقاييس النفسية / Psychometrics lab: https://scales.osom.site/
 - مختبر الإحصاء النفسي / Statistics lab: https://stats.osom.site/
 
-المحتوى بالعربية الفصحى والإنجليزية، وتتوفر العامية المصرية خيارًا للواجهة. الأنشطة والنتائج ليست تشخيصًا ولا اختبار ذكاء.
-Content is in Modern Standard Arabic and English; Egyptian Arabic is available as an interface option. Activities and results are not a diagnosis or an IQ test.
+## النظريات / Theories
+
+- النمو المعرفي عند بياجيه / Piaget's Theory of Cognitive Development: https://osom.site/ar/theories/piaget/ · https://osom.site/en/theories/piaget/
+- النظرية الاجتماعية الثقافية ومنطقة النمو القريبة / Vygotsky's Sociocultural Theory (ZPD): https://osom.site/ar/theories/vygotsky/ · https://osom.site/en/theories/vygotsky/
+- النمو النفسي الاجتماعي عند إريكسون / Erikson's Psychosocial Development: https://osom.site/ar/theories/erikson/ · https://osom.site/en/theories/erikson/
+- نظرية النظم البيئية / Bronfenbrenner's Ecological Systems Theory: https://osom.site/ar/theories/bronfenbrenner/ · https://osom.site/en/theories/bronfenbrenner/
+- نظرية التعلّق / Attachment Theory (Bowlby & Ainsworth): https://osom.site/ar/theories/attachment/ · https://osom.site/en/theories/attachment/
+- النظرية المعرفية الاجتماعية وفاعلية الذات / Bandura's Social Cognitive Theory (Self-Efficacy): https://osom.site/ar/theories/bandura/ · https://osom.site/en/theories/bandura/
+- معالجة المعلومات / Information Processing Approach: https://osom.site/ar/theories/infoproc/ · https://osom.site/en/theories/infoproc/
+- نموذج الذاكرة العاملة لبادلي / Baddeley's Working Memory Model: https://osom.site/ar/theories/baddeley/ · https://osom.site/en/theories/baddeley/
+- الوظائف التنفيذية: الوحدة والتنوّع / Executive Functions: Unity and Diversity (Miyake et al.): https://osom.site/ar/theories/ef/ · https://osom.site/en/theories/ef/
+- نظرية الحِمل المعرفي / Cognitive Load Theory (Sweller): https://osom.site/ar/theories/cogload/ · https://osom.site/en/theories/cogload/
+- نظرية تقرير المصير / Self-Determination Theory (Deci & Ryan): https://osom.site/ar/theories/sdt/ · https://osom.site/en/theories/sdt/
+- التعلّم المنظّم ذاتياً / Self-Regulated Learning (Zimmerman): https://osom.site/ar/theories/srl/ · https://osom.site/en/theories/srl/
+- عقلية النمو / Growth Mindset / Implicit Theories of Intelligence (Dweck): https://osom.site/ar/theories/mindset/ · https://osom.site/en/theories/mindset/
+- نظرية كاتل-هورن-كارول للقدرات المعرفية / Cattell-Horn-Carroll (CHC) Theory of Intelligence: https://osom.site/ar/theories/chc/ · https://osom.site/en/theories/chc/
+- الذكاءات المتعددة / Gardner's Theory of Multiple Intelligences: https://osom.site/ar/theories/gardner/ · https://osom.site/en/theories/gardner/
+- مفهوم الحلقات الثلاث للموهبة / Renzulli's Three-Ring Conception of Giftedness: https://osom.site/ar/theories/renzulli/ · https://osom.site/en/theories/renzulli/
+
+المحتوى القابل للفهرسة بالعربية الفصحى والإنجليزية، والعامية المصرية خيار في واجهة التطبيق فقط. الأنشطة والنتائج ليست تشخيصًا ولا اختبار ذكاء.
+Indexable content is in Modern Standard Arabic and English; Egyptian Arabic is an interface option inside the app only. Activities and results are not a diagnosis or an IQ test.
