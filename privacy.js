@@ -20,8 +20,8 @@
     '<li><b>مش بتتنشر:</b> بياناتك مش بتتنشر ولا بتتباع ولا بتتشارك مع أي جهة تانية. ولو اتستخدمت في بحث بتكون مجمّعة ومن غير أسماء.</li>' +
     '<li><b>النتايج النفسية فرز تعليمي مش تشخيص،</b> ولو نتيجتك محتاجة اهتمام هتلاقي أرقام خطوط الدعم في صفحة النتائج.</li>' +
     '<li><b>حقك:</b> تقدر تطلب من المحاضر حذف بياناتك في أي وقت.</li></ul>';
-  var BTN = 'border:0;border-radius:10px;padding:8px 18px;font:inherit;font-weight:700;background:var(--primary,var(--teal,#4f46e5));color:#fff;cursor:pointer';
-  var BTN2 = 'border:1px solid currentColor;border-radius:10px;padding:8px 18px;font:inherit;background:transparent;color:inherit;cursor:pointer';
+  var BTN = 'border:0;border-radius:8px;padding:8px 18px;min-height:44px;font:inherit;font-weight:600;background:var(--accent,#D6A23C);color:var(--on-accent,#0E1A1B);box-shadow:inset 0 -2px 0 rgba(10,19,20,.18);cursor:pointer';
+  var BTN2 = 'border:1px solid currentColor;border-radius:8px;padding:8px 18px;min-height:44px;font:inherit;background:transparent;color:inherit;cursor:pointer';
   var INP = 'border:1px solid currentColor;border-radius:9px;padding:8px 10px;font:inherit;background:transparent;color:inherit;width:100%';
   var shown = false;
   function show(guest) {
