@@ -370,7 +370,7 @@ export const SECTIONS = [
         ['الطباعة وما بعدها', 'نسخ متكافئة، وورقة إجابة بفقاعات ورمز QR، ومفاتيح الإجابة، وتصدير إلى Moodle (صيغة GIFT) وإلى CSV. وبعد إدخال الإجابات: معامل الصعوبة والتمييز والارتباط الثنائي النقطي ومعامل KR-20، وتقرير لكل طالب.']
       ],
       who: 'لمعلمي المدارس ومحاضري الجامعات، وللباحثين والأخصائيين الذين يبنون اختبارات تحصيلية.',
-      note: 'الامتحان المبني على امتحانات سابقة امتحان تدريبي على النمط نفسه، لا توقّع لأسئلة قادمة. وقيم الصعوبة تقديرية حتى تُدخل نتائج حقيقية. وأسماء الطلبة وإجاباتهم تُحفظ في متصفحك ولا تُرسل إلى أي مكان.',
+      note: 'الامتحان المبني على امتحانات سابقة امتحان تدريبي على النمط نفسه، لا توقّع لأسئلة قادمة. وقيم الصعوبة تقديرية حتى تُدخل نتائج حقيقية. ودون حساب تبقى أسماء الطلبة وإجاباتهم في متصفحك. ومع حساب، وبعد أن تؤكد مرة واحدة أن لديك إذنًا بإدخالها، تُحفظ في حسابك على خوادم المنصة (Google Firebase)، ويمكن لإدارة المنصة الاطلاع عليها، ويُسجَّل كل اطلاع، ويمكنك حذفها.',
       cta: 'افتح صانع الامتحانات',
       img: { l1: 'صانع الامتحانات', l2: 'على مقاس ما درّسته', words: ['جدول المواصفات', 'صعوبة مضبوطة', 'أسئلة مقالية بسلّم تقدير', 'تحليل الفقرات'] },
       alt: 'بطاقة أوسوم: صانع الامتحانات للمعلم والمحاضر، بجدول مواصفات وصعوبة مضبوطة وأسئلة مقالية بسلّم تقدير وتحليل للفقرات.'
@@ -389,7 +389,7 @@ export const SECTIONS = [
         ['Printing and after', 'Parallel versions, a bubble answer sheet with a QR code, answer keys, and export to Moodle (GIFT format) and CSV. After you enter the answers: difficulty, discrimination, point-biserial correlation and KR-20, with a report for each student.']
       ],
       who: 'School teachers and university lecturers, and researchers and specialists who build achievement tests.',
-      note: 'An exam built from past papers is a practice exam in the same pattern, not a prediction of future questions. Difficulty values are estimates until you enter real results. Student names and answers stay in your browser and are not sent anywhere.',
+      note: 'An exam built from past papers is a practice exam in the same pattern, not a prediction of future questions. Difficulty values are estimates until you enter real results. Without an account, students’ names and answers stay in your browser. With an account, once you confirm that you have permission to enter them, they are saved in your account on the platform’s servers (Google Firebase); platform administrators can view them, every view is logged, and you can delete them.',
       cta: 'Open the exam studio',
       img: { l1: 'Exam studio:', l2: 'shaped by what you taught', words: ['Table of specifications', 'Controlled difficulty', 'Essays with rubrics', 'Item analysis'] },
       alt: 'OSOM card: the exam studio for teachers and lecturers, with a table of specifications, controlled difficulty, essay questions with rubrics and item analysis.'

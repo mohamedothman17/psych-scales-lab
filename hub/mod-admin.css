@@ -42,3 +42,10 @@
 .madm-dlg::backdrop{background:rgba(12,3,44,.55)}
 .madm-dlg .row{margin-top:18px;flex-wrap:wrap}
 .madm-acct h3{margin:20px 0 4px;font-size:1.02rem}
+/* exams: teachers -> exams -> students */
+.madm-exmeta{margin:6px 0 18px}
+.madm-exstu{margin-bottom:18px}
+.madm-exstu h2{margin-top:0}
+.madm-ans{margin:8px 0;border-top:1px solid var(--line);padding-top:8px}
+.madm-ans summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
+.madm-exan{margin-top:8px}

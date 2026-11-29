@@ -342,7 +342,7 @@
     clearTimeout(st.exTimer);
     if (S && keepUnsynced && st.me && !(allSynced() && exSynced())) writeJSON(K_PEND + uid, { S: JSON.parse(JSON.stringify(S)), meta: readJSON(K_SYNC), at: Date.now(), stu: stuCount(stuAll()) ? stuAll() : null, exm: readJSON(K_EXS) });
     if (S) { emptyState(S); S.role = ''; st.hooks.persist(); }
-    writeJSON(K_SYNC, null); writeJSON(K_STU, null); writeJSON(K_EXS, null); st.exPulled = 0; st.exState = 'idle';
+    writeJSON(K_SYNC, null); writeJSON(K_STU, null); writeJSON(K_EXS, null); st.exPulled = 0; st.exReady = null; st.exState = 'idle';
     try { localStorage.removeItem('hub-assistant-key'); } catch (e) {}
     st.session = null; st.me = null; st.invite = null; saveMark(); setSync('idle');
   }
@@ -397,9 +397,24 @@
     var ref = exCol(uid).doc(id);
     return ref.collection('parts').get().then(function (snap) { var b = st.db.batch(); snap.docs.forEach(function (d) { b.delete(d.ref); }); b.delete(ref); return b.commit(); });
   }
+  /* Pulls and pushes run one after the other, and the first push of a session waits for a pull: a device that has
+     an exam but none of its students (a new device) must not overwrite the account's students with nothing. */
+  function exQueue(fn) { var run = function () { return fn(); }; st.exQ = (st.exQ || Promise.resolve()).then(run, run); return st.exQ; }
   function exPush() {
     if (!examsOn()) return Promise.resolve(false);
     if (st.exBusy) { st.exAgain = true; return st.exBusy; }
+    st.exBusy = exQueue(function () {
+      if (st.exReady === (st.me && st.me.uid)) return doPush();
+      return doPull().then(function () { return st.exReady === (st.me && st.me.uid) ? doPush() : false; });
+    }).then(function (r) {
+      st.exBusy = null;
+      if (st.exAgain) { st.exAgain = false; exSchedule(1500); return false; }
+      return r;
+    });
+    return st.exBusy;
+  }
+  function doPush() {
+    if (!examsOn()) return Promise.resolve(false);
     var uid = st.me.uid, M = exMeta(uid), all = stuAll(), jobs = [];
     examsOf(st.hooks.state()).forEach(function (ex) {
       if (!ex || !exOk(ex.id) || (M.del || []).indexOf(ex.id) > -1) return;
@@ -415,19 +430,17 @@
     var chain = Promise.resolve(), big = false;
     jobs.forEach(function (j) { chain = chain.then(function () { return exWrite(uid, j).catch(function (e) { if (e && e.code === 'too-big') { big = true; return; } throw e; }); }); });
     dels.forEach(function (id) { chain = chain.then(function () { return exDelete(uid, id).then(function () { var M2 = exMeta(uid); M2.del = (M2.del || []).filter(function (x) { return x !== id; }); delete M2.ex[id]; writeJSON(K_EXS, M2); }); }); });
-    st.exBusy = chain.then(function () {
-      st.exBusy = null; st.exRetry = 0;
-      if (st.exAgain) { st.exAgain = false; exSchedule(1500); return false; }
+    return chain.then(function () {
+      st.exRetry = 0;
       var ok = exSynced(); st.exState = big ? 'error' : ok ? 'ok' : 'pending'; st.exWhy = big ? 'big' : ''; exNotify(); return ok;
     }, function (e) {
-      st.exBusy = null; var c = (e && e.code) || '';
+      var c = (e && e.code) || '';
       if (/resource-exhausted/.test(c)) { st.exState = 'error'; st.exWhy = 'quota'; clearTimeout(st.exTimer); st.exTimer = setTimeout(exPush, 15 * 60000); }
       else if (/permission-denied/.test(c) && (st.exRetry = (st.exRetry || 0) + 1) < 3) { st.exState = 'pending'; clearTimeout(st.exTimer); st.exTimer = setTimeout(exPush, 2500); }
       else if (/permission-denied/.test(c)) { st.exState = 'error'; st.exWhy = 'perm'; }
       else { st.exState = 'offline'; clearTimeout(st.exTimer); st.exTimer = setTimeout(exPush, 30000); }
       exNotify(); return false;
     });
-    return st.exBusy;
   }
   function exSynced() {
     if (!st.me) return true;
@@ -452,13 +465,17 @@
   function exPull(force) {
     if (!examsOn()) return Promise.resolve(false);
     if (!force && st.exPulled && Date.now() - st.exPulled < 30000) return Promise.resolve(false);
+    return exQueue(doPull);
+  }
+  function doPull() {
+    if (!examsOn()) return Promise.resolve(false);
     var uid = st.me.uid;
     return exCol(uid).get().then(function (snap) {
-      st.exPulled = Date.now();
+      st.exPulled = Date.now(); st.exReady = uid;
       var M = exMeta(uid), heads = {}, want = [];
       snap.docs.forEach(function (d) { heads[d.id] = d.data(); var m = M.ex[d.id]; if ((M.del || []).indexOf(d.id) < 0 && !(m && m.at >= d.data().at)) want.push(d.id); });
       return Promise.all(want.map(function (id) { return exCol(uid).doc(id).collection('parts').get().then(function (s) { return { id: id, g: group(s.docs) }; }, function () { return null; }); })).then(function (got) {
-        var S = st.hooks.state(), all = stuAll(), M2 = exMeta(uid), local = {}, changed = false;
+        var S = st.hooks.state(), all = stuAll(), M2 = exMeta(uid), local = {}, changed = false, restored = false;
         examsOf(S).forEach(function (ex) { local[ex.id] = ex; });
         got.forEach(function (r) {
           if (!r || !r.g.exam || !r.g.students) return;
@@ -466,7 +483,7 @@
           var cex = parse(r.g.exam.json), cst = parse(r.g.students.json); if (!cex || cst === undefined) return;
           var lex = local[r.id], m = M2.ex[r.id], lhs = hash(JSON.stringify(all[r.id] || {})), clean = (m && m.hs === lhs) || !stuCount({ x: all[r.id] });
           var res = clean ? cst : mergeStudents(all[r.id], cst);
-          if (!lex) { if (!S.mods || typeof S.mods !== 'object') S.mods = {}; S.mods.exams = S.mods.exams && typeof S.mods.exams === 'object' ? S.mods.exams : { v: 1 }; if (!Array.isArray(S.mods.exams.exams)) S.mods.exams.exams = []; S.mods.exams.exams.push(cex); lex = cex; changed = true; }
+          if (!lex) { if (!S.mods || typeof S.mods !== 'object') S.mods = {}; S.mods.exams = S.mods.exams && typeof S.mods.exams === 'object' ? S.mods.exams : { v: 1 }; if (!Array.isArray(S.mods.exams.exams)) S.mods.exams.exams = []; S.mods.exams.exams.push(cex); lex = cex; changed = restored = true; }
           if (JSON.stringify(all[r.id] || {}) !== JSON.stringify(res)) { if (stuCount({ x: res }) || (res && Object.keys(res).length)) all[r.id] = res; else delete all[r.id]; changed = true; }
           var hh = exHashes(lex, all[r.id]);
           M2.ex[r.id] = { h: hh.h, hs: hh.hs, at: h.at, n: { exam: r.g.exam.n, students: r.g.students.n }, ok: clean && exJSON(lex) === r.g.exam.json };
@@ -475,10 +492,16 @@
         Object.keys(M2.ex).forEach(function (id) { if (!heads[id] && M2.ex[id].ok && !local[id]) { delete all[id]; delete M2.ex[id]; changed = true; } });
         writeJSON(K_STU, Object.keys(all).length ? all : null); writeJSON(K_EXS, M2);
         if (changed) st.hooks.persist();
-        exSchedule(); exNotify();
+        if (restored) schedule();          /* the general sync carries the restored exam back into the hub state copy */
+        if (!exSynced()) exSchedule(); else { st.exState = 'ok'; }
+        exNotify();
         return changed;
       });
-    }, function (e) { st.exState = /permission/.test((e && e.code) || '') ? 'error' : 'offline'; exNotify(); return false; });
+    }, function (e) {
+      st.exState = /permission/.test((e && e.code) || '') ? 'error' : 'offline'; exNotify();
+      clearTimeout(st.exTimer); st.exTimer = setTimeout(exPush, 30000);
+      return false;
+    });
   }
 
   /* ---------- registration and sign-in ---------- */
