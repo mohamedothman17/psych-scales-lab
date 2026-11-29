@@ -34,13 +34,13 @@ export const UI = {
 export const HOME = {
   ar: {
     title: 'أوسوم OSOM: منصة عربية للبحث النفسي والقياس وتنمية الأطفال',
-    desc: 'خطة بحثك في عشر مراحل، ومختبرا القياس والإحصاء، ومكتبة نظريات بأدلتها، وفحص قبل التسليم، ومحاكي للأخصائي، وصانع امتحانات للمعلم والمحاضر، وألعاب تنمّي قدرات الطفل. بالعربية، ومجانية.',
-    img: { file: 'og.jpg', l1: 'البحث النفسي', l2: 'من السؤال إلى النتيجة', sub: 'للباحث والطالب والأخصائي وولي الأمر', words: ['خطة بحثك خطوة بخطوة', 'مختبرا القياس والإحصاء', 'مكتبة النظريات', 'ألعاب لنمو الأطفال'], url: 'osom.site' },
+    desc: 'خطة بحثك في عشر مراحل، ومختبرا القياس والإحصاء، ومكتبة نظريات بأدلتها، وفحص قبل التسليم، ومحاكي للأخصائي، وصانع امتحانات للمعلم والمحاضر، وألعاب تفكير قصيرة للأطفال. بالعربية، ومجانية.',
+    img: { file: 'og.jpg', l1: 'البحث النفسي', l2: 'من السؤال إلى النتيجة', sub: 'للباحث والطالب والأخصائي وولي الأمر', words: ['خطة بحثك خطوة بخطوة', 'مختبرا القياس والإحصاء', 'مكتبة النظريات', 'ألعاب تفكير للأطفال'], url: 'osom.site' },
     alt: 'بطاقة أوسوم: البحث النفسي من السؤال إلى النتيجة، للباحث والطالب والأخصائي وولي الأمر، مع أربعة من أقسام المنصة.'
   },
   en: {
     title: 'OSOM: an Arabic platform for psychology research, measurement and child development',
-    desc: 'Plan your study in ten stages, use the psychometrics and statistics labs, read theories with their evidence, check your file before you submit, build exams with controlled difficulty, and play games that build children’s abilities. Free.',
+    desc: 'Plan your study in ten stages, use the psychometrics and statistics labs, read theories with their evidence, check your file before you submit, build exams with controlled difficulty, and play short thinking games with children. Free.',
     img: { file: 'og-en.jpg', l1: 'Psychology research,', l2: 'from question to result', sub: 'For researchers, students, specialists and parents', words: ['Research projects', 'Two research labs', 'Theory library', 'Children’s activities'], url: 'osom.site' },
     alt: 'OSOM card: psychology research from question to result, for researchers, students, specialists and parents, with four of the platform’s sections.'
   }
@@ -194,41 +194,41 @@ export const SECTIONS = [
     id: 'kids', route: '#kids', hubspot: false,
     ar: {
       name: 'ألعاب الأطفال وأنشطتهم',
-      title: 'ألعاب تنمّي قدرات الطفل من الصف الأول إلى السادس | أوسوم OSOM',
-      ogTitle: 'ألعاب قصيرة تنمّي قدرات طفلك | أوسوم',
-      desc: 'خمس ألعاب قصيرة لأطفال المرحلة الابتدائية تنمّي الذاكرة العاملة، وضبط الاستجابة، والمرونة، والاستدلال، والتخطيط. الصعوبة تتكيف مع الطفل، والتقدّم يظهر لولي الأمر. ليست اختبار ذكاء.',
-      h1: 'ألعاب قصيرة تنمّي قدرات طفلك',
+      title: 'ألعاب تفكير قصيرة للأطفال من الصف الأول إلى السادس | أوسوم OSOM',
+      ogTitle: 'ألعاب تفكير قصيرة تلعبها مع طفلك | أوسوم',
+      desc: 'خمس ألعاب قصيرة لأطفال المرحلة الابتدائية، مبنية على مهام معروفة للذاكرة العاملة وضبط الاستجابة والمرونة والاستدلال والتخطيط. الصعوبة تتكيف مع الطفل، وولي الأمر يرى ماذا لعب وكيف. ليست اختبار ذكاء ولا علاجًا.',
+      h1: 'ألعاب تفكير قصيرة تلعبها مع طفلك',
       lead: 'خمس ألعاب لأطفال الصف الأول إلى السادس الابتدائي، كل لعبة بضع دقائق، مبنية على مهام معروفة في علم النفس المعرفي، ومعها أنشطة بسيطة تلعبونها في البيت.',
       points: [
-        ['خمس قدرات وخمس ألعاب', '«النجوم المنوّرة» للذاكرة العاملة، و«قطة أم كلب؟» لضبط الاستجابة، و«غيّر القاعدة» للمرونة المعرفية، و«كمّل النمط» للاستدلال، و«برج الحلقات» للتخطيط.'],
+        ['خمس ألعاب، ولكل لعبة مهارة تفكير', '«النجوم المنوّرة» للذاكرة العاملة، و«قطة أم كلب؟» لضبط الاستجابة، و«غيّر القاعدة» للمرونة المعرفية، و«كمّل النمط» للاستدلال، و«برج الحلقات» للتخطيط.'],
         ['صعوبة تتكيف مع الطفل', 'تزيد الصعوبة درجة بعد كل نجاح، وتنقص بعد خطأين متتاليين، فيبقى الطفل في مستوى يناسبه.'],
-        ['تقدّم يراه ولي الأمر', 'حلقات نمو أسبوعية تبيّن ما لعبه الطفل، وملخص لولي الأمر، واقتراحات أنشطة منزلية لكل قدرة.'],
+        ['ما يراه ولي الأمر', 'حلقات أسبوعية تبيّن ما لعبه الطفل ومتى، ووصف بسيط لكل جلسة، وأنشطة للبيت بلا شاشة.'],
         ['عوالم يختارها الطفل', 'حيوانات، وفضاء، وسيارات، وبحر، وديناصورات، وروبوتات، وحكايات، وطعام.']
       ],
       who: 'لأولياء أمور أطفال المرحلة الابتدائية، وللأخصائيين الذين يتابعون أطفالًا.',
       note: 'أنشطة نمو وملاحظة، وليست اختبارات مقننة ولا تشخيصًا ولا مقياس ذكاء، ولا تعطي الطفل لقبًا ولا رقمًا. بيانات الطفل تبقى على جهازك، ولا قياس للزيارات في هذه الصفحة.',
       cta: 'افتح ألعاب الأطفال',
-      img: { l1: 'ألعاب قصيرة', l2: 'تنمّي قدرات طفلك', words: ['خمس ألعاب', 'الصف الأول إلى السادس', 'تتكيّف مع الطفل', 'ليست اختبار ذكاء'] },
-      alt: 'بطاقة أوسوم: خمس ألعاب قصيرة تنمّي قدرات الطفل من الصف الأول إلى السادس، تتكيف معه، وليست اختبار ذكاء.'
+      img: { l1: 'ألعاب تفكير قصيرة', l2: 'تلعبها مع طفلك', words: ['خمس ألعاب', 'الصف الأول إلى السادس', 'تتكيّف مع الطفل', 'ليست اختبار ذكاء'] },
+      alt: 'بطاقة أوسوم: خمس ألعاب تفكير قصيرة للأطفال من الصف الأول إلى السادس، تتكيف مع الطفل، وليست اختبار ذكاء.'
     },
     en: {
       name: 'Children’s games and activities',
-      title: 'Short games that build children’s abilities, grades 1 to 6 | OSOM',
-      ogTitle: 'Short games that build your child’s abilities | OSOM',
-      desc: 'Five short games for primary-school children that exercise working memory, response control, flexibility, reasoning and planning. Difficulty adapts to the child and progress is shown to the parent. Not an IQ test.',
-      h1: 'Short games that build your child’s abilities',
+      title: 'Short thinking games for children, grades 1 to 6 | OSOM',
+      ogTitle: 'Short thinking games to play with your child | OSOM',
+      desc: 'Five short games for primary-school children, built on well-known tasks for working memory, response control, flexibility, reasoning and planning. Difficulty adapts to the child, and the parent sees what was played and how. Not an IQ test and not a treatment.',
+      h1: 'Short thinking games to play with your child',
       lead: 'Five games for children in grades 1 to 6, a few minutes each, built on well-known tasks from cognitive psychology, with simple activities to play at home.',
       points: [
-        ['Five abilities, five games', '“Shining stars” for working memory, “Cat or dog?” for response control, “Change the rule” for cognitive flexibility, “Finish the pattern” for reasoning, and “Ring tower” for planning.'],
+        ['Five games, one thinking skill each', '“Shining stars” for working memory, “Cat or dog?” for response control, “Change the rule” for cognitive flexibility, “Finish the pattern” for reasoning, and “Ring tower” for planning.'],
         ['Difficulty that adapts', 'Difficulty goes up a step after each success and down after two misses in a row, so the child stays at a level that suits them.'],
-        ['Progress the parent can see', 'Weekly growth rings show what the child played, with a summary for the parent and home activities for each ability.'],
+        ['What the parent sees', 'Weekly rings show what the child played and when, a plain description of each session, and screen-free activities for home.'],
         ['Worlds the child chooses', 'Animals, space, cars, the sea, dinosaurs, robots, tales and food.']
       ],
       who: 'Parents of primary-school children, and specialists who follow children.',
       note: 'These are development and observation activities, not standardized tests, not a diagnosis and not an IQ measure; they never give a child a label or a number. The child’s data stays on your device, and this page has no visit measurement.',
       cta: 'Open the children’s games',
-      img: { l1: 'Short games that', l2: 'build your child’s abilities', words: ['Five short games', 'Grades 1 to 6', 'Adapts to the child', 'Not an IQ test'] },
-      alt: 'OSOM card: five short games that build children’s abilities in grades 1 to 6, adapt to the child, and are not an IQ test.'
+      img: { l1: 'Short thinking games', l2: 'to play with your child', words: ['Five short games', 'Grades 1 to 6', 'Adapts to the child', 'Not an IQ test'] },
+      alt: 'OSOM card: five short thinking games for children in grades 1 to 6 that adapt to the child and are not an IQ test.'
     }
   },
   {
@@ -443,10 +443,10 @@ export const LANDING = {
   ar: {
     title: 'أوسوم OSOM | منصة عربية للبحث النفسي والقياس وتنمية الأطفال',
     ogTitle: 'أوسوم OSOM: البحث النفسي من السؤال إلى النتيجة',
-    desc: 'منصة عربية مجانية للباحث وطالب علم النفس والأخصائي والمعلم وولي الأمر: خطة بحثك في عشر مراحل، ومختبرا القياس والإحصاء، ومكتبة نظريات بأدلتها، وفحص قبل التسليم، وصانع امتحانات، وألعاب لنمو الطفل.',
+    desc: 'منصة عربية مجانية للباحث وطالب علم النفس والأخصائي والمعلم وولي الأمر: خطة بحثك في عشر مراحل، ومختبرا القياس والإحصاء، ومكتبة نظريات بأدلتها، وفحص قبل التسليم، وصانع امتحانات، وألعاب تفكير للأطفال.',
     eyebrow: 'منصة عربية للبحث النفسي والقياس',
     h1a: 'البحث النفسي،', h1b: 'من السؤال إلى النتيجة',
-    lead: 'أوسوم مكان واحد لمن يعمل في علم النفس بالعربية: يكتب الباحث خطة بحثه ويختار الاختبار الإحصائي، ويرتّب الأخصائي تفكيره في الحالة، ويلعب ولي الأمر مع طفله ألعابًا تنمّي قدراته. مجانية، وتعمل من المتصفح.',
+    lead: 'أوسوم مكان واحد لمن يعمل في علم النفس بالعربية: يكتب الباحث خطة بحثه ويختار الاختبار الإحصائي، ويرتّب الأخصائي تفكيره في الحالة، ويلعب ولي الأمر مع طفله ألعاب تفكير قصيرة. مجانية، وتعمل من المتصفح.',
     cta: 'افتح المنصة', cta2: 'تعرّف على الأقسام',
     ctaNote: 'بلا تسجيل. يُحفظ عملك على جهازك حتى تُفعَّل الحسابات.',
     qHead: 'خمسة أسئلة يمر بها كل بحث، ولكل سؤال مكان في أوسوم',
@@ -513,10 +513,10 @@ export const LANDING = {
   en: {
     title: 'OSOM | An Arabic platform for psychology research, measurement and child development',
     ogTitle: 'OSOM: psychology research, from question to result',
-    desc: 'A free Arabic platform for researchers, psychology students, specialists, teachers and parents: plan your study in ten stages, two labs for measurement and statistics, a theory library with evidence, a pre-submission check, an exam studio and games for children’s development.',
+    desc: 'A free Arabic platform for researchers, psychology students, specialists, teachers and parents: plan your study in ten stages, two labs for measurement and statistics, a theory library with evidence, a pre-submission check, an exam studio and short thinking games for children.',
     eyebrow: 'An Arabic platform for psychology research and measurement',
     h1a: 'Psychology research,', h1b: 'from question to result',
-    lead: 'OSOM is one place for people who work in psychology in Arabic: researchers plan their study and choose the statistical test, specialists organise their thinking about a case, and parents play games with their child that build abilities. Free, and it runs in the browser.',
+    lead: 'OSOM is one place for people who work in psychology in Arabic: researchers plan their study and choose the statistical test, specialists organise their thinking about a case, and parents play short thinking games with their child. Free, and it runs in the browser.',
     cta: 'Open OSOM', cta2: 'See the sections',
     ctaNote: 'No sign-up. Your work is saved on your device until accounts are switched on.',
     qHead: 'Five questions every study goes through, and a place for each one in OSOM',
