@@ -8,16 +8,16 @@
   'use strict';
   var X = window.HubSchools, H = X.H, esc = H.esc, $ = H.$, $$ = H.$$, ic = H.ic, t = X.t, tt = X.tt, n = X.n, SB = window.HubSchoolsSubs, IM = window.HubSchoolsImport, CO = window.HubSchoolsCountries;
   var S = {
-    'td.h': ['اليوم', 'النهارده', 'Today'], 'td.lead': ['الغياب والاحتياطي والإشراف والاجتماعات ليوم {d}.', '', 'Absences, cover, duties and meetings for {d}.'],
+    'td.h': ['اليوم', 'النهارده', 'Today'], 'td.lead': ['الغياب والاحتياطي والإشراف والاجتماعات · {d}', '', 'Absences, cover, duties and meetings · {d}'],
     'td.prev': ['اليوم السابق', 'اليوم اللي قبله', 'Previous day'], 'td.next': ['اليوم التالي', 'اليوم اللي بعده', 'Next day'], 'td.today': ['اليوم', 'النهارده', 'Today'],
     'td.off': ['ليس يوم دراسة: {w}', 'مش يوم دراسة: {w}', 'Not a school day: {w}'], 'td.weekend': ['عطلة نهاية الأسبوع', 'إجازة آخر الأسبوع', 'weekend'], 'td.holiday': ['إجازة أو إغلاق', 'إجازة أو قفل', 'holiday or closure'],
     'td.notpub': ['لا جدول منشور بعد: الاحتياطي واللوحة الحية تحتاجه.', 'لسه مفيش جدول منشور: الاحتياطي واللوحة الحية محتاجينه.', 'No published timetable yet: cover and the live board need one.'],
     'td.profile': ['جدول الجرس اليوم', '', 'Bell profile today'],
-    'ab.h': ['الغياب اليوم', 'الغياب النهارده', 'Absent today'], 'ab.add': ['سجّل غيابًا', 'سجّل غياب', 'Record an absence'], 'ab.who': ['الموظف', '', 'Staff member'], 'ab.allday': ['اليوم كله', '', 'The whole day'],
-    'ab.periods': ['حصص بعينها (تأخر أو انصراف مبكر)', 'حصص معيّنة (تأخير أو مشي بدري)', 'Some periods (late arrival or early leave)'], 'ab.type': ['النوع (يراه المدير والوكيل فقط)', 'النوع (بيشوفه المدير والوكيل بس)', 'Type (seen by the principal and deputy only)'],
-    'ab.leave': ['إجازة', '', 'Leave'], 'ab.sick': ['مرضي', '', 'Sick'], 'ab.mission': ['مأمورية', '', 'Official mission'], 'ab.training': ['تدريب', '', 'Training'], 'ab.other': ['أخرى', 'حاجة تانية', 'Other'],
-    'ab.none': ['لا غياب مسجّل اليوم.', 'مفيش غياب متسجّل النهارده.', 'No absence recorded today.'], 'ab.whole': ['اليوم كله', '', 'whole day'], 'ab.some': ['الحصص {p}', '', 'periods {p}'],
-    'ab.nodetail': ['لا يُكتب سبب طبي ولا تفاصيل؛ النوع فقط.', 'مفيش سبب طبي ولا تفاصيل؛ النوع بس.', 'No medical reason or details are written; the type only.'],
+    'abs.h': ['الغياب اليوم', 'الغياب النهارده', 'Absent today'], 'abs.add': ['سجّل غيابًا', 'سجّل غياب', 'Record an absence'], 'abs.who': ['الموظف', '', 'Staff member'], 'abs.allday': ['اليوم كله', '', 'The whole day'],
+    'abs.periods': ['حصص بعينها (تأخر أو انصراف مبكر)', 'حصص معيّنة (تأخير أو مشي بدري)', 'Some periods (late arrival or early leave)'], 'abs.type': ['النوع (يراه المدير والوكيل فقط)', 'النوع (بيشوفه المدير والوكيل بس)', 'Type (seen by the principal and deputy only)'],
+    'abs.leave': ['إجازة', '', 'Leave'], 'abs.sick': ['مرضي', '', 'Sick'], 'abs.mission': ['مأمورية', '', 'Official mission'], 'abs.training': ['تدريب', '', 'Training'], 'abs.other': ['أخرى', 'حاجة تانية', 'Other'],
+    'abs.none': ['لا غياب مسجّل اليوم.', 'مفيش غياب متسجّل النهارده.', 'No absence recorded today.'], 'abs.whole': ['اليوم كله', '', 'whole day'], 'abs.some': ['الحصص {p}', '', 'periods {p}'],
+    'abs.nodetail': ['لا يُكتب سبب طبي ولا تفاصيل؛ النوع فقط.', 'مفيش سبب طبي ولا تفاصيل؛ النوع بس.', 'No medical reason or details are written; the type only.'],
     'gp.h': ['حصص تحتاج تغطية', 'حصص محتاجة تغطية', 'Periods to cover'], 'gp.none': ['كل الحصص مغطاة.', 'كل الحصص متغطية.', 'Every period is covered.'], 'gp.open': ['{n} حصة بلا تغطية', '', '{n} uncovered'],
     'gp.line': ['{p} · {c} · {s} · بدل {t}', '', '{p} · {c} · {s} · for {t}'], 'gp.confirm': ['اعتمد', '', 'Confirm'], 'gp.anyone': ['أو اختر أي شخص فاضٍ', 'أو اختار أي حد فاضي', 'Or pick anyone free'],
     'gp.nocand': ['لا يوجد معلّم فاضٍ يناسب هذه الحصة.', 'مفيش مدرس فاضي ينفع للحصة دي.', 'No free teacher fits this period.'],
@@ -84,35 +84,35 @@
   function todayView(a, b) {
     if (a === 'display') return display();
     var date = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : X.today(), rec = dayRec(date), ctx = ctxFor(date), pub = X.published(), off = schoolDayState(date);
-    var staff = X.list('staff').slice().sort(function (x, y) { return String(x.name).localeCompare(String(y.name), 'ar'); }), P = X.periods();
+    var staff = X.list('staff').slice().sort(function (x, y) { return String(x.name).localeCompare(String(y.name), 'ar', { numeric: true }); }), P = X.periods();
     var nav = '<div class="msch-daynav"><a class="btn ghost" href="#schools/today/' + X.addDays(date, -1) + '">' + ic('back', 'flip') + tt('td.prev') + '</a><input type="date" id="sc-date" value="' + date + '" aria-label="' + tt('td.h') + '">' + (date !== X.today() ? '<a class="btn ghost" href="#schools/today">' + tt('td.today') + '</a>' : '') + '<a class="btn ghost" href="#schools/today/' + X.addDays(date, 1) + '">' + tt('td.next') + ic('fwd') + '</a></div>';
     var warn = (off ? '<p class="msch-note warn">' + esc(t('td.off', { w: t('td.' + off) })) + '</p>' : '') + (pub ? '' : '<p class="msch-note warn">' + tt('td.notpub') + ' <a href="#schools/tt">' + tt('tab.tt') + '</a></p>');
     /* absences */
-    var absCard = '<section class="msch-card"><h2>' + tt('ab.h') + '</h2>' + ((rec.abs || []).length ? '<ul class="msch-list">' + rec.abs.map(function (x, i) { return '<li><span><b dir="auto">' + esc(X.staffName(x.staff)) + '</b> · ' + (x.periods === 'all' ? tt('ab.whole') : esc(t('ab.some', { p: x.periods.map(function (p) { return n(p + 1); }).join('، ') }))) + ' · <span class="msch-tag">' + tt('ab.' + x.type) + '</span></span><button type="button" class="btn icon" data-abdel="' + i + '" aria-label="' + tt('remove') + '">' + ic('trash') + '</button></li>'; }).join('') + '</ul>' : '<p class="muted">' + tt('ab.none') + '</p>') +
-      '<form id="sc-abf" class="msch-absform"><h3>' + tt('ab.add') + '</h3>' + X.fld('sc-abw', t('ab.who'), '<select id="sc-abw" required><option value="">—</option>' + staff.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('') + '</select>') +
-      '<fieldset class="msch-radios"><legend class="sr">' + tt('ab.periods') + '</legend><label><input type="radio" name="abw" value="all" checked> ' + tt('ab.allday') + '</label><label><input type="radio" name="abw" value="some"> ' + tt('ab.periods') + '</label></fieldset>' +
-      '<fieldset class="msch-days" id="sc-abp" hidden><legend class="sr">' + tt('ab.periods') + '</legend>' + Array.apply(null, { length: P }).map(function (_, p) { return '<label><input type="checkbox" name="abp" value="' + p + '"> ' + n(p + 1) + '</label>'; }).join('') + '</fieldset>' +
-      X.fld('sc-abt', t('ab.type'), '<select id="sc-abt">' + ABS.map(function (k) { return '<option value="' + k + '">' + tt('ab.' + k) + '</option>'; }).join('') + '</select>', t('ab.nodetail')) +
-      '<p><button class="btn" type="submit">' + ic('plus') + tt('ab.add') + '</button></p></form></section>';
+    var absCard = '<section class="msch-card"><h2>' + tt('abs.h') + '</h2>' + ((rec.abs || []).length ? '<ul class="msch-list">' + rec.abs.map(function (x, i) { return '<li><span><b dir="auto">' + esc(X.staffName(x.staff)) + '</b> · ' + (x.periods === 'all' ? tt('abs.whole') : esc(t('abs.some', { p: x.periods.map(function (p) { return n(p + 1); }).join('، ') }))) + ' · <span class="msch-tag">' + tt('abs.' + x.type) + '</span></span><button type="button" class="btn icon" data-abdel="' + i + '" aria-label="' + tt('remove') + '">' + ic('trash') + '</button></li>'; }).join('') + '</ul>' : '<p class="muted">' + tt('abs.none') + '</p>') +
+      '<form id="sc-abf" class="msch-absform"><h3>' + tt('abs.add') + '</h3>' + X.fld('sc-abw', t('abs.who'), '<select id="sc-abw" required><option value="">—</option>' + staff.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('') + '</select>') +
+      '<fieldset class="msch-radios"><legend class="sr">' + tt('abs.periods') + '</legend><label><input type="radio" name="abw" value="all" checked> ' + tt('abs.allday') + '</label><label><input type="radio" name="abw" value="some"> ' + tt('abs.periods') + '</label></fieldset>' +
+      '<fieldset class="msch-days" id="sc-abp" hidden><legend class="sr">' + tt('abs.periods') + '</legend>' + Array.apply(null, { length: P }).map(function (_, p) { return '<label><input type="checkbox" name="abp" value="' + p + '"> ' + n(p + 1) + '</label>'; }).join('') + '</fieldset>' +
+      X.fld('sc-abt', t('abs.type'), '<select id="sc-abt">' + ABS.map(function (k) { return '<option value="' + k + '">' + tt('abs.' + k) + '</option>'; }).join('') + '</select>', t('abs.nodetail')) +
+      '<p><button class="btn" type="submit">' + ic('plus') + tt('abs.add') + '</button></p></form></section>';
     /* gaps and candidates */
     var gaps = ctx.d > -1 ? SB.gaps(ctx) : [], unc = rec.subs || [], goldUsed = false;
     var openG = gaps.filter(function (g) { return !g.cover && !unc.some(function (u) { return !u.sub && u.p === g.p && u.l === g.l && u.k === g.k; }); });
     var gapCard = '<section class="msch-card msch-gaps"><h2>' + tt('gp.h') + (openG.length ? ' <span class="msch-tag warn">' + esc(t('gp.open', { n: n(openG.length) })) + '</span>' : '') + '</h2>' + (!gaps.length ? '<p class="msch-ok">' + ic('check') + tt('gp.none') + '</p>' : '<ol class="msch-gaplist">' + gaps.map(function (g, gi) {
-      var head = '<p class="msch-gaphead"><b>' + esc(t('gp.line', { p: periodLabel(g.p), c: X.unitName(g.cls), s: X.subjName(g.subj), t: X.staffName(g.absent) })) + '</b> <span class="muted">' + esc(X.periodTime(g.p)) + '</span></p>';
+      var head = '<p class="msch-gaphead"><b>' + X.tb('gp.line', { p: periodLabel(g.p), c: X.unitName(g.cls), s: X.subjName(g.subj), t: X.staffName(g.absent) }) + '</b> <bdi class="muted num" dir="ltr">' + esc(X.periodTime(g.p)) + '</bdi></p>';
       var u = unc.filter(function (x) { return !x.sub && x.p === g.p && x.l === g.l && x.k === g.k; })[0];
-      if (g.cover) return '<li class="done">' + head + '<p class="msch-ok">' + ic('check') + esc(t('gp.covered', { t: X.staffName(g.cover) })) + ' <button type="button" class="btn ghost" data-uncover="' + gi + '">' + tt('gp.undo') + '</button></p></li>';
+      if (g.cover) return '<li class="done">' + head + '<p class="msch-ok">' + ic('check') + X.tb('gp.covered', { t: X.staffName(g.cover) }) + ' <button type="button" class="btn ghost" data-uncover="' + gi + '">' + tt('gp.undo') + '</button></p></li>';
       if (u) return '<li class="unc">' + head + '<p class="msch-unc">' + ic('close') + tt('gp.unc') + ' <button type="button" class="btn ghost" data-uncover="' + gi + '">' + tt('gp.undo') + '</button></p></li>';
       var cands = SB.candidates(ctx, g), top = cands.slice(0, 3), first = !goldUsed && top.length; if (first) goldUsed = true;
       var free = ctx.teachers.filter(function (x) { return x.id !== g.absent && cands.every(function (c) { return c.t !== x.id; }) && SB.statusAt(ctx, x.id, g.p).st === 'free'; });
       return '<li>' + head + (top.length ? '<ul class="msch-cands">' + top.map(function (c, ci) {
-        return '<li' + (ci === 0 ? ' class="best"' : '') + '><div class="msch-cand"><b dir="auto">' + esc(c.name) + '</b><span class="msch-chips">' + c.reasons.map(chip).join('') + '</span></div><button type="button" class="btn' + (ci === 0 ? ' primary' : '') + '" data-conf="' + gi + '" data-t="' + esc(c.t) + '">' + tt('gp.confirm') + '</button></li>';
+        return '<li' + (ci === 0 ? ' class="best"' : '') + '><div class="msch-cand"><b dir="auto">' + esc(c.name) + '</b><span class="msch-chips">' + c.reasons.map(chip).join('') + '</span></div><button type="button" class="btn' + (ci === 0 && first ? ' primary' : '') + '" data-conf="' + gi + '" data-t="' + esc(c.t) + '">' + tt('gp.confirm') + '</button></li>';
       }).join('') + '</ul>' : '<p class="msch-note warn">' + tt('gp.nocand') + '</p><p class="hint">' + tt('gp.opts') + '</p>') +
         '<div class="msch-other">' + (free.length || cands.length > 3 ? '<label class="sr" for="sc-any' + gi + '">' + tt('gp.anyone') + '</label><select id="sc-any' + gi + '" data-any="' + gi + '"><option value="">' + tt('gp.anyone') + '…</option>' + cands.slice(3).concat(free.map(function (x) { return { t: x.id, name: x.name }; })).map(function (c) { return '<option value="' + esc(c.t) + '">' + esc(c.name) + '</option>'; }).join('') + '</select>' : '') +
         '<button type="button" class="btn ghost" data-unc="' + gi + '">' + tt('gp.uncovered') + '</button></div></li>';
     }).join('') + '</ol>') + '</section>';
     /* confirmed cover */
     var conf = (rec.subs || []).filter(function (x) { return x.sub; });
-    var subCard = '<section class="msch-card"><h2>' + tt('sb.h') + '</h2>' + (conf.length ? '<ul class="msch-list">' + conf.map(function (x, i) { var l = X.byId('lessons', x.l) || {}; return '<li><span><b dir="auto">' + esc(X.staffName(x.sub)) + '</b> · ' + esc(periodLabel(x.p)) + ' · ' + esc(X.unitName(l.cls)) + ' · ' + esc(X.subjName(l.subj)) + '</span><span class="row"><button type="button" class="btn ghost" data-slip="' + i + '">' + ic('print') + tt('sb.slip') + '</button><button type="button" class="btn ghost" data-copy="' + i + '">' + tt('sb.copy') + '</button>' + (X.byId('staff', x.sub) && X.byId('staff', x.sub).phone ? '<button type="button" class="btn ghost" data-wa="' + i + '">' + tt('sb.wa') + '</button>' : '') + '</span></li>'; }).join('') + '</ul><p><button type="button" class="btn" id="sc-slips">' + ic('print') + tt('sb.slips') + '</button></p>' : '<p class="muted">—</p>') + '</section>';
+    var subCard = '<section class="msch-card"><h2>' + tt('sb.h') + '</h2>' + (conf.length ? '<ul class="msch-list">' + conf.map(function (x, i) { var l = X.byId('lessons', x.l) || {}; return '<li><span><b dir="auto">' + esc(X.staffName(x.sub)) + '</b> · ' + esc(periodLabel(x.p)) + ' · <bdi>' + esc(X.unitName(l.cls)) + '</bdi> · <bdi>' + esc(X.subjName(l.subj)) + '</bdi></span><span class="row"><button type="button" class="btn ghost" data-slip="' + i + '">' + ic('print') + tt('sb.slip') + '</button><button type="button" class="btn ghost" data-copy="' + i + '">' + tt('sb.copy') + '</button>' + (X.byId('staff', x.sub) && X.byId('staff', x.sub).phone ? '<button type="button" class="btn ghost" data-wa="' + i + '">' + tt('sb.wa') + '</button>' : '') + '</span></li>'; }).join('') + '</ul><p><button type="button" class="btn" id="sc-slips">' + ic('print') + tt('sb.slips') + '</button></p>' : '<p class="muted">—</p>') + '</section>';
     /* meetings */
     var mt = rec.meetings || [];
     var mtCard = '<section class="msch-card"><h2>' + tt('mt.h') + '</h2>' + (mt.length ? '<ul class="msch-list">' + mt.map(function (x, i) { return '<li><span><b dir="auto">' + esc(x.title) + '</b> · ' + esc(periodLabel(x.from)) + (x.to != null && x.to !== x.from ? '–' + n(x.to + 1) : '') + (x.place ? ' · ' + esc(x.place) : '') + ' · ' + esc((x.who || []).map(X.staffName).join('، ')) + '</span><button type="button" class="btn icon" data-mtdel="' + i + '" aria-label="' + tt('remove') + '">' + ic('trash') + '</button></li>'; }).join('') + '</ul>' : '<p class="muted">' + tt('mt.none') + '</p>') +
@@ -123,7 +123,7 @@
     var profiles = (I().bells && I().bells.profiles) || [], prof = '<div class="fld msch-prof"><label for="sc-prof">' + tt('td.profile') + '</label><select id="sc-prof">' + profiles.map(function (p) { return '<option value="' + esc(p.id) + '"' + ((rec.profile || I().bells.current) === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>';
     var body = nav + warn + '<div class="msch-split">' + gapCard + absCard + '</div><div class="msch-split">' + subCard + mtCard + '</div>' + fairCard;
     var acts = '<a class="btn" href="#schools/today/display">' + tt('td.display') + '</a><button class="btn" type="button" id="sc-tprint">' + ic('print') + tt('td.print') + '</button>';
-    var m = X.page('today', t('td.h'), esc(t('td.lead', { d: X.wd(X.weekdayOf(date)) + ' ' })) + X.fmtDate(date), prof + body, acts);
+    var m = X.page('today', t('td.h'), esc(t('td.lead', { d: X.wd(X.weekdayOf(date)) })) + ' ' + X.fmtDate(date), prof + body, acts);
     $('#sc-date', m).addEventListener('change', function () { if (this.value) location.hash = '#schools/today/' + this.value; });
     $$('input[name=abw]', m).forEach(function (r) { r.addEventListener('change', function () { $('#sc-abp', m).hidden = r.value !== 'some' || !r.checked; }); });
     function saveRec(fn, quiet) { var r = dayRec(date); fn(r); return X.put('days', r, quiet !== false).then(X.render); }
@@ -160,7 +160,7 @@
   X.chip = chip;
   function fairTable(fair) {
     return '<p class="muted">' + esc(t('fr.median', { m: n(fair.median), s: n(fair.spread) })) + '</p>' + fair.heavy.map(function (h) { return '<p class="msch-note warn">' + esc(t('fr.heavy', { t: h.name })) + '</p>'; }).join('') +
-      '<div class="msch-scroll"><table class="msch-tbl"><thead><tr><th>' + tt('ab.who') + '</th><th>' + tt('fr.cov') + '</th><th>' + tt('fr.load') + '</th><th>' + tt('fr.rate') + '</th><th><span class="sr">' + tt('fr.rate') + '</span></th></tr></thead><tbody>' +
+      '<div class="msch-scroll"><table class="msch-tbl"><thead><tr><th>' + tt('abs.who') + '</th><th>' + tt('fr.cov') + '</th><th>' + tt('fr.load') + '</th><th>' + tt('fr.rate') + '</th><th><span class="sr">' + tt('fr.rate') + '</span></th></tr></thead><tbody>' +
       fair.rows.slice().sort(function (a, b) { return b.rate - a.rate; }).map(function (r) { var mx = Math.max.apply(null, fair.rows.map(function (x) { return x.rate; }).concat([1])); return '<tr><th scope="row" dir="auto">' + esc(r.name) + '</th><td class="num">' + n(r.subs) + '</td><td class="num">' + n(r.load) + '</td><td class="num">' + n(r.rate) + '</td><td><span class="msch-bar"><i data-w="' + Math.round(r.rate / mx * 100) + '"' + (r.heavy ? ' class="over"' : '') + '></i></span></td></tr>'; }).join('') + '</tbody></table></div>';
   }
   function slips(list, date) {
@@ -195,7 +195,7 @@
 
   /* ---------- duties ---------- */
   function dutiesView() {
-    var L = X.list('duties').slice().sort(function (a, b) { return a.d - b.d || (a.p != null ? a.p : a.b + 0.5) - (b.p != null ? b.p : b.b + 0.5) || String(a.place).localeCompare(String(b.place), 'ar'); });
+    var L = X.list('duties').slice().sort(function (a, b) { return a.d - b.d || (a.p != null ? a.p : a.b + 0.5) - (b.p != null ? b.p : b.b + 0.5) || String(a.place).localeCompare(String(b.place), 'ar', { numeric: true }); });
     var staff = X.list('staff').filter(function (s) { return !(s.roles || []).length || (s.roles || []).indexOf('teacher') > -1; }), D = X.days(), P = X.periods();
     var cnt = {}; L.forEach(function (x) { if (x.staff) cnt[x.staff] = (cnt[x.staff] || 0) + 1; });
     var table = L.length ? '<div class="msch-scroll"><table class="msch-tbl"><thead><tr><th>' + tt('du.days') + '</th><th>' + tt('du.when') + '</th><th>' + tt('du.kind') + '</th><th>' + tt('du.place') + '</th><th>' + tt('du.who') + '</th><th><span class="sr">' + tt('remove') + '</span></th></tr></thead><tbody>' + L.map(function (x) {
@@ -205,7 +205,7 @@
     var add = '<form id="sc-duf" class="msch-card"><h2>' + tt('du.add') + '</h2><div class="msch-grid3">' + X.fld('sc-duk', t('du.kind'), '<select id="sc-duk">' + DUTY.map(function (k) { return '<option value="' + k + '">' + tt('du.' + k) + '</option>'; }).join('') + '</select>') + X.fld('sc-dup', t('du.place'), X.inp('sc-dup', '', 'text', ' maxlength="40"')) + X.fld('sc-duw', t('du.when'), '<select id="sc-duw">' + when + '</select>') + '</div>' +
       '<fieldset class="msch-days"><legend>' + tt('du.days') + '</legend>' + D.map(function (w, d) { return '<label><input type="checkbox" name="dud" value="' + d + '" checked> ' + esc(X.wd(w)) + '</label>'; }).join('') + '</fieldset><p><button class="btn" type="submit">' + ic('plus') + tt('du.add') + '</button></p></form>';
     var counts = '<section class="msch-card"><h2>' + tt('du.count') + '</h2><ul class="msch-kvl">' + staff.map(function (s) { return '<li><span dir="auto">' + esc(s.name) + '</span><span class="num">' + n(cnt[s.id] || 0) + '</span></li>'; }).join('') + '</ul></section>';
-    var m = X.page('duties', t('du.h'), tt('du.lead'), '<section class="msch-card"><p class="row"><button class="btn primary" type="button" id="sc-fill">' + tt('du.fill') + '</button><button class="btn" type="button" id="sc-fillall">' + tt('du.fillAll') + '</button><button class="btn ghost" type="button" id="sc-dprint">' + ic('print') + tt('du.print') + '</button></p>' + table + '</section><div class="msch-split">' + add + counts + '</div>');
+    var m = X.page('duties', X.word('duty'), tt('du.lead'), '<section class="msch-card"><p class="row"><button class="btn primary" type="button" id="sc-fill">' + tt('du.fill') + '</button><button class="btn" type="button" id="sc-fillall">' + tt('du.fillAll') + '</button><button class="btn ghost" type="button" id="sc-dprint">' + ic('print') + tt('du.print') + '</button></p>' + table + '</section><div class="msch-split">' + add + counts + '</div>');
     function fill(all) {
       var v = X.published(), keep = {}; if (!all) L.forEach(function (x) { if (x.staff) keep[x.id] = x.staff; });
       var res = SB.fillDuties(L.map(function (x) { return { id: x.id, d: x.d, p: x.p, b: x.b, kind: x.kind }; }), staff.map(function (s) { return { id: s.id, roles: s.roles, unavail: s.unavail }; }), X.list('lessons'), v ? v.placements : [], P, D.length, keep);
@@ -226,15 +226,15 @@
 
   /* ---------- the live board (layer 1) ---------- */
   function nowLabel(bd) { var s = bd.slot, l = s.cur > -1 ? t('bd.at', { p: n(s.cur + 1) }) : s.inBreak ? t('bd.break') : s.before ? t('bd.before') : t('bd.after'); return bd.shown != null ? l + ' · ' + t('bd.at', { p: n(bd.shown + 1) }) : l; }
+  /* one status line, values isolated so Arabic names and times keep their order in English and vice versa */
   function line(st, next) {
-    var v = {};
-    if (st.st === 'teaching') { v.s = X.subjName(st.subj); v.c = X.unitName(st.cls); v.r = st.room ? '، ' + ((X.byId('rooms', st.room) || {}).name || '') : ''; v.u = X.boardUntil || ''; return t('bd.l.teaching', v); }
-    if (st.st === 'sub') return t('bd.l.sub', { c: X.unitName(st.cls), a: X.staffName(st.for) });
-    if (st.st === 'duty') return t('bd.l.duty', { k: t('du.' + st.kind), p: st.place || '' });
-    if (st.st === 'meeting') return t('bd.l.meeting', { t: st.title, p: st.place || '' });
-    if (st.st === 'free') return t(next && next.st === 'free' ? 'bd.l.freeNext' : 'bd.l.free');
-    if (st.st === 'absent') { var c = (st.cover || []).map(function (x) { return x.sub ? X.staffName(x.sub) + ' (' + X.unitName(x.cls) + ')' : t('bd.uncov'); }); return c.length ? t('bd.l.absent', { c: c.join('، ') }) : t('bd.l.absentNone'); }
-    return t('bd.off');
+    if (st.st === 'teaching') return X.tb('bd.l.teaching', { s: X.subjName(st.subj), c: X.unitName(st.cls), r: st.room ? '، ' + ((X.byId('rooms', st.room) || {}).name || '') : '', u: X.boardUntil || '' });
+    if (st.st === 'sub') return X.tb('bd.l.sub', { c: X.unitName(st.cls), a: X.staffName(st.for) });
+    if (st.st === 'duty') return X.tb('bd.l.duty', { k: t('du.' + st.kind), p: st.place || '' });
+    if (st.st === 'meeting') return X.tb('bd.l.meeting', { t: st.title, p: st.place || '' });
+    if (st.st === 'free') return tt(next && next.st === 'free' ? 'bd.l.freeNext' : 'bd.l.free');
+    if (st.st === 'absent') { var c = (st.cover || []).map(function (x) { return x.sub ? X.staffName(x.sub) + ' (' + X.unitName(x.cls) + ')' : t('bd.uncov'); }); return c.length ? X.tb('bd.l.absent', { c: c.join('، ') }) : tt('bd.l.absentNone'); }
+    return tt('bd.off');
   }
   function boardView(a, b) {
     var date = X.today(), ctx = ctxFor(date), bells = X.bells(), minute = X.nowMin(), pub = X.published();
@@ -252,7 +252,7 @@
     var strip = '<figure class="msch-strip"><figcaption>' + tt('bd.strip') + '</figcaption><ol>' + Array.apply(null, { length: P }).map(function (_, p) { var g = bd.gapsByPeriod[p] || 0; return '<li' + (p === bd.p ? ' class="now"' : '') + '><span class="msch-sbar"><i data-h="' + Math.round(g / mx * 100) + '"' + (g ? ' class="on"' : '') + '></i></span><span class="num">' + n(p + 1) + '</span><span class="sr">' + esc(t('gp.open', { n: n(g) })) + '</span><b class="num">' + (g ? n(g) : '') + '</b></li>'; }).join('') + '</ol></figure>';
     var picker = '<div class="msch-seg msch-pick" role="group" aria-label="' + tt('bd.now') + '"><button type="button" data-at="" aria-pressed="' + (X.boardAt == null) + '">' + tt('bd.now') + '</button>' + Array.apply(null, { length: P }).map(function (_, p) { return '<button type="button" data-at="' + p + '" aria-pressed="' + (X.boardAt != null && X.boardAt.p === p) + '">' + n(p + 1) + '</button>'; }).join('') + '</div>';
     var cards = order.filter(function (k) { return groups[k] && k !== 'off'; }).map(function (k) {
-      return '<section class="msch-bgroup b-' + k + '"><h3>' + tt('bd.' + k) + ' <span class="num">' + n(groups[k].length) + '</span></h3><ul>' + groups[k].map(function (x) { return '<li><a href="#schools/board/person/' + esc(x.t) + '" dir="auto">' + esc(x.name) + '</a><span>' + esc(line(x.now, x.next)) + '</span></li>'; }).join('') + '</ul></section>';
+      return '<section class="msch-bgroup b-' + k + '"><h3>' + tt('bd.' + k) + ' <span class="num">' + n(groups[k].length) + '</span></h3><ul>' + groups[k].map(function (x) { return '<li><a href="#schools/board/person/' + esc(x.t) + '" dir="auto">' + esc(x.name) + '</a><span>' + line(x.now, x.next) + '</span></li>'; }).join('') + '</ul></section>';
     }).join('');
     var offN = (groups.off || []).length;
     /* where the classes are: class rows, periods as columns, the current period marked */

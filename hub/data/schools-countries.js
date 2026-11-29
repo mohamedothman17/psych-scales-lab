@@ -52,7 +52,7 @@
   var PRESETS = {
     EG: { tz: 'Africa/Cairo', days: [0, 1, 2, 3, 4], weekend: [5, 6], months: [9, 6], terms: 2,
       stages: [st('kg', 'رياض الأطفال', 'Kindergarten', 2, 0, '', '', 'kg'), st('primary', 'الابتدائية', 'Primary', 6, 1, 'الابتدائي', 'Primary'), st('prep', 'الإعدادية', 'Preparatory', 3, 7, 'الإعدادي', 'Preparatory'), st('secondary', 'الثانوية', 'Secondary', 3, 10, 'الثانوي', 'Secondary')],
-      att: { on: true, consec: 15, separate: 30, pct: { kg: 70, primary: 70, prep: 70, secondary: 85 } }, ranks: RANKS_EG, verified: 'stages, weekend, year dates, summer time' },
+      att: { on: true, consec: 15, separate: 30, pct: { primary: 70, prep: 70, secondary: 85 } }, ranks: RANKS_EG, verified: 'stages, weekend, year dates, summer time' },
     SA: { tz: 'Asia/Riyadh', days: [0, 1, 2, 3, 4], weekend: [5, 6], months: [8, 6], terms: 2,
       stages: [st('primary', 'الابتدائية', 'Elementary', 6, 1, 'الابتدائي', 'Elementary'), st('inter', 'المتوسطة', 'Intermediate', 3, 7, 'المتوسط', 'Intermediate'), st('secondary', 'الثانوية', 'Secondary', 3, 10, 'الثانوي', 'Secondary')] },
     AE: { tz: 'Asia/Dubai', days: [1, 2, 3, 4, 5], weekend: [6, 0], months: [8, 7], terms: 3,

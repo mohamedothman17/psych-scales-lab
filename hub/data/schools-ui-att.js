@@ -44,7 +44,7 @@
   function I() { return X.inst(); }
   function mode() { return (I().att && I().att.mode) || 'period'; }
   function cal() { var y = I().year || {}; return { start: y.start || '2000-01-01', end: y.end || '2100-01-01', days: X.days(), closed: I().closed || [] }; }
-  function roster(cls) { return X.list('students').filter(function (s) { return s.cls === cls && s.status !== 'left'; }).sort(function (a, b) { return String(a.code || '').localeCompare(String(b.code || ''), 'en', { numeric: true }) || String(a.name).localeCompare(String(b.name), 'ar'); }); }
+  function roster(cls) { return X.list('students').filter(function (s) { return s.cls === cls && s.status !== 'left'; }).sort(function (a, b) { return String(a.code || '').localeCompare(String(b.code || ''), 'en', { numeric: true }) || String(a.name).localeCompare(String(b.name), 'ar', { numeric: true }); }); }
   function recOf(cls, date) { return X.clone(X.byId('att', cls + '_' + date)) || { id: cls + '_' + date, cls: cls, date: date, mode: mode(), m: {}, x: {}, closed: [] }; }
   function curPeriod() { var bl = X.bells(), ns = SB.nowSlot(bl, X.nowMin()); return ns.cur > -1 ? ns.cur : ns.next > -1 ? ns.next : 0; }
   function codeAt(rec, sid, p) { var v = String((rec.m || {})[sid] || ''); if (rec.mode === 'day') return v === '.' ? '' : v; var c = v[p] || '.'; return c === '.' ? '' : c; }
@@ -94,7 +94,7 @@
     var ro = $('#sc-reopen', m); if (ro) ro.addEventListener('click', function () { write(function (r) { r.open = (r.open || []).concat([md === 'period' ? p : 0]); }); });
     void b; void c;
   }
-  function markIcon(c) { return c === 'A' ? ic('close') : c === 'L' || c === 'O' ? ic('clock') : c === 'E' ? ic('guide') : ic('check'); }
+  function markIcon(c) { return c === 'A' ? ic('close') : c === 'L' || c === 'O' ? ic('clock') : c === 'E' ? ic('admin') : ic('check'); }
   function subnav(cur) { return '<nav class="msch-subnav" aria-label="' + tt('at.h') + '"><ul>' + [['mark', '#schools/att'], ['rules', '#schools/att/rules'], ['patterns', '#schools/att/patterns']].map(function (x) { return '<li><a href="' + x[1] + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '>' + tt('at.' + x[0]) + '</a></li>'; }).join('') + '</ul></nav>'; }
 
   /* ---------- rules ---------- */

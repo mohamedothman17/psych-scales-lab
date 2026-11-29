@@ -81,7 +81,7 @@
   function roleName(k) { return ['deputy', 'stageSup', 'sa', 'psy', 'sw'].indexOf(k) > -1 ? X.word(k) : t('role.' + k); }
   X.roleName = roleName;
   function I() { return X.inst(); }
-  function subjectsList() { return X.list('subjects').slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); }); }
+  function subjectsList() { return X.list('subjects').slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar', { numeric: true }); }); }
   function load(id) { var s = 0; X.list('lessons').forEach(function (l) { if ((l.staff || []).indexOf(id) > -1) s += (l.perWeek | 0) * (l.length || 1); }); return s; }
   X.loadOf = load;
   function countryName() { return X.countryName(I().country || 'EG'); }
@@ -91,7 +91,7 @@
     if (a === 'import') return importView('staff');
     imp = null;
     if (a && X.byId('staff', a)) return staffCard(a);
-    var L = X.list('staff').slice().sort(function (x, y) { return String(x.name).localeCompare(String(y.name), 'ar'); });
+    var L = X.list('staff').slice().sort(function (x, y) { return String(x.name).localeCompare(String(y.name), 'ar', { numeric: true }); });
     var subs = subjectsList(), last = lastBatch('staff');
     var quick = '<section class="msch-card"><h2>' + tt('st.add') + '</h2><form id="sc-qs" class="msch-quick" autocomplete="off">' + X.fld('sc-qn', t('st.name'), X.inp('sc-qn', '', 'text', ' maxlength="80" enterkeyhint="next" required')) +
       X.fld('sc-qsub', t('st.subject'), '<select id="sc-qsub"><option value="">—</option>' + subs.map(function (s) { return '<option value="' + esc(s.id) + '"' + (X.lastQuickSubj === s.id ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>') +
@@ -174,7 +174,7 @@
     var q = X.stuQuery || '', all = X.list('students'), L;
     if (q) { var nq = IM.norm(q); L = all.filter(function (s) { return IM.norm(s.name).indexOf(nq) > -1 || IM.norm(s.code || '') === nq; }).slice(0, 200); }
     else L = all.filter(function (s) { return s.cls === cur; });
-    L.sort(function (x, y) { return String(x.code || '').localeCompare(String(y.code || ''), 'en', { numeric: true }) || String(x.name).localeCompare(String(y.name), 'ar'); });
+    L.sort(function (x, y) { return String(x.code || '').localeCompare(String(y.code || ''), 'en', { numeric: true }) || String(x.name).localeCompare(String(y.name), 'ar', { numeric: true }); });
     var quick = cls.length ? '<section class="msch-card"><h2>' + tt('st.add') + '</h2><form id="sc-qa" class="msch-quick" autocomplete="off">' + X.fld('sc-qn', t('st.name'), X.inp('sc-qn', '', 'text', ' maxlength="80" enterkeyhint="next" required')) +
       X.fld('sc-qc', t('stu.cls'), '<select id="sc-qc">' + cls.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === (X.lastQuickCls || cur) ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>') +
       '<button class="btn" type="submit">' + ic('plus') + tt('add') + '</button>' + X.fld('sc-qk', t('stu.code') + ' (' + t('optional') + ')', X.inp('sc-qk', '', 'text', ' maxlength="20" inputmode="numeric" dir="ltr"')) + '</form><p class="msch-dupe" id="sc-qdup" role="status"></p></section>' : '<section class="msch-card"><p>' + tt('stu.noclass') + ' <a href="#schools/setup/structure">' + tt('set.structure') + '</a></p></section>';

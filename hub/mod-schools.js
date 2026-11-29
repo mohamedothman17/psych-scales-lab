@@ -39,6 +39,13 @@
   function digitsOn() { var I = X.D && X.D.inst; return !!(I && I.digits === 'arab' && !en()); }
   function n(v) { var s = String(v == null ? '' : v); return digitsOn() ? s.replace(/\d/g, function (d) { return AR_DIG[+d]; }) : s; }
   function nb(v) { return '<bdi class="num" dir="ltr">' + esc(n(v)) + '</bdi>'; }
+  /* translate with each value isolated in <bdi>: Arabic names inside English text (and times inside Arabic) keep
+     their own order. Returns HTML. */
+  function tb(k, v) {
+    var tpl = esc(H.t('sc.' + k, {})), o = {};
+    Object.keys(v || {}).forEach(function (key) { var x = v[key] == null ? '' : String(v[key]); o[key] = x === '' ? '' : /^[\d\s:–\-\/.,%+]+$/.test(x) ? '<bdi dir="ltr">' + esc(n(x)) + '</bdi>' : '<bdi>' + esc(x) + '</bdi>'; });
+    return tpl.replace(/\{(\w+)\}/g, function (m0, key) { return o[key] != null ? o[key] : m0; });
+  }
   function word(k) { var I = X.D && X.D.inst, w = I && I.words && I.words[k]; return w ? (en() ? w[1] || w[0] : w[0] || w[1]) : k; }
   function wd(w, short) { return t((short ? 'wd.s.' : 'wd.') + w); }
   function fmtDate(iso) {
@@ -52,7 +59,7 @@
   function nowMin() { var I = X.D && X.D.inst; return CO.minutesIn(I && I.tz); }
   function weekdayOf(iso) { var d = new Date(iso + 'T12:00:00Z'); return d.getUTCDay(); }
   function addDays(iso, k) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); }
-  X.t = t; X.tt = tt; X.en = en; X.n = n; X.nb = nb; X.word = word; X.wd = wd; X.fmtDate = fmtDate; X.today = todayIso; X.nowMin = nowMin; X.weekdayOf = weekdayOf; X.addDays = addDays;
+  X.t = t; X.tt = tt; X.tb = tb; X.en = en; X.n = n; X.nb = nb; X.word = word; X.wd = wd; X.fmtDate = fmtDate; X.today = todayIso; X.nowMin = nowMin; X.weekdayOf = weekdayOf; X.addDays = addDays;
 
   /* ---------- data on this device ---------- */
   function list(s) { return (X.D && X.D[s]) || []; }
@@ -151,7 +158,7 @@
   }
   function tabs(cur) {
     return '<nav class="msch-tabs" aria-label="' + tt('tabs.label') + '"><ul>' + TABS.map(function (k) {
-      var label = k === 'duties' ? word('duty') : t('tab.' + k);
+      var label = t('tab.' + k);
       return '<li><a href="#schools/' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + esc(label) + '</a></li>';
     }).join('') + '</ul></nav>';
   }
@@ -392,7 +399,7 @@
     if (!I.year) I.year = yearFor(I);
     var gen = I.preset === 'generic', tzs = []; try { tzs = Intl.supportedValuesOf('timeZone'); } catch (e) { tzs = [I.tz]; }
     var att = I.att || { on: false, pct: {} }, stages = I.stages || [];
-    return '<p class="msch-note">' + ic('guide') + '<span>' + tt('preset.note') + '</span></p>' + (gen ? '<p class="msch-note warn">' + tt('preset.generic') + '</p>' : '') +
+    return '<p class="msch-note">' + ic('lang') + '<span>' + tt('preset.note') + '</span></p>' + (gen ? '<p class="msch-note warn">' + tt('preset.generic') + '</p>' : '') +
       '<fieldset class="msch-days"><legend>' + tt('f.days') + '</legend>' + [6, 0, 1, 2, 3, 4, 5].map(function (w) { return '<label><input type="checkbox" name="dy" value="' + w + '"' + ((I.days || []).indexOf(w) > -1 ? ' checked' : '') + '> ' + esc(wd(w)) + '</label>'; }).join('') + '</fieldset>' +
       '<div class="msch-grid3">' + fld('sc-tz', t('f.tz'), '<input type="text" id="sc-tz" list="sc-tzl" value="' + esc(I.tz) + '" dir="ltr" spellcheck="false"><datalist id="sc-tzl">' + tzs.map(function (z) { return '<option value="' + esc(z) + '">'; }).join('') + '</datalist>', t('f.tz.h')) +
       fld('sc-dig', t('f.digits'), '<select id="sc-dig">' + ['latn', 'arab'].map(function (d) { return '<option value="' + d + '"' + (I.digits === d ? ' selected' : '') + '>' + tt('digits.' + d) + '</option>'; }).join('') + '</select>') +
@@ -583,7 +590,7 @@
   var ROOM_KINDS = ['classroom', 'lab', 'hall', 'workshop', 'gym', 'library', 'office', 'meeting'];
   X.ROOM_KINDS = ROOM_KINDS;
   function subjectsForm() {
-    var S = list('subjects').slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+    var S = list('subjects').slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar', { numeric: true }); });
     return '<section class="msch-card"><h2>' + tt('set.subjects') + '</h2>' + (S.length ? '<div class="msch-scroll"><table class="msch-tbl"><thead><tr><th>' + tt('subj.name') + '</th><th>' + tt('subj.short') + '</th><th>' + tt('subj.kind') + '</th><th>' + tt('subj.heavy') + '</th><th>' + tt('subj.noLast') + '</th><th><span class="sr">' + tt('remove') + '</span></th></tr></thead><tbody>' + S.map(function (s) {
       return '<tr data-sid="' + esc(s.id) + '"><td><input type="text" data-sf="name" value="' + esc(s.name) + '" maxlength="60" aria-label="' + tt('subj.name') + '"></td><td><input type="text" data-sf="short" value="' + esc(s.short || '') + '" maxlength="6" aria-label="' + tt('subj.short') + '"></td><td><select data-sf="roomKind" aria-label="' + tt('subj.kind') + '"><option value="">—</option>' + ROOM_KINDS.filter(function (k) { return k !== 'classroom'; }).map(function (k) { return '<option value="' + k + '"' + (s.roomKind === k ? ' selected' : '') + '>' + tt('room.' + k) + '</option>'; }).join('') + '</select></td>' +
         '<td><input type="checkbox" data-sf="heavy"' + (s.heavy ? ' checked' : '') + ' aria-label="' + tt('subj.heavy') + '"></td><td><input type="checkbox" data-sf="noLast"' + (s.noLast ? ' checked' : '') + ' aria-label="' + tt('subj.noLast') + '"></td><td><button type="button" class="btn icon" data-sdel="' + esc(s.id) + '" aria-label="' + tt('remove') + ' ' + esc(s.name) + '">' + ic('trash') + '</button></td></tr>';

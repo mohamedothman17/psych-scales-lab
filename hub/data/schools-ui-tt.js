@@ -36,7 +36,7 @@
     'tt.none': ['لا جدول بعد. جهّز التوزيع ثم ابنِ الجدول.', 'لسه مفيش جدول. جهّز التوزيع وبعدين ابني الجدول.', 'No timetable yet. Prepare the plan, then build the timetable.'],
     'tt.versions': ['النسخ', '', 'Versions'], 'tt.draft': ['مسودة', '', 'Draft'], 'tt.published': ['منشور', '', 'Published'], 'tt.old': ['سابق', '', 'Earlier'],
     'tt.publish': ['انشر هذه النسخة', '', 'Publish this version'], 'tt.publish.no': ['لا يُنشر جدول فيه تعارض.', 'مينفعش ننشر جدول فيه تعارض.', 'A timetable with clashes cannot be published.'], 'tt.publishedOk': ['نُشرت: اليوم والحضور يستعملانها الآن.', 'اتنشرت: اليوم والحضور بيستخدموها دلوقتي.', 'Published: Today and attendance use it now.'],
-    'tt.copy': ['نسخة للتعديل', '', 'Copy to edit'], 'tt.del': ['احذف النسخة', 'امسح النسخة', 'Delete version'], 'tt.repair': ['رمّم حول المقفول', '', 'Repair around locked lessons'],
+    'tt.copy': ['انسخها للتعديل', '', 'Copy to edit'], 'tt.vname': ['نسخة', '', 'Version'], 'tt.del': ['احذف النسخة', 'امسح النسخة', 'Delete version'], 'tt.repair': ['رمّم حول المقفول', '', 'Repair around locked lessons'],
     'tt.view': ['اعرض', 'اعرض', 'View'], 'tt.byClass': ['فصل', '', 'Class'], 'tt.byTeacher': ['معلّم', 'مدرس', 'Teacher'], 'tt.byRoom': ['مكان', '', 'Room'], 'tt.master': ['الجدول العام', '', 'Master grid'],
     'tt.score': ['الفحص المستقل', '', 'Independent check'], 'tt.hard': ['تعارضات', '', 'Clashes'], 'tt.soft': ['تكلفة التفضيلات', '', 'Preference cost'], 'tt.gaps': ['فجوات المعلّمين', 'فجوات المدرسين', 'Teacher gaps'], 'tt.twice': ['مادة مرتين في اليوم', '', 'Subject twice a day'], 'tt.late': ['مواد ثقيلة متأخرة', '', 'Heavy subjects late'],
     'tt.edit': ['اضغط حصة لنقلها: الأخضر متاح، والأصفر متاح بتكلفة، والأحمر فيه تعارض.', 'دوس على حصة علشان تنقلها: الأخضر متاح، والأصفر متاح بتكلفة، والأحمر فيه تعارض.', 'Tap a lesson to move it: green is free, amber is free at a cost, red has a clash.'],
@@ -61,7 +61,7 @@
   function I() { return X.inst(); }
   function short(id) { var s = X.byId('staff', id); return s ? (s.short || s.name.split(/\s+/).slice(0, 2).join(' ')) : ''; }
   function subjShort(id) { var s = X.byId('subjects', id); return s ? (s.short && s.short.length > 2 ? s.short : s.name) : ''; }
-  function teachers() { return X.list('staff').filter(function (s) { return (s.roles || []).indexOf('teacher') > -1 || !(s.roles || []).length; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); }); }
+  function teachers() { return X.list('staff').filter(function (s) { return (s.roles || []).indexOf('teacher') > -1 || !(s.roles || []).length; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar', { numeric: true }); }); }
   function slotName(d, p) { return X.wd(X.days()[d]) + ' ' + t('periodName', { p: n(p + 1) }); }
   X.slotName = slotName; X.staffShort = short; X.subjShort = subjShort;
 
@@ -87,7 +87,7 @@
   /* ---------- the plan ---------- */
   function planView(a, b) {
     if (a === 'lesson' && b && X.byId('lessons', b)) return lessonCard(b);
-    var grades = X.grades(), cls = X.classes(), subs = X.list('subjects').slice().sort(function (x, y) { return String(x.name).localeCompare(String(y.name), 'ar'); });
+    var grades = X.grades(), cls = X.classes(), subs = X.list('subjects').slice().sort(function (x, y) { return String(x.name).localeCompare(String(y.name), 'ar', { numeric: true }); });
     var g = X.planGrade && X.byId('units', X.planGrade) ? X.planGrade : (grades[0] ? grades[0].id : ''), gc = cls.filter(function (c) { return c.parent === g; });
     if (!gc.length && cls.length && !grades.some(function (x) { return cls.some(function (c) { return c.parent === x.id; }); })) gc = cls;
     var L = X.list('lessons'), tch = teachers(), P = X.periods() * X.days().length;
@@ -104,7 +104,7 @@
             '<select data-tc="' + esc(c.id) + '" data-ts="' + esc(s.id) + '" aria-label="' + esc(s.name + ' ' + c.name + ' ' + t('pl.teacher')) + '"><option value="">—</option>' + opts.map(function (x) { return '<option value="' + esc(x.id) + '"' + (l && (l.staff || [])[0] === x.id ? ' selected' : '') + '>' + esc(x.short || x.name) + '</option>'; }).join('') + '</select>' +
             (l ? '<a class="msch-pdet" href="#schools/plan/lesson/' + esc(l.id) + '" aria-label="' + esc(t('pl.details') + ' ' + s.name + ' ' + c.name) + '">' + ic('more') + '</a>' : '') + '</div></td>';
         }).join('');
-        return '<tr><th scope="row">' + esc(s.name) + '</th><td><input type="number" min="0" max="20" inputmode="numeric" class="msch-pall" data-all="' + esc(s.id) + '" aria-label="' + esc(s.name + ' ' + t('pl.all')) + '"></td>' + cells + '</tr>';
+        return '<tr><th scope="row">' + esc(s.name) + '</th><td><input type="number" min="0" max="20" inputmode="numeric" class="msch-pall" data-all="' + esc(s.id) + '" placeholder="' + tt('pl.all') + '" aria-label="' + esc(s.name + ' ' + t('pl.all')) + '"></td>' + cells + '</tr>';
       }).join('') + '</tbody><tfoot><tr><th scope="row">' + tt('pl.per') + '</th><td></td>' + gc.map(function (c) { var tot = 0; L.forEach(function (l) { if (l.cls === c.id) tot += (l.perWeek | 0) * (l.length || 1); }); return '<td class="num' + (tot > P ? ' msch-over' : '') + '">' + n(tot) + '/' + n(P) + '</td>'; }).join('') + '</tr></tfoot></table></div>' +
       '<p class="msch-end"><button class="btn primary" type="button" id="sc-psave">' + tt('save') + '</button></p>';
     var loads = '<section class="msch-card"><h2>' + tt('pl.loads') + '</h2><p class="hint">' + tt('pl.loads.h') + '</p><ul class="msch-loads">' + tch.map(function (s) {
@@ -179,7 +179,7 @@
       X.ttPre = null;
       var letters = 'أبجدهوزحطيكلمنسعفصقرشتثخذضظغ', drafts = X.list('tt').length, v;
       if (base) { v = X.clone(base); v.placements = r.placements; v.score = r.score; v.ref = undefined; v.repairedAt = Date.now(); }
-      else v = { id: X.rid(), name: t('tt.draft') + ' ' + (X.en() ? String.fromCharCode(65 + drafts % 26) : letters[drafts % letters.length]), status: 'draft', placements: r.placements, locked: [], score: r.score, seed: done ? done.seed : 0, createdAt: Date.now(), unplaced: (r.unplaced || []).length };
+      else v = { id: X.rid(), name: t('tt.vname') + ' ' + (X.en() ? String.fromCharCode(65 + drafts % 26) : letters[drafts % letters.length]), status: 'draft', placements: r.placements, locked: [], score: r.score, seed: done ? done.seed : 0, createdAt: Date.now(), unplaced: (r.unplaced || []).length };
       delete v.ref;
       X.put('tt', v, true).then(function () { X.ttCur = v.id; H.toast(t('tt.made', { h: n(r.score.hard), s: n(Math.round(r.score.soft)) })); X.render(); });
     }
@@ -202,7 +202,7 @@
     run = null;
     var drafts = X.list('tt').length, letters = 'أبجدهوزحطيكلمنسعفصقرشتثخذضظغ', v;
     if (r.base) { v = X.clone(r.base); v.placements = res.placements; v.score = res.score; }
-    else v = { id: X.rid(), name: t('tt.draft') + ' ' + (X.en() ? String.fromCharCode(65 + drafts % 26) : letters[drafts % letters.length]), status: 'draft', placements: res.placements, locked: [], score: res.score, seed: r.seed, createdAt: Date.now() };
+    else v = { id: X.rid(), name: t('tt.vname') + ' ' + (X.en() ? String.fromCharCode(65 + drafts % 26) : letters[drafts % letters.length]), status: 'draft', placements: res.placements, locked: [], score: res.score, seed: r.seed, createdAt: Date.now() };
     X.put('tt', v, true).then(function () { X.ttCur = v.id; X.render(); });
   }
   function showProg() {
