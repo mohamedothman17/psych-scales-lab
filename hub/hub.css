@@ -582,6 +582,13 @@ tr.none td{padding:20px 6px}
 .choice.on{background:var(--brand-wash)}
 .choice.on::before{content:"";position:absolute;inset-inline:0;top:-2px;height:4px;background:var(--gold)}
 .choice:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:0}
+.choices.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.choices.n5 .choice{padding-inline:18px}
+.choices.n5 .choice-name{font-size:clamp(1.7rem,1rem + 1.4vw,2.5rem)}
+/* teachers and lecturers on the home page: the exam studio */
+.bento .ex-tile{grid-column:span 12;display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:24px;align-items:center}
+.ex-big{font-family:var(--display);font-weight:300;font-size:clamp(1.8rem,1.2rem + 1.6vw,2.6rem);line-height:1.2;margin:8px 0 6px}
+.ex-art{width:100%;max-width:160px;height:auto;justify-self:end}
 
 /* ---------- welcome: three scenes ---------- */
 .intro{position:relative;color:var(--ink)}
@@ -779,7 +786,7 @@ html.lenis,html.lenis body{height:auto}
   .bento .nextstep{grid-column:span 12;border-radius:4px 4px 18px 18px;margin-top:-22px}
   .ns-name{font-size:clamp(2.2rem,1.6rem + 2vw,3.2rem)}
   .bento .guide,.bento .skills{grid-column:span 12}
-  .choices{grid-template-columns:1fr 1fr}
+  .choices{grid-template-columns:1fr 1fr} .choices.n5{grid-template-columns:1fr 1fr} .choices.n5 .choice:last-child{grid-column:1 / -1;border-inline-start:0}
   .choice{min-height:300px;border-top:1px solid var(--line-2)}
   .choice:nth-child(odd){border-inline-start:0}
   .s2-head,.s2-grid{grid-template-columns:1fr}
@@ -845,7 +852,7 @@ html.lenis,html.lenis body{height:auto}
   .lab.big{padding:22px;min-height:0}
   .lab.big .lab-art{display:block;width:160px;height:80px}
   .dir{grid-template-columns:1fr}
-  .choices{grid-template-columns:1fr}
+  .choices{grid-template-columns:1fr} .choices.n5{grid-template-columns:1fr} .bento .ex-tile{grid-template-columns:1fr} .ex-art{display:none}
   .choice{min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;padding:18px 4px;border-inline-start:0;border-top:1px solid var(--line-2)}
   .choice:first-child{border-top:0}
   .choice-no{grid-column:1 / -1}

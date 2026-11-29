@@ -111,7 +111,8 @@
     download: '<path d="M10 3.5v9M6.5 9.2l3.5 3.5 3.5-3.5M4 16h12"/>',
     trash: '<path d="M4 6h12M8 6V4.2h4V6M5.5 6l.7 10h7.6l.7-10M8.5 9v4.5M11.5 9v4.5"/>',
     clock: '<circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.3 1.5"/>',
-    lang: '<path d="M3.5 4.5h7M7 3v1.5M5 4.5c.6 3 2.4 5.3 5 6.5M9 4.5c-.7 3-2.6 5.6-5.5 7"/><path d="m10.5 16.5 3-7 3 7M11.5 14.3h4"/>'
+    lang: '<path d="M3.5 4.5h7M7 3v1.5M5 4.5c.6 3 2.4 5.3 5 6.5M9 4.5c-.7 3-2.6 5.6-5.5 7"/><path d="m10.5 16.5 3-7 3 7M11.5 14.3h4"/>',
+    exams: '<path d="M4 2.5h12v15H4z"/><path d="M6.5 6h1.5v1.5H6.5zM6.5 10h1.5v1.5H6.5zM6.5 14h1.5v1.5H6.5z"/><path class="fill" d="M10 6h1.5v1.5H10zM12.5 10H14v1.5h-1.5zM10 14h1.5v1.5H10z"/>'
   };
   ICONS.theories = ICONS.library; ICONS.kids = ICONS.games; ICONS.decide = ICONS.ops; ICONS.explore = ICONS.opps; ICONS.assistant = ICONS.guide; ICONS.account = ICONS.user;
   function ic(name, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + (name === 'fwd' || name === 'back' ? ' flip' : '') + '" viewBox="0 0 20 20" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>'; }
@@ -119,7 +120,7 @@
   /* ---------- roles & nav ---------- */
   var ROLES = {}, ADMIN_ROLES = {};
   function roleNames() {
-    ['researcher', 'specialist', 'parent', 'student'].forEach(function (r) { ROLES[r] = T('role.' + r); });
+    ['researcher', 'specialist', 'parent', 'student', 'teacher'].forEach(function (r) { ROLES[r] = T('role.' + r); });
     ['owner', 'supervisor', 'support', 'content'].forEach(function (r) { ADMIN_ROLES[r] = T('role.' + r); });
   }
   roleNames();
@@ -139,6 +140,7 @@
     'explore/manage': ['local', 'owner', 'content'],
     admin: ['owner', 'supervisor', 'support', 'content'],
     integrity: ['local'].concat(PROS),
+    exams: ['local', 'teacher', 'researcher', 'specialist'],
     /* a section added later without its own line here: professional accounts only, until it is listed */
     unlisted: ['local'].concat(PROS)
   };
@@ -178,6 +180,8 @@
     integrity: { roles: ['researcher', 'student', 'specialist'], ready: true },
     cases: { roles: ['specialist'], ready: true },
     assistant: { roles: null, ready: true },
+    /* in the navigation for teachers and lecturers; researchers and specialists find it in the sections list */
+    exams: { roles: ['teacher'], list: ['researcher', 'specialist'], ready: true, i18n: true },
     account: { roles: null, ready: true, hidden: true, i18n: true },
     admin: { roles: null, ready: true, hidden: true }
   };
@@ -348,15 +352,18 @@
 
   /* ---------- views ---------- */
   var V = {};
-  var ROLE_CARDS = [['researcher', 'r-lab'], ['student', 'r-grid'], ['specialist', 'r-care'], ['parent', 'r-play']];
+  var ROLE_CARDS = [['researcher', 'r-lab'], ['student', 'r-grid'], ['specialist', 'r-care'], ['parent', 'r-play'], ['teacher', 'r-exam']];
   function roleArt(k) {
     if (k === 'researcher') { var c = icc(120, 64, [0.18, 0.5, 0.82]); return '<svg class="role-art" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><path class="ra-base" d="M8 54h104"/><path class="ra-curve" d="' + c.path + '"/>' + c.pts.map(function (q) { return '<rect class="ra-pt" x="' + (q[0] - 4) + '" y="' + (q[1] - 4) + '" width="8" height="8"/>'; }).join('') + '</svg>'; }
     if (k === 'student') { var g = ''; for (var i = 0; i < 10; i++) g += '<rect class="ra-cell' + (i < 4 ? ' on' : i === 4 ? ' here' : '') + '" x="' + (110 - (i % 5) * 22 - 18) + '" y="' + (Math.floor(i / 5) * 22 + 10) + '" width="18" height="18"/>'; return '<svg class="role-art" viewBox="0 0 120 64" aria-hidden="true" focusable="false">' + g + '</svg>'; }
+    if (k === 'teacher') { var b = ''; for (var r = 0; r < 4; r++) for (var q = 0; q < 4; q++) b += '<rect class="ra-cell' + (r === 3 && q === 2 ? ' here' : (r * 3 + q * 2) % 4 === 1 ? ' on' : '') + '" x="' + (106 - q * 17 - 12) + '" y="' + (r * 15 + 4) + '" width="11" height="11"/>'; return '<svg class="role-art" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><path class="ra-base" d="M8 4v58M8 62h24"/>' + b + '</svg>'; }
     if (k === 'specialist') return '<svg class="role-art" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><path class="ra-base" d="M8 54h104"/><path class="ra-line" d="M112 46 90 40 68 42 46 30 24 22 8 14"/>' + [[112, 46], [90, 40], [68, 42], [46, 30], [24, 22], [8, 14]].map(function (q, i) { return '<rect class="ra-pt' + (i < 2 ? ' base' : '') + '" x="' + (q[0] - 4) + '" y="' + (q[1] - 4) + '" width="8" height="8"/>'; }).join('') + '</svg>';
     return wannous('', 'role-wn');
   }
   function roleChoices(only) {
-    return '<div class="choices">' + ROLE_CARDS.filter(function (c) { return !only || only.indexOf(c[0]) > -1; }).map(function (c, i) {
+    /* the teacher role has no account sign-up yet, so it is offered while accounts are off (this device only) */
+    var cards = ROLE_CARDS.filter(function (c) { return (!only || only.indexOf(c[0]) > -1) && !(c[0] === 'teacher' && acctOn()); });
+    return '<div class="choices n' + cards.length + '">' + cards.map(function (c, i) {
       var on = S.role === c[0];
       return '<button class="choice ' + c[1] + (on ? ' on' : '') + '" type="button" data-role="' + c[0] + '" data-d="' + (i * 70) + '" aria-pressed="' + on + '"><span class="choice-no num" aria-hidden="true">' + pad2(i + 1) + '</span><span class="choice-art">' + roleArt(c[0]) + '</span><span class="choice-name">' + esc(ROLES[c[0]]) + '</span><span class="choice-say">' + esc(T('role.' + c[0] + '.say')) + '</span>' + (on ? '<span class="choice-on">' + ic('check') + esc(T('role.current')) + '</span>' : '') + '</button>';
     }).join('') + '</div>';
@@ -518,6 +525,13 @@
     measure: function () { var c = icc(120, 60, [0.5]); return '<svg class="lab-art" viewBox="0 0 120 60" aria-hidden="true" focusable="false"><path class="la-base" d="M8 50h104"/><path class="la-glow" d="' + c.path + '"/><path class="la-curve" d="' + c.path + '"/><rect class="la-pt" x="' + (c.pts[0][0] - 4.5) + '" y="' + (c.pts[0][1] - 4.5) + '" width="9" height="9"/></svg>'; },
     stats: function () { return '<svg class="lab-art" viewBox="0 0 120 60" aria-hidden="true" focusable="false"><path class="la-base" d="M8 50h104"/><path class="la-fill" d="M10 50C30 50 32 14 50 14s22 36 40 36z"/><path class="la-curve" d="M30 50c20 0 22-36 40-36s20 36 40 36"/></svg>'; }
   };
+  /* teachers and lecturers: their exams at a glance, and the way into the exam studio */
+  function examTile() {
+    var d = (S.mods && S.mods.exams) || {}, list = Array.isArray(d.exams) ? d.exams : [], banked = d.bank ? Object.keys(d.bank).length : 0;
+    var cells = ''; for (var i = 0; i < 12; i++) cells += '<rect class="ra-cell' + (i % 5 === 1 ? ' on' : i === 7 ? ' here' : '') + '" x="' + (i % 4) * 22 + '" y="' + Math.floor(i / 4) * 22 + '" width="16" height="16"/>';
+    return '<section class="tile ex-tile" data-d="200"><div class="ex-txt"><h2 class="tile-label">' + esc(T('n.exams')) + '</h2><p class="ex-big">' + esc(T(list.length ? 'h.teacher.has' : 'h.teacher.none', { n: list.length })) + '</p><p class="muted">' + esc(T('n.exams.d')) + (banked ? ' · ' + esc(T('h.teacher.bank', { n: banked })) : '') + '</p>' +
+      '<p class="row"><a class="btn primary" href="#exams">' + esc(T('h.teacher.go')) + ic('fwd') + '</a></p></div><svg class="ex-art" viewBox="-4 -4 92 70" aria-hidden="true" focusable="false">' + cells + '</svg></section>';
+  }
   function labCard(k, big) {
     var scales = k === 'scales';
     return '<a class="lab' + (big ? ' big' : '') + '" href="' + LABS[k] + '"><span class="lab-ic">' + ic(scales ? 'measure' : 'stats') + '</span><span class="lab-txt"><span class="lab-name">' + esc(T('lab.' + k)) + '</span><span class="lab-say">' + esc(T(big ? 'lab.' + k + '.l' : 'lab.' + k + '.s')) + '</span>' + (big ? '<span class="go">' + esc(T('lab.open')) + ic('fwd') + '</span>' : '') + '</span>' + LAB_ART[scales ? 'measure' : 'stats']() + '</a>';
@@ -525,7 +539,7 @@
   function labsTile() { return '<div class="labs" data-d="320">' + labCard('scales') + labCard('stats') + '</div>'; }
   function soonTile() {
     var later = [[T('n.careers'), T('n.careers.d')]];
-    var open = Object.keys(MODS).filter(function (k) { var m = MODS[k]; return m.ready && !m.hidden && (acctOn() ? can(k) && (k !== 'assistant' || who().role !== 'parent') : (!m.roles || !S.role || m.roles.indexOf(S.role) > -1)); });
+    var open = Object.keys(MODS).filter(function (k) { var m = MODS[k]; return m.ready && !m.hidden && (acctOn() ? can(k) && (k !== 'assistant' || who().role !== 'parent') : (!m.roles || !S.role || m.roles.indexOf(S.role) > -1 || (m.list && m.list.indexOf(S.role) > -1))); });
     return (open.length ? '<section class="mods" data-d="380"><h2 class="sec-t">' + esc(T('mods.h')) + '</h2><ul class="dir">' + open.map(function (k) { return '<li><a class="mod" href="#' + k + '"><span class="mod-ic">' + ic(k) + '</span><span class="mod-txt"><strong>' + esc(navTitle(k)) + '</strong><small>' + esc(modSay(k)) + '</small></span>' + ic('fwd', 'mod-go') + '</a></li>'; }).join('') + '</ul></section>' : '') +
       '<section class="soon" data-d="420"><h2>' + esc(T('soon.h')) + '</h2><ul>' + later.map(function (c) { return '<li><strong>' + esc(c[0]) + '</strong><small>' + esc(c[1]) + '</small></li>'; }).join('') + '</ul></section>';
   }
@@ -536,7 +550,7 @@
     var curve = '<svg class="w-icc" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="w-icc-line" pathLength="1" d="' + c.path + '"/>' +
       c.pts.map(function (q, i) { return '<path class="w-icc-drop" d="M' + q[0] + ' ' + (q[1] + 8) + 'V150"/>'; }).join('') + '</svg>' +
       c.pts.map(function (q, i) { return '<i class="w-icc-pt" data-i="' + i + '" data-x="' + f1(q[0] / 10) + '" data-y="' + f1(q[1] / 1.5) + '"></i>'; }).join('');
-    var mods = ['theories', 'kids', 'cases', 'integrity', 'explore', 'decide', 'assistant'];
+    var mods = ['theories', 'kids', 'cases', 'integrity', 'explore', 'decide', 'exams', 'assistant'];
     return '<div class="intro" id="intro">' +
       '<section class="scene s1"><div class="s1-art" aria-hidden="true"><picture class="s1-dark"><source type="image/avif" srcset="img/osom-hero-900.avif 900w, img/osom-hero-1600.avif 1600w" sizes="(max-width:860px) 100vw, 60vw"><img src="img/osom-hero-1600.webp" srcset="img/osom-hero-900.webp 900w, img/osom-hero-1600.webp 1600w" sizes="(max-width:860px) 100vw, 60vw" alt="" width="1600" height="1000" decoding="async" fetchpriority="high"></picture><img class="s1-light" src="img/osom-hero-light.webp" alt="" width="663" height="804" decoding="async"></div>' +
       '<div class="s1-in"><h1 class="s1-title"><span class="s1-a">' + esc(T('in.h1a')) + '</span><span class="s1-b">' + esc(T('in.h1b')) + '</span></h1>' +
@@ -566,6 +580,7 @@
     }
     var t, lead = '';
     if (!r) { t = T('h.guest.t'); lead = T('h.guest.lead'); }
+    else if (r === 'teacher') { t = T('h.teacher.t'); lead = T('h.teacher.lead'); }
     else if (r === 'parent') {
       t = S.kids.length ? T('h.parent.t1', { c: S.kids.length === 1 ? esc(S.kids[0].child) : esc(T('h.parent.kids')) }) : T('h.parent.t0');
       lead = S.kids.length ? T('h.parent.lead1', { k: TN('pl.child', S.kids.length) }) : T('h.parent.lead0');
@@ -575,7 +590,7 @@
       lead = T('h.have', { k: TN('pl.project', S.projects.length), w: T(on ? 'h.have.acct' : 'h.have.local') });
     } else { t = T('h.first.t'); lead = T('h.first.lead'); }
     h += '<header class="head dash-head"><h1 class="mega" data-reveal="words">' + t + '</h1><p class="lead">' + esc(lead) + '</p>' + (r ? '' : '<p class="row dash-cta"><a class="btn primary big mag" href="#role">' + esc(T('in.cta')) + '</a><button class="btn big" type="button" id="replayIntro">' + esc(T('h.replay')) + '</button></p>') + '</header>';
-    h += '<div class="bento b-' + (r || 'guest') + (p ? ' has-p' : '') + '">' + (works ? projTile(p) + nextTile(p) + guideTile(p) + skillsTile() : '') + (kids ? kidsTile(r) : '') + (on && r === 'parent' ? '' : labsTile()) + soonTile() + '</div>';
+    h += '<div class="bento b-' + (r || 'guest') + (p ? ' has-p' : '') + '">' + (works ? projTile(p) + nextTile(p) + guideTile(p) + skillsTile() : '') + (kids ? kidsTile(r) : '') + (r === 'teacher' ? examTile() : '') + (on && r === 'parent' ? '' : labsTile()) + soonTile() + '</div>';
     main.innerHTML = h;
     var nb = $('#homeNew'); if (nb) nb.addEventListener('click', newProject);
     var rp = $('#replayIntro'); if (rp) rp.addEventListener('click', function () { setIntro(false); go(); });
@@ -1197,7 +1212,7 @@
     if (window.HubMotion) window.HubMotion.after(main, r);
   }
   /* Route changes cross-fade through the View Transitions API where it exists; otherwise they are instant. */
-  var ORDER = ['home', 'projects', 'project', 'profile', 'family', 'theories', 'kids', 'decide', 'explore', 'assistant', 'labs', 'role', 'account', 'admin'];
+  var ORDER = ['home', 'projects', 'project', 'profile', 'family', 'theories', 'kids', 'decide', 'explore', 'exams', 'assistant', 'labs', 'role', 'account', 'admin'];
   function rank(hash) { var a = (hash || '#home').slice(1).split('/'), i = ORDER.indexOf(a[0]); if (i < 0) i = 0; if (a[0] === 'project') i += (STEPS.map(function (x) { return x[0]; }).indexOf(a[2]) + 2) / 100; return i; }
   var lastRank = rank(location.hash);
   function go() {

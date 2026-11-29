@@ -30,16 +30,18 @@
     'n.integrity': ['فحص قبل التسليم', '', 'Pre-submission check'], 'n.integrity.s': ['الفحص', '', 'Check'], 'n.integrity.d': ['راجع ملفك ومراجعك وأرقامك قبل أن تسلّم', 'راجع ملفك ومراجعك وأرقامك قبل ما تسلّم', 'Check your file, references and numbers before you submit'],
     'n.cases': ['محاكي الأخصائي', '', 'Specialist case workbench'], 'n.cases.s': ['الحالات', '', 'Cases'], 'n.cases.d': ['اكتب الحالة، وخذ فروضًا وخطة تتحقق بها', 'احكي الحالة، وخد فروض وخطة تتأكد بيها', 'Describe a case, then test hypotheses with a plan'],
     'n.assistant': ['المساعد الذكي', '', 'Assistant'], 'n.assistant.s': ['المساعد', '', 'Assistant'], 'n.assistant.d': ['اسأله عن بحثك، أو دعه يعمل معك خطوة بخطوة', 'اسأله عن بحثك، أو خلّيه يشتغل معاك خطوة خطوة', 'Ask about your research, or work through it step by step'],
+    'n.exams': ['صانع الامتحانات', '', 'Exam studio'], 'n.exams.s': ['الامتحانات', '', 'Exams'], 'n.exams.d': ['جدول مواصفات، وصعوبة مضبوطة، ونسخ متكافئة، وتحليل للفقرات', 'جدول مواصفات، وصعوبة مظبوطة، ونسخ متكافئة، وتحليل للفقرات', 'Blueprints, controlled difficulty, parallel versions and item analysis'],
     'n.account': ['حسابي', '', 'My account'], 'n.admin': ['لوحة الإدارة', '', 'Administration'], 'n.admin.s': ['الإدارة', '', 'Admin'],
     'n.careers': ['التوجيه المهني وملف الإنجاز', 'التوجيه المهني والبورتفوليو', 'Career guidance and portfolio'], 'n.careers.d': ['ميولك ومساراتك وملف إنجازاتك', 'ميولك، مساراتك، وملف إنجازاتك', 'Your interests, paths and record of work'],
 
     /* roles */
-    'role.researcher': ['باحث', '', 'Researcher'], 'role.specialist': ['أخصائي', '', 'Specialist'], 'role.parent': ['ولي أمر', '', 'Parent'], 'role.student': ['طالب', '', 'Student'],
+    'role.researcher': ['باحث', '', 'Researcher'], 'role.specialist': ['أخصائي', '', 'Specialist'], 'role.parent': ['ولي أمر', '', 'Parent'], 'role.student': ['طالب', '', 'Student'], 'role.teacher': ['معلّم أو محاضر', 'مدرّس أو محاضر', 'Teacher or lecturer'],
     'role.owner': ['صاحب المنصة', '', 'Owner'], 'role.supervisor': ['مشرف', '', 'Supervisor'], 'role.support': ['دعم فني', '', 'Support'], 'role.content': ['محرر محتوى', '', 'Content editor'],
     'role.researcher.say': ['ماجستير أو دكتوراه أو باحث مستقل، تريد أن تمضي بمشروعك من السؤال إلى التحليل.', 'ماجستير أو دكتوراه أو باحث مستقل. عاوز تمشي بمشروعك من السؤال للتحليل.', 'Master’s, PhD or independent researcher taking a project from question to analysis.'],
     'role.student.say': ['تدرس علم النفس وتريد أن تتعلم القياس والإحصاء وتجرّب مشروعًا صغيرًا.', 'بتدرس علم نفس وعاوز تتعلم القياس والإحصاء وتجرّب مشروع صغير.', 'Studying psychology and learning measurement and statistics with a small project.'],
     'role.specialist.say': ['تتابع حالات أو أطفالًا، وتريد أنشطة وخطط متابعة قائمة على أساس علمي.', 'بتتابع حالات أو أطفال، وعاوز أنشطة وخطط متابعة مبنية على أساس علمي.', 'Following cases or children, with activities and follow-up plans grounded in evidence.'],
     'role.parent.say': ['تريد أنشطة تنمّي قدرات طفلك (من الصف الأول إلى السادس الابتدائي) وتتابع تقدّمه.', 'عاوز أنشطة تنمّي قدرات ابنك أو بنتك (من أولى لسادسة ابتدائي) وتتابع تقدّمه.', 'Activities that build your child’s abilities (grades 1 to 6), and a view of their progress.'],
+    'role.teacher.say': ['تُعدّ امتحانات مدرسية أو جامعية، وتريد جدول مواصفات وصعوبة مضبوطة ونسخًا متكافئة وتحليلًا للنتائج.', 'بتعمل امتحانات في مدرسة أو جامعة، وعاوز جدول مواصفات وصعوبة مظبوطة ونسخ متكافئة وتحليل للنتايج.', 'Setting school or university exams, with a blueprint, controlled difficulty, parallel versions and analysis of results.'],
     'role.current': ['اختيارك الحالي', '', 'Your current choice'],
 
     /* rail chips */
@@ -120,6 +122,9 @@
     'h.done': ['اكتملت <em>خطة بحثك</em>', 'خطة بحثك <em>اكتملت</em>', 'Your research plan <em>is complete</em>'],
     'h.have': ['لديك {k} {w}', 'عندك {k} {w}', 'You have {k} {w}'], 'h.have.acct': ['في حسابك.', '', 'in your account.'], 'h.have.local': ['على هذا الجهاز.', 'على الجهاز ده.', 'on this device.'],
     'h.first.t': ['ابدأ مشروعك <em>البحثي الأول</em>', '', 'Start your <em>first research project</em>'],
+    'h.teacher.t': ['امتحانك <em>على مقاس ما درّسته</em>', 'امتحانك <em>على مقاس اللي درّسته</em>', 'An exam <em>shaped by what you taught</em>'],
+    'h.teacher.lead': ['ابدأ بجدول المواصفات، أو الصق امتحانات سابقة لتبني امتحانًا تدريبيًا على النمط نفسه.', 'ابدأ بجدول المواصفات، أو الصق امتحانات قديمة وابني امتحان تدريبي على نفس النمط.', 'Start from a table of specifications, or paste past papers to build a practice exam on the same pattern.'],
+    'h.teacher.none': ['لا امتحانات بعد', 'لسه مفيش امتحانات', 'No exams yet'], 'h.teacher.has': ['امتحاناتك: {n}', '', 'Your exams: {n}'], 'h.teacher.bank': ['في بنكك {n} سؤالًا بإحصاءات حقيقية', 'في بنكك {n} سؤال بإحصاءات حقيقية', '{n} questions with real statistics in your bank'], 'h.teacher.go': ['افتح صانع الامتحانات', '', 'Open the exam studio'],
     'h.first.lead': ['سنمضي معك خطوة بخطوة، من السؤال إلى خطة التحليل.', 'هنمشي معاك خطوة خطوة، من السؤال لخطة التحليل.', 'We will go step by step with you, from the question to the analysis plan.'],
     'h.signup.t': ['أكمل <em>تسجيلك</em>', 'كمّل <em>تسجيلك</em>', 'Finish <em>signing up</em>'],
     'h.signup.lead': ['اختر دورك وأكمل بياناتك، وبعدها ستجد أقسامك هنا.', 'اختار دورك وكمّل بياناتك، وبعدها هتلاقي أقسامك هنا.', 'Choose your role and complete your details; your sections will then appear here.'],
