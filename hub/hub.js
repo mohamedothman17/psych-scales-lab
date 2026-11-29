@@ -196,17 +196,18 @@
   }
   /* A section whose text is still Arabic only keeps Arabic direction inside the English interface. */
   function arabicOnly(on) {
-    if (on && !I.rtl()) { main.setAttribute('lang', 'ar'); main.setAttribute('dir', 'rtl'); main.classList.add('ar-only'); }
+    var note = document.getElementById('arNote'), show = on && !I.rtl();
+    if (show) { main.setAttribute('lang', 'ar'); main.setAttribute('dir', 'rtl'); main.classList.add('ar-only'); }
     else { main.removeAttribute('lang'); main.removeAttribute('dir'); main.classList.remove('ar-only'); }
+    if (note) { note.hidden = !show; note.textContent = show ? T('arabic.only') : ''; }
   }
-  function arNote() { return I.rtl() ? '' : '<p class="ar-note" lang="en" dir="ltr">' + esc(T('arabic.only')) + '</p>'; }
   function modView(name, a, b) {
     var m = MODS[name];
     arabicOnly(!m.i18n);
     main.innerHTML = '<header class="head"><h1>' + esc(navTitle(name)) + '</h1><p class="lead" role="status">' + esc(T('mod.loading')) + '</p></header>';
     loadMod(name, function (ok) {
       if ((location.hash || '').slice(1).split('/')[0] !== name) return;
-      if (ok) { MOD_VIEWS[name](main, a, b); if (!m.i18n) main.insertAdjacentHTML('afterbegin', arNote()); stage(name); }
+      if (ok) { MOD_VIEWS[name](main, a, b); stage(name); }
       else main.innerHTML = '<header class="head"><h1>' + esc(navTitle(name)) + '</h1><p class="lead">' + esc(T('mod.fail')) + '</p><p><a class="btn" href="#home">' + esc(T('back.home')) + '</a></p></header>';
     });
   }
