@@ -434,7 +434,7 @@ VIEWS.laws = el => {
   const run = () => { if (el.isConnected) LAWS.render(el, { era: 5 }); };
   if (window.LAWS) return run();
   el.innerHTML = '<p class="muted">جارٍ تحميل القوانين…</p>';
-  const sc = document.createElement('script'); sc.src = 'laws.js?v=cca56bd5f2';
+  const sc = document.createElement('script'); sc.src = 'laws.js?v=cca56bd5';
   sc.onload = run; sc.onerror = () => { el.textContent = 'تعذر تحميل صفحة القوانين. تحقق من الاتصال وحدّث الصفحة.'; };
   document.head.appendChild(sc);
 };
@@ -601,7 +601,7 @@ const LEARN = (() => {
   let lessonsReady = false, lessonsP = null;
   function ensureLessons() {
     if (lessonsReady) return Promise.resolve();
-    return lessonsP || (lessonsP = loadChunk('lessons.js?v=fb0f982d5d').then(() => {
+    return lessonsP || (lessonsP = loadChunk('lessons.js?v=fb0f982d').then(() => {
       const H = window.LESSONS_HTML; PARTS.forEach(p => p.sections.forEach((s, j) => { s.html = H[p.key][j]; })); lessonsReady = true;
     }, e => { lessonsP = null; throw e; }));
   }
@@ -1359,7 +1359,7 @@ var TESTS = (function () {
   }
   function result(kind, id) {
     var r = st.r[id], h;
-    if (kind === 'q') { var q = Q[id], rows = q.show(r); h = '<div class="ts-box"><h3 style="margin:0">' + E(q.t) + '</h3><table><tbody>' + rows.map(function (x) { return '<tr><td>' + E(x[0]) + '</td><td><b>' + E(String(x[1])) + '</b></td><td><span class="ts-lv ' + x[2][0] + '">' + E(x[2][1]) + '</span></td></tr>'; }).join('') + '</tbody></table><p style="margin:0">' + E(q.read) + '</p><p class="muted small" style="margin:0">المرجع: ' + E(q.ref) + '. الترجمة دي ترجمة عمل للتعلّم؛ للبحث استخدم النسخة العربية المقننة.</p>' + (id === 'asrs' && r.shaded >= 4 || id === 'pss' && r.total >= 27 || id === 'ucla' && r.total >= 6 ? '<div class="kn-safe" style="border:2px solid #b3261e;border-radius:12px;padding:10px">النتيجة تستاهل تتكلم مع متخصص. في مصر: خط الصحة النفسية <b dir="ltr">16328</b> أو <b dir="ltr">08008880700</b>.</div>' : '') + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ts-btn" id="tsHome">باقي الاختبارات</button><button class="ts-btn g" id="tsAgain">أعد الاختبار</button></div></div>'; }
+    if (kind === 'q') { var q = Q[id], rows = q.show(r); h = '<div class="ts-box"><h3 style="margin:0">' + E(q.t) + '</h3><table><tbody>' + rows.map(function (x) { return '<tr><td>' + E(x[0]) + '</td><td><b>' + E(String(x[1])) + '</b></td><td><span class="ts-lv ' + x[2][0] + '">' + E(x[2][1]) + '</span></td></tr>'; }).join('') + '</tbody></table><p style="margin:0">' + E(q.read) + '</p><p class="muted small" style="margin:0">المرجع: ' + E(q.ref) + '. الترجمة دي ترجمة عمل للتعلّم؛ للبحث استخدم النسخة العربية المقننة.</p>' + (id === 'asrs' && r.shaded >= 4 || id === 'pss' && r.total >= 27 || id === 'ucla' && r.total >= 6 ? '<div class="kn-safe" style="border:2px solid #b3261e;border-radius:12px;padding:10px">النتيجة تستاهل تتكلم مع متخصص. في مصر: خط الصحة النفسية <b dir="ltr">16328</b>.</div>' : '') + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ts-btn" id="tsHome">باقي الاختبارات</button><button class="ts-btn g" id="tsAgain">أعد الاختبار</button></div></div>'; }
     else { var c = COG[id]; h = '<div class="ts-box"><h3 style="margin:0">' + E(c.t) + '</h3><p style="margin:0;font-size:20px">' + (id === 'coding' ? 'رموز صح: <b>' + r.ok + '</b> في 60 ثانية (دقة ' + r.acc + '%)' : 'إجابات صح: <b>' + r.ok + ' من ' + r.n + '</b> (' + r.pct + '%)' + (r.med ? ' · متوسط وقت السؤال ' + (r.med / 1000).toFixed(1) + ' ث' : '')) + '</p><p style="margin:0">' + E(cogRead(id, r)) + '</p><p class="muted small" style="margin:0">' + E(c.ref) + '. المهمة دي من غير معايير لسه، فالنتيجة نسبة صح مش «معامل ذكاء». الذكاء متعدد الجوانب، والأداء بيتأثر بالتعب والتوتر والتدريب.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ts-btn" id="tsHome">باقي الاختبارات</button><button class="ts-btn g" id="tsAgain">أعد المهمة</button><button class="ts-btn g" id="tsProf2">بروفايلي الكامل</button></div></div>'; }
     frame(h); document.getElementById('tsHome').onclick = home; document.getElementById('tsAgain').onclick = function () { delete st.r[id]; save(); kind === 'q' ? runQ(id) : (curId = id, runC(id)); };
     var p2 = document.getElementById('tsProf2'); if (p2) p2.onclick = profile;
@@ -1381,7 +1381,7 @@ var TESTS = (function () {
   }
   var _runC = runC; runC = function (id) { curId = id; return _runC(id); };
   function link(k, id) { return location.origin + location.pathname + '#tests/' + k + '-' + id; }
-  function loadQR(cb) { if (window.qrcode) return cb(); var s = document.createElement('script'); s.src = 'qr.js?v=6e6189e2b1'; s.onload = function () { cb(); }; s.onerror = function () { cb(new Error('qr')); }; document.head.appendChild(s); }
+  function loadQR(cb) { if (window.qrcode) return cb(); var s = document.createElement('script'); s.src = 'qr.js?v=6e6189e2'; s.onload = function () { cb(); }; s.onerror = function () { cb(new Error('qr')); }; document.head.appendChild(s); }
   function qrPage() {
     var opts = Object.keys(Q).map(function (k) { return ['q', k, Q[k].t]; }).concat(Object.keys(COG).map(function (k) { return ['c', k, COG[k].t]; }));
     frame('<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">كود QR للاختبار</h2><button class="ts-btn g" id="tsHome">رجوع</button></div>' +
@@ -1498,7 +1498,7 @@ var ADMIN = (function () {
         '<p class="muted" style="margin:0;font-size:13px">النتايج دي فرز مش تشخيص. التنبيه معناه «يستاهل تتواصل معاه»، ولو فيه خطر واضح اتبع بروتوكول الأزمة مع المشرف المرخّص.</p></section>';
       var gM = B.querySelector('#gM'), uL = B.querySelector('#gUL'), sh = function () { uL.style.display = gM.value === 'upto' ? '' : 'none'; }; gM.onchange = sh; sh();
       B.querySelector('#gS').onclick = async function () { var d = { mode: gM.value, upto: +B.querySelector('#gU').value, hold: B.querySelector('#gH').checked, released: false, note: B.querySelector('#gN').value.slice(0, 300) }; try { await ACCT.fs.set('gates/global', d); global = Object.assign({ id: 'global' }, d); say('اتحفظ للكل'); } catch (e) { say('تعذر الحفظ: ' + (e.message || '')); } };
-      var anBox = document.createElement('div'); B.prepend(anBox); (function loadAn() { if (window.ADMIN_AN) return ADMIN_AN.render(anBox, ACCT.fs); var sc = document.createElement('script'); sc.src = 'analytics.js?v=a989144b70'; sc.onload = function () { ADMIN_AN.render(anBox, ACCT.fs); }; sc.onerror = function () { anBox.innerHTML = '<p class="muted">تعذر تحميل التحليلات.</p>'; }; document.head.appendChild(sc); })();
+      var anBox = document.createElement('div'); B.prepend(anBox); (function loadAn() { if (window.ADMIN_AN) return ADMIN_AN.render(anBox, ACCT.fs); var sc = document.createElement('script'); sc.src = 'analytics.js?v=a989144b'; sc.onload = function () { ADMIN_AN.render(anBox, ACCT.fs); }; sc.onerror = function () { anBox.innerHTML = '<p class="muted">تعذر تحميل التحليلات.</p>'; }; document.head.appendChild(sc); })();
       B.querySelector('#invGo').onclick = async function () { var em = B.querySelector('#invE').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return say('اكتب إيميل صحيح'); try { await ACCT.fs.put('invites/' + em, { by: uid, created: '__ts__' }); invites.push({ id: em }); say('اتسجلت الدعوة. ابعت له لينك اللوحة'); draw(); } catch (e) { say('تعذر إرسال الدعوة: ' + (e.message || '')); } };
       B.querySelectorAll('[data-rminv]').forEach(function (b) { b.onclick = async function () { try { await ACCT.fs.del('invites/' + b.dataset.rminv); invites = invites.filter(function (v) { return v.id !== b.dataset.rminv; }); draw(); } catch (e) { say('تعذر الإلغاء'); } }; });
       B.querySelectorAll('[data-rmadm]').forEach(function (b) { b.onclick = async function () { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟ دوس تاني'; return; } try { await ACCT.fs.del('admins/' + b.dataset.rmadm); admins = admins.filter(function (v) { return v.id !== b.dataset.rmadm; }); draw(); } catch (e) { say('تعذر'); } }; });
@@ -2044,7 +2044,7 @@ const AI = (() => {
 /* ===== Boot ===== */
 VIEWS.account = el => ACCT.renderPanel(el);
 /* Route-specific chunks: the stub loads the files (in order), then the chunk replaces VIEWS[name] with the real view. */
-const CHUNK_SRC = { clib: 'clib.js?v=e169db60df', build: 'build.js?v=4725a8bce4', exam: 'exam.js?v=d8a2666970', neuro: 'neuro.js?v=667f4ec7ba', know: 'know.js?v=8cd60460b2' };
+const CHUNK_SRC = { clib: 'clib.js?v=e169db60', build: 'build.js?v=4725a8bc', exam: 'exam.js?v=d8a26669', neuro: 'neuro.js?v=667f4ec7', know: 'know.js?v=4716d777' };
 const needChunks = names => Promise.all(names.map(n => loadChunk(CHUNK_SRC[n])));
 const LAZY_VIEWS = { build: ['clib', 'build'], respond: ['clib', 'build'], qbuild: ['clib', 'build'], take: ['clib', 'build'], exam: ['exam'], bank: ['exam'], schedules: ['exam'], neuro: ['clib', 'build', 'neuro'], know: ['clib', 'know'] };
 Object.keys(LAZY_VIEWS).forEach(name => {
