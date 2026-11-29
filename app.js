@@ -561,11 +561,11 @@ function iccSVG(R) {
   const X = th => { const u = (th + 3) / 6; return R ? W - L - u * (W - 2 * L) : L + u * (W - 2 * L); }, Y = q => H - B - q * (H - B - top);
   const path = (a, b) => { let d = ''; for (let th = -3; th <= 3.001; th += .1) d += (d ? 'L' : 'M') + X(th).toFixed(1) + ' ' + Y(lg(th, a, b)).toFixed(1); return d; };
   let h = `<line class="icc-ax" x1="${X(-3)}" x2="${X(3)}" y1="${Y(0)}" y2="${Y(0)}"/><line class="icc-ax" x1="${X(-3)}" x2="${X(-3)}" y1="${Y(0)}" y2="${Y(1)}"/>`;
-  [-3, -2, -1, 0, 1, 2, 3].forEach(th => { h += `<text class="t-mono" x="${X(th)}" y="${H - 12}" text-anchor="middle">${th}</text>`; });
-  h += `<text class="t-mono" x="${R ? X(-3) + 6 : X(-3) - 6}" y="${Y(1) + 4}" text-anchor="${R ? 'start' : 'end'}">1</text><text class="t-mono" x="${R ? X(-3) + 6 : X(-3) - 6}" y="${Y(.5) + 4}" text-anchor="${R ? 'start' : 'end'}">.5</text>`;
+  [-3, -2, -1, 0, 1, 2, 3].forEach(th => { h += `<text class="t-mono t-num" x="${X(th)}" y="${H - 12}" text-anchor="middle">${th < 0 ? '−' + -th : th}</text>`; });
+  h += `<text class="t-mono t-num" x="${R ? X(-3) + 6 : X(-3) - 6}" y="${Y(1) + 4}" text-anchor="${R ? 'start' : 'end'}">1</text><text class="t-mono t-num" x="${R ? X(-3) + 6 : X(-3) - 6}" y="${Y(.5) + 4}" text-anchor="${R ? 'start' : 'end'}">.5</text>`;
   [[1.1, -1.2], [.8, .9], [1.6, 1.8]].forEach(([a, b]) => { h += `<path class="icc alt" d="${path(a, b)}"/>`; });
   h += `<path class="icc draw" pathLength="1" d="${path(1.4, .2)}"/><line class="icc-ax" x1="${X(.2)}" x2="${X(.2)}" y1="${Y(.5) + 6}" y2="${Y(0)}" stroke-dasharray="3 4"/><rect class="icc-here draw" x="${X(.2) - 6}" y="${Y(.5) - 6}" width="12" height="12"/>`;
-  h += `<text class="t-mono" x="${X(.2)}" y="${Y(.5) - 14}" text-anchor="middle">b = 0.2</text><text class="t-mono" x="${(X(-3) + X(3)) / 2}" y="${H}" text-anchor="middle">θ</text>`;
+  h += `<text class="t-mono t-num" x="${X(.2)}" y="${Y(.5) - 14}" text-anchor="middle">b = 0.2</text><text class="t-mono t-num" x="${R ? X(3) - 24 : X(3) + 24}" y="${H - 12}" text-anchor="middle">θ</text>`;
   return `<svg class="mo mo-icc" viewBox="0 0 ${W} ${H + 4}" role="img" aria-label="رسم توضيحي: منحنيات خصائص أربعة بنود؛ كل منحنى يبيّن احتمال الإجابة كلما زادت السمة θ، والبند المميّز صعوبته b = 0.2">${h}</svg>`;
 }
 function scalogramSVG(R) {
@@ -580,9 +580,9 @@ function heroX(rk, nx) {
   const md = monthDays();
   return `<div class="hx2"><section class="sec-hero mm" aria-labelledby="hxT"><div class="sec-split"><div>
     <p class="sec-plate">${SMARK_SVG()}<span>مختبر المقاييس النفسية <span class="sub" dir="ltr">scales.osom.site</span></span></p>
-    <h1 class="sec-h1" id="hxT">قِس ما لا يُرى، وابنِ مقياسك بيدك</h1>
+    <h1 class="sec-h1" id="hxT"><span class="ln">قِس ما لا يُرى،</span> <span class="ln">وابنِ مقياسك بيدك</span></h1>
     <p class="sec-lead">دروس قصيرة، ومعامل تحسب الصدق والثبات في ثوانٍ، ومعالج يبني مقياسك ويجمع بياناته ويحلّلها.</p>
-    <div class="sec-act"><button class="btn primary big" id="hCont">${ic('play')}${S.xp ? 'تابع' : 'ابدأ'}: ${esc(nx.short)}</button><button class="btn" data-go3="build">${ic('build')}ابنِ مقياسك</button><button class="btn ghost" data-go3="exam">${ic('timer')}تحدّي الامتحان</button></div>
+    <div class="sec-act"><button class="btn primary big" id="hCont">${ic('play')}${S.xp ? 'تابع' : 'ابدأ'}: ${esc(nx.short)}</button><button class="btn" data-go3="build">${ic('build')}ابنِ مقياسك</button><button class="btn link" data-go3="exam">${ic('timer')}تحدّي الامتحان</button></div>
   </div><div class="lab-hero">${iccSVG(true)}<div class="gs-wrap">${scalogramSVG(true)}<p class="t-cap">مخطط جتمان: الأشخاص × البنود</p></div></div></div></section>
   <section class="ledger" aria-label="تقدمك">
     <dl class="kpis4"><div><dt>النقاط</dt><dd class="num" data-count="${S.xp}">${S.xp}</dd></div><div><dt>أيام ذاكرت فيها الشهر ده</dt><dd><span class="num" data-count="${md}">${md}</span></dd></div><div><dt>الدروس المكتملة</dt><dd><span class="num" data-count="${LEARN.doneCount()}">${LEARN.doneCount()}</span> <small>من ${LEARN.total()}</small></dd></div><div><dt>مقاييس بنيتها</dt><dd class="num" data-count="${nScales}">${nScales}</dd></div></dl>
@@ -1356,7 +1356,7 @@ var TESTS = (function () {
   function s5(t) { return t.slice(0, 5); }
   var ANALOG = [['طبيب : مستشفى', 'مدرّس : ؟', ['مدرسة', 'كتاب', 'طالب', 'سبورة'], 0], ['عطشان : ماء', 'جوعان : ؟', ['أكل', 'نوم', 'مطبخ', 'طبق'], 0], ['ساعة : وقت', 'ترمومتر : ؟', ['حرارة', 'طول', 'وزن', 'ضغط'], 0], ['قلم : كاتب', 'فرشاة : ؟', ['رسّام', 'ألوان', 'لوحة', 'خشب'], 0], ['كثير : قليل', 'قديم : ؟', ['حديث', 'مكسور', 'غالي', 'كبير'], 0], ['عين : رؤية', 'أذن : ؟', ['سمع', 'صوت', 'كلام', 'رأس'], 0], ['بذرة : شجرة', 'طفل : ؟', ['راشد', 'لعبة', 'أم', 'مدرسة'], 0], ['سمكة : ماء', 'طائر : ؟', ['هواء', 'عش', 'ريش', 'شجرة'], 0], ['مقدمة : كتاب', 'تمهيد : ؟', ['بحث', 'قلم', 'غلاف', 'مكتبة'], 0], ['كلمة : جملة', 'نغمة : ؟', ['لحن', 'آلة', 'مغني', 'صوت'], 0], ['قطرة : محيط', 'دقيقة : ؟', ['دهر', 'ساعة يد', 'ثانية', 'جدول'], 0], ['سبب : نتيجة', 'مقدمة منطقية : ؟', ['استنتاج', 'سؤال', 'فرض', 'دليل'], 0]];
   var SHAPES = [[[0, 0], [1, 0], [2, 0], [2, 1], [0, 1], [0, 2]], [[0, 0], [1, 0], [1, 1], [1, 2], [2, 2], [3, 2]], [[0, 0], [0, 1], [1, 1], [2, 1], [2, 2], [2, 3]], [[1, 0], [0, 1], [1, 1], [2, 1], [2, 2], [3, 2]]];
-  function polySVG(cells, rot, mir, size) { var pts = cells.map(function (c) { var x = mir ? -c[0] : c[0], y = c[1], a = rot * Math.PI / 180; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; }), mx = Math.min.apply(null, pts.map(function (p) { return p[0]; })), my = Math.min.apply(null, pts.map(function (p) { return p[1]; })), U = 18; return '<svg viewBox="-6 -6 96 96" width="' + (size || 120) + '" height="' + (size || 120) + '" style="width:' + (size || 120) + 'px;height:' + (size || 120) + 'px" aria-hidden="true">' + pts.map(function (p) { return '<rect x="' + ((p[0] - mx) * U) + '" y="' + ((p[1] - my) * U) + '" width="' + (U - 2) + '" height="' + (U - 2) + '" rx="3" fill="#5b3fd1"/>'; }).join('') + '</svg>'; }
+  function polySVG(cells, rot, mir, size) { var pts = cells.map(function (c) { var x = mir ? -c[0] : c[0], y = c[1], a = rot * Math.PI / 180; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; }), mx = Math.min.apply(null, pts.map(function (p) { return p[0]; })), my = Math.min.apply(null, pts.map(function (p) { return p[1]; })), U = 18; return '<svg viewBox="-6 -6 96 96" width="' + (size || 120) + '" height="' + (size || 120) + '" style="width:' + (size || 120) + 'px;height:' + (size || 120) + 'px" aria-hidden="true">' + pts.map(function (p) { return '<rect x="' + ((p[0] - mx) * U) + '" y="' + ((p[1] - my) * U) + '" width="' + (U - 2) + '" height="' + (U - 2) + '" rx="3" fill="var(--brand,#0A6E73)"/>'; }).join('') + '</svg>'; }
   var CODE = ['◆', '●', '▲', '■', '★', '✚', '◐', '⬟', '♥'];
   var COG = {
     matrix: { t: 'الاستدلال المجرد (المصفوفات)', s: '10 مصفوفات · حوالي 6 دقايق', dom: 'القدرات العقلية', ref: 'مولّدة في المختبر بنفس فكرة مصفوفات رافن وICAR', area: 'الاستدلال' },

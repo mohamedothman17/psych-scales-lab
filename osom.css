@@ -87,6 +87,7 @@
   color-scheme:dark}
 
 /* ---------- base ---------- */
+.container{max-width:1040px}
 body{font-family:var(--text);line-height:1.75;font-variant-numeric:lining-nums}
 h1,h2,h3,h4{font-family:var(--display);font-weight:600;letter-spacing:0}
 .num{font-family:var(--mono)}
@@ -226,16 +227,20 @@ input:focus,textarea:focus,select:focus{border-color:var(--focus);box-shadow:0 0
 .sec-plate .sub{font-family:var(--mono);font-size:.8rem;font-weight:400;color:var(--s-ink-2);margin-inline-start:8px}
 .smark{display:block;width:40px;height:auto;overflow:visible;flex:none}
 .smark .sm-ring{fill:var(--s-ring)} .smark .sm-seal{fill:var(--s-seal)}
-.sec-h1{margin:0;font-family:var(--display);font-weight:300;font-size:clamp(2.1rem,1rem + 3.2vw,3.7rem);line-height:1.22;max-width:16ch;color:var(--s-ink)}
+.sec-h1{margin:0;font-family:var(--display);font-weight:300;font-size:clamp(2rem,1rem + 2.6vw,3.3rem);line-height:1.25;color:var(--s-ink)}
+.sec-h1 .ln{display:block}
 .sec-lead{margin:16px 0 0;color:var(--s-ink-2);font-size:1.06rem;max-width:56ch}
 .sec-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .sec-hero .btn:not(.primary){background:transparent;border-color:var(--s-ink-2);color:var(--s-ink)}
-.lab-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;min-width:0}
-.gs-wrap{width:112px}
+.sec-hero .btn.link{border-color:transparent;padding-inline:8px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.35em}
+.sec-hero .btn.link:hover{border-color:transparent;text-decoration-thickness:2px}
+.lab-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;min-width:0}
+.gs-wrap{width:100px}
 .t-cap{margin:6px 0 0;font-size:.78rem;line-height:1.45;color:var(--s-ink-2);text-align:center}
 .mo{display:block;width:100%;height:auto;overflow:visible;direction:ltr}
 .mo text{font-family:var(--text)}
 html[dir="rtl"] .mo text[text-anchor="middle"]{direction:rtl}
+html[dir="rtl"] .mo text.t-num{direction:ltr} /* numbers and formulas (−2, b = 0.2) keep their order */
 .mo .t-mono{font-family:var(--mono);font-size:11px;fill:var(--s-ink-2)}
 .icc{fill:none;stroke:var(--s-deep);stroke-width:2.5}
 .icc.alt{stroke:var(--s-ink-2);stroke-width:1.2;opacity:.6}
@@ -356,3 +361,15 @@ html[dir="rtl"] .mo text[text-anchor="middle"]{direction:rtl}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* one icon treatment for every tool card: faience on its wash (status colours stay for status) */
 .linkcard:not([data-go3="know"]){--c:var(--brand)!important;--s:var(--brand-wash)!important}
+/* shared modules («اعرف نفسك», the tests library, the admin page) inject their own styles after this sheet:
+   their main step button is the gold primary, every other button an outline; done states in faience */
+body .kn-btn,body .ts-btn{background:var(--accent);border-color:var(--accent);color:var(--on-accent);border-radius:8px;font-weight:600;box-shadow:inset 0 -2px 0 rgba(10,19,20,.18)}
+body .kn-btn:hover,body .ts-btn:hover{background:var(--accent-hi);border-color:var(--accent-hi)}
+body .kn-btn.ghost,body .ts-btn.g,body .ad-btn.g{background:transparent;color:var(--ink);border-color:var(--line-2);box-shadow:none}
+body .ad-btn{background:var(--surface);color:var(--ink);border:1px solid var(--ink-3);border-radius:8px}
+body .kn-node.on{background:var(--brand);color:var(--on-brand)}
+body .kn-bar i,body .ts-bar i{background:var(--brand)}
+body .kn-opt:hover,body .kn-opt:focus-visible,body .ts-opt:hover,body .ts-opt:focus-visible,body .ts-card:hover,body .ts-card:focus-visible{border-color:var(--ink-3)}
+/* the formulas library (laws.js): its run button is the page's gold action; seen items are done, in faience */
+body .lw-run button{background:var(--accent);border-color:var(--accent);color:var(--on-accent);border-radius:8px}
+body .lw-item.seen .lw-n{background:var(--brand);color:var(--on-brand)}
