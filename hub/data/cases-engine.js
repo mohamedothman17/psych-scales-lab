@@ -61,17 +61,20 @@
 
   /* The rule, in order. The first line that applies gives the label; the reason code says which line it was.
      out    : an exclusion rule applies, or a required condition is confirmed absent.
-     insuf  : no key feature, or fewer than two pieces of evidence (key features + conditions met).
+     insuf  : no key feature; or one key feature only when the threshold is two or more; or fewer than two pieces of
+              evidence in all (key features + conditions met); or below the threshold without the core feature.
      strong : key features at or above the threshold, every condition met, nothing against, two sources or more.
-     mid    : key features at or above the threshold, no condition refused, at most one finding against.
-     weak   : anything else (below the threshold, a condition refused, or two findings against or more).
+     mid    : key features at or above the threshold, no condition refused, at least one condition met (when the
+              candidate has conditions), at most one finding against.
+     weak   : anything else (below the threshold, a condition refused, no condition met yet, or two findings against).
      core   : a candidate whose core feature (dx.core) is not present cannot rise above weak, whatever the count. */
   function decide(r) {
     var why = [];
     if (r.excl.length) { r.label = 'out'; r.why = 'excl'; return r; }
     if (r.hard.length) { r.label = 'out'; r.why = 'hard'; return r; }
-    if (r.k === 0 || r.k + r.gMet < 2) { r.label = 'insuf'; r.why = 'few'; return r; }
-    var high = r.k >= r.need && !r.gUnmet && r.a <= 1;
+    if (r.k === 0 || r.k < Math.min(2, r.need) || r.k + r.gMet < 2) { r.label = 'insuf'; r.why = 'few'; return r; }
+    if (r.k < r.need && r.coreMiss && r.coreMiss.length) { r.label = 'insuf'; r.why = 'nocore'; return r; }
+    var met = r.gMet > 0 || !r.gates.length, high = r.k >= r.need && !r.gUnmet && r.a <= 1 && met;
     if (high && r.coreMiss && r.coreMiss.length) { r.label = 'weak'; r.why = 'part'; r.short = ['core']; return r; }
     if (r.k >= r.need && !r.gUnmet && !r.gUnk && !r.a && r.nsrc >= 2) { r.label = 'strong'; r.why = 'all'; return r; }
     if (high) {
@@ -79,6 +82,7 @@
       r.label = 'mid'; r.why = 'most'; r.short = why; return r;
     }
     if (r.k < r.need) why.push('below'); if (r.gUnmet) why.push('refused'); if (r.a >= 2) why.push('against2');
+    if (r.k >= r.need && !r.gUnmet && !met) why.push('nogate');
     r.label = 'weak'; r.why = 'part'; r.short = why; return r;
   }
 
