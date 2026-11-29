@@ -131,7 +131,7 @@
     'p.count': ['{n} من {t} أجزاء مكتملة', '', '{n} of {t} parts complete'], 'p.countof': ['من {t} أجزاء مكتملة', '', 'of {t} parts complete'],
     'p.next': ['الخطوة التالية', 'الخطوة الجاية', 'Next step'], 'p.complete': ['اكتملت', '', 'Complete'],
     'p.complete.hint': ['الأجزاء العشرة مكتوبة كلها. راجعها مع مشرفك واطبع نسخة.', 'كل الأجزاء العشرة مكتوبة. راجعها مع مشرفك واطبع نسخة.', 'All ten parts are written. Review them with your supervisor and print a copy.'],
-    'p.open': ['افتح المشروع', '', 'Open project'], 'p.continue': ['أكمل: {s}', 'كمّل: {s}', 'Continue: {s}'],
+    'p.open': ['افتح المشروع', '', 'Open project'], 'p.after': ['وبعدها', '', 'Then'], 'p.continue': ['أكمل: {s}', 'كمّل: {s}', 'Continue: {s}'],
     'p.none.t': ['مشروعك البحثي يبدأ من سؤال', 'مشروعك البحثي بيبدأ من سؤال', 'Your research project starts with a question'],
     'p.none.lead': ['عشر محطات من السؤال حتى ملاحظات المشرف. كل جزء تكمله يمتلئ مربعه، والمرشد يخبرك بما ينقص.', 'عشر محطات من السؤال لحد ملاحظات المشرف. كل جزء تكمّله بيتملى مربعه، والمرشد بيقولك إيه الناقص.', 'Ten stages from the question to the supervisor’s notes. Each finished part fills its square, and the guide tells you what is missing.'],
     'p.none.hint': ['لا توجد مشاريع على هذا الجهاز بعد.', 'لسه مفيش مشاريع على الجهاز ده.', 'No projects on this device yet.'],

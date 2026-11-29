@@ -452,8 +452,8 @@
     }
     main.innerHTML = shell('list', 'قايمة <em>القراءة</em>', 'الأبحاث اللي حفظتها، بسطر مرجع جاهز وملاحظاتك. صدّرها لـ Zotero أو اربطها بمشروعك.', body);
     if (!L.length) return;
-    $('#mx-ris').addEventListener('click', function () { download('malaka-reading-list.ris', ris(D().list), 'application/x-research-info-systems'); H.toast('اتنزّل ملف RIS'); });
-    $('#mx-bib').addEventListener('click', function () { download('malaka-reading-list.bib', bibtex(D().list), 'application/x-bibtex'); H.toast('اتنزّل ملف BibTeX'); });
+    $('#mx-ris').addEventListener('click', function () { download('osom-reading-list.ris', ris(D().list), 'application/x-research-info-systems'); H.toast('اتنزّل ملف RIS'); });
+    $('#mx-bib').addEventListener('click', function () { download('osom-reading-list.bib', bibtex(D().list), 'application/x-bibtex'); H.toast('اتنزّل ملف BibTeX'); });
     var ol = $('.mexplore-saved');
     ol.addEventListener('change', function (e) {
       if (!e.target.hasAttribute('data-note')) return;

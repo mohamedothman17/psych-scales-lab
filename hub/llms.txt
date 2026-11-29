@@ -1,10 +1,11 @@
 # OSOM — أوسوم
 
-> منصة عربية للباحث والأخصائي والطالب وولي الأمر: مشروعك البحثي من السؤال للتحليل، مكتبة نظريات علم النفس، فحص قبل التسليم، ومتابعة نمو الأطفال بأنشطة مبنية على أساس علمي.
+> منصة عربية للبحث النفسي والقياس وتنمية قدرات الأطفال، للباحث والأخصائي والطالب وولي الأمر: مشروعك البحثي من السؤال إلى التحليل، ومختبرا القياس والإحصاء، ومكتبة نظريات علم النفس، وفحص قبل التسليم، وأنشطة لأطفال المرحلة الابتدائية.
+> An Arabic platform for psychological research, measurement and child development: research projects from question to analysis, two labs (psychometrics and statistics), a theory library, a pre-submission check and activities for primary-school children.
 
-- الرئيسية: https://osom.site/
-- منصة OSOM: https://osom.site/
-- مختبر المقاييس النفسية: https://scales.osom.site/
-- مختبر الإحصاء النفسي: https://stats.osom.site/
+- الرئيسية / Home: https://osom.site/
+- مختبر المقاييس النفسية / Psychometrics lab: https://scales.osom.site/
+- مختبر الإحصاء النفسي / Statistics lab: https://stats.osom.site/
 
-المحتوى تعليمي بالعربية (العامية المصرية). الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.
+المحتوى بالعربية الفصحى والإنجليزية، وتتوفر العامية المصرية خيارًا للواجهة. الأنشطة والنتائج ليست تشخيصًا ولا اختبار ذكاء.
+Content is in Modern Standard Arabic and English; Egyptian Arabic is available as an interface option. Activities and results are not a diagnosis or an IQ test.

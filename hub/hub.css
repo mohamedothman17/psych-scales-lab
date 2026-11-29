@@ -27,7 +27,7 @@
   --carnelian-50:#FBF1EC; --carnelian-100:#F6E5DE; --carnelian-200:#F1C6B8; --carnelian-300:#E8836A; --carnelian-400:#DE6B4F; --carnelian-500:#C8442A; --carnelian-600:#C2452B; --carnelian-700:#9A3420; --carnelian-800:#6E2516; --carnelian-900:#46170E; --carnelian-950:#2A0D08;
   --green-50:#EEF7F0; --green-100:#E5F2E8; --green-200:#BFE2C7; --green-300:#7CC48A; --green-400:#57AD68; --green-500:#3C9A57; --green-600:#2E7D46; --green-700:#245F36; --green-800:#1B4628; --green-900:#122E1A; --green-950:#0A1A0F;
   --kohl-50:#F7F6F1; --kohl-100:#F2F1EB; --kohl-200:#DAD9D0; --kohl-300:#C9CFCB; --kohl-400:#9AA8A4; --kohl-500:#71807C; --kohl-600:#56625F; --kohl-700:#33403F; --kohl-800:#1C2A2A; --kohl-900:#111D1E; --kohl-950:#0A1314;
-  --crimson:#A3243F; --crimson-lt:#F28AA0;
+  --crimson:#7A1630; --crimson-lt:#FFCAD3; --gold-label:#F7E6BC;
   --kohl:#0A1314; --kohl-deep:#070D0E; --alabaster:#F2F1EB; --kohl-ink:#0E1A1B;
   /* palette:end */
   /* Legacy scale names from the first identity, mapped onto OSOM so older section rules cannot bring the old palette back. */
@@ -38,8 +38,10 @@
   --mint-50:var(--green-50); --mint-100:var(--green-100); --mint-200:var(--green-200); --mint-300:var(--green-300); --mint-400:var(--green-400); --mint-500:var(--green-500); --mint-600:var(--green-600); --mint-700:var(--green-700); --mint-800:var(--green-800); --mint-900:var(--green-900); --mint-950:var(--green-950);
   --neutral-50:var(--kohl-50); --neutral-100:var(--kohl-100); --neutral-200:var(--kohl-200); --neutral-300:var(--kohl-300); --neutral-400:var(--kohl-400); --neutral-500:var(--kohl-500); --neutral-600:var(--kohl-600); --neutral-700:var(--kohl-700); --neutral-800:var(--kohl-800); --neutral-900:var(--kohl-900); --neutral-950:var(--kohl-950);
   --night:var(--kohl); --night-2:var(--kohl-deep);
-  /* colour blocks (identical in both themes): gold, faience, green, carnelian light, faience wash */
-  --sun:var(--gold-400); --violet:var(--faience-600); --mint:var(--green-300); --coral:var(--carnelian-300); --lilac:var(--faience-200); --block-ink:var(--kohl-ink);
+  /* colour blocks for sections (identical in both themes): gold, faience, light faience, sand, faience wash.
+     Green stays for status and carnelian for people, so neither is used as a decorative block. */
+  --sand:#E6D5B0;
+  --sun:var(--gold-400); --violet:var(--faience-600); --mint:var(--faience-300); --coral:var(--sand); --lilac:var(--faience-200); --block-ink:var(--kohl-ink);
   --turq:var(--faience-400); --magenta:var(--carnelian-600);
   /* the old multi-hue gradients are retired: one hue each */
   --nebula:linear-gradient(100deg,var(--faience-600),var(--faience-600)); --nebula-soft:linear-gradient(100deg,var(--faience-400),var(--faience-400));
@@ -59,7 +61,7 @@
   --brand:var(--faience-600); --on-brand:#ffffff; --brand-wash:var(--faience-100);
   --accent:var(--gold-400); --accent-hi:var(--gold-300); --on-accent:var(--kohl-ink); --gold-ink:var(--gold-700);
   --link:var(--faience-600); --focus:var(--faience-600); --nav-on:var(--faience-600); --nav-on-bg:var(--faience-100); --em:var(--faience-600);
-  --status:var(--green-600); --status-wash:var(--green-100); --status-fill:var(--green-500);
+  --status:#2A7440; --status-wash:var(--green-50); --status-fill:var(--green-500);
   --warn-wash:var(--gold-100); --bad:var(--crimson);
   --people:var(--carnelian-600); --people-wash:var(--carnelian-100);
   --ros-core:var(--kohl); --ros-core-ink:#ffffff;
@@ -114,6 +116,7 @@ small{font-size:.84rem}
 .num{font-variant-numeric:tabular-nums lining-nums}
 .muted{color:var(--ink-2)} .small{font-size:.9rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+table.sr{display:block;min-width:0}
 .defs{position:absolute}
 .skip{position:absolute;inset-inline-start:-999px;top:0;background:var(--accent);color:var(--on-accent);padding:.5em 1em;z-index:40;border-radius:6px;font-weight:600}
 .skip:focus{inset-inline-start:8px;top:8px}
@@ -161,7 +164,8 @@ main:focus,main:focus-visible{outline:none;box-shadow:none}
 .foot p{margin:0;max-width:78ch}
 .foot-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
 .foot a{color:var(--ink-2)}
-.foot-made{font-family:var(--mono);font-size:.78rem;color:var(--ink-3)}
+.foot-made{font-size:.82rem;color:var(--ink-3)}
+.mono{font-family:var(--mono)}
 .tabs{display:none}
 
 /* ---------- headings ---------- */
@@ -230,11 +234,18 @@ html[lang="en"] .mega{letter-spacing:-.02em;line-height:1.08}
 [dir="ltr"] .nextstep{border-radius:18px 4px 4px 18px}
 :root[data-theme="dark"] .nextstep{background:var(--faience-800)}
 .ns-waw{position:absolute;z-index:-1;inset-inline-end:-30px;bottom:-70px;width:min(300px,80%);height:auto;fill:rgba(242,241,235,.08)}
-.ns-k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;font-weight:600;color:var(--gold-300)}
+.ns-k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;font-weight:600;color:var(--gold-label)}
 .ns-k .num{font-family:var(--mono);font-size:.86rem;color:#C9E8E3}
 .ns-name{font-family:var(--display);font-weight:300;font-size:clamp(2.6rem,1.6rem + 2.6vw,4rem);line-height:1.1;margin:18px 0 10px;color:#fff}
 .ns-hint{color:#DDEDEA;font-size:.98rem;max-width:32ch;margin:0}
 .ns-act{margin:0;padding-top:26px}
+.ns-left{margin-top:auto;padding-top:26px}
+.ns-left-h{margin:0 0 6px;font-size:.84rem;color:#C9E8E3}
+.ns-left ol{list-style:none;margin:0;padding:0;border-top:1px solid rgba(242,241,235,.18)}
+.ns-left li{display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(242,241,235,.12)}
+.ns-left .num{font-family:var(--mono);font-size:.8rem;color:#C9E8E3}
+.ns-left a{display:flex;align-items:center;min-height:44px;flex:1;color:#F2F1EB;text-decoration:none;font-weight:600}
+.ns-left a:hover{text-decoration:underline;text-underline-offset:.25em}
 .nextstep :focus-visible{outline-color:var(--gold-300)}
 /* test guide */
 .bento .guide{grid-column:span 7}
@@ -279,7 +290,7 @@ html[lang="en"] .mega{letter-spacing:-.02em;line-height:1.08}
 .kid-note{max-width:44ch;margin-top:10px}
 .kid .muted{color:var(--kid-ink)}
 .kid-wn{width:150px;height:auto}
-.kid-rings{width:min(340px,100%)}
+.kid-rings{width:min(360px,100%);padding:18px 16px 8px;border-radius:18px;background:var(--surface)}
 /* labs: two quiet doors with a kohl key square */
 .labs{grid-column:span 12;display:grid;grid-template-columns:1fr 1fr;gap:22px;min-width:0}
 .lab{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;padding:22px 24px;border-radius:16px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:120px}
@@ -294,7 +305,7 @@ html[lang="en"] .mega{letter-spacing:-.02em;line-height:1.08}
 .la-glow{fill:none;stroke:var(--gold);stroke-opacity:.4;stroke-width:7;stroke-linecap:round}
 .la-curve{fill:none;stroke:var(--ink);stroke-width:1.8}
 .la-fill{fill:var(--gold);fill-opacity:.32;stroke:var(--gold-ink);stroke-width:1.4}
-.la-pt{fill:var(--gold);stroke:var(--ink);stroke-width:1.2}
+.la-pt{fill:var(--gold);stroke:var(--on-accent);stroke-width:1.2}
 .lab.big{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;padding:30px;min-height:240px;align-content:start}
 .lab.big .lab-art{grid-column:1 / -1;justify-self:end;width:200px;height:100px;margin-top:8px}
 .lab.big .lab-name{font-size:clamp(1.5rem,1.1rem + 1vw,2rem)}
@@ -332,9 +343,10 @@ html[lang="en"] .mega{letter-spacing:-.02em;line-height:1.08}
 .hc-cell:not(:has(a)){display:flex;flex-direction:column;gap:8px}
 .hc-sq{position:relative;display:block;height:18px;border:1.5px solid var(--line-2);background:transparent}
 .hc-cell.hc-done .hc-sq{background:var(--brand);border-color:var(--brand)}
-.hc-cell.hc-here .hc-sq{background:var(--accent);border-color:var(--ink)}
-.hc-cell.hc-here .hc-sq::after{content:"";position:absolute;inset:50% auto auto 50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--ink)}
-.hc-lab{font-size:.8rem;line-height:1.35;color:var(--ink-3);text-align:center;overflow-wrap:anywhere}
+.hc-cell.hc-here .hc-sq{background:var(--accent);border-color:var(--on-accent)}
+.hc-cell.hc-here .hc-sq::after{content:"";position:absolute;inset:50% auto auto 50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--on-accent)}
+.hc-lab{font-size:.8rem;line-height:1.35;color:var(--ink-3);text-align:center;hyphens:auto;-webkit-hyphens:auto}
+html[lang="en"] .hc-lab{font-size:.74rem}
 .hc-cell.hc-done .hc-lab{color:var(--ink)}
 .hc-cell.hc-here .hc-lab{color:var(--gold-ink);font-weight:600}
 .hc-cell a:hover .hc-sq{transform:translateY(-2px)}
@@ -348,7 +360,7 @@ html[lang="en"] .mega{letter-spacing:-.02em;line-height:1.08}
 .hc-axis{stroke:var(--line-2);stroke-width:1.2}
 .hc-tm{fill:var(--brand);stroke:var(--surface);stroke-width:2}
 .hc-tm.start{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6}
-.hc-tm.here{fill:var(--accent);stroke:var(--ink);stroke-width:1.4}
+.hc-tm.here{fill:var(--accent);stroke:var(--on-accent);stroke-width:1.4}
 .hc-tick{font-family:var(--mono);font-size:13px;fill:var(--ink-3)}
 .hc-val{font-family:var(--mono);font-size:15px;fill:var(--ink-2)}
 .hc-rowlab{font-family:var(--text);font-size:15.5px;fill:var(--ink)}
@@ -377,6 +389,15 @@ html[lang="en"] .mega{letter-spacing:-.02em;line-height:1.08}
 .hc-empty{color:var(--ink-3);margin:8px 0}
 .hc-cap{margin-top:6px;text-align:center;font-size:.82rem;color:var(--ink-3)}
 .hc-dumbbell svg{display:block;width:100%;max-width:600px;height:auto;overflow:visible}
+/* chart geometry is laid out explicitly for each direction, so SVG text anchors use plain left-to-right rules */
+.hc-time,.hc-dumbbell svg,.hc-bars,.hc-rings svg{direction:ltr}
+
+/* ---------- the night stage card (kept for sections that build on it) ---------- */
+.sky-in{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:linear-gradient(180deg,var(--faience-900),#040909);color:var(--sky-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.sky-in>*{position:relative;z-index:1}
+.sky-kicker{font-size:.86rem;color:var(--sky-ink-2);margin:0 0 6px}
+.sky-in :focus-visible{outline-color:var(--gold)}
+.chart{display:block;width:100%;height:auto}
 
 /* ---------- cards, forms ---------- */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:28px;box-shadow:var(--shadow)}
@@ -411,9 +432,9 @@ textarea{min-height:120px;resize:vertical;line-height:1.8}
 .cellmark{display:block;width:100%;height:auto;overflow:visible}
 .cm{stroke-width:1}
 .cm.done{fill:var(--brand)}
-.cm.here{fill:var(--accent);stroke:var(--ink);stroke-width:.9}
+.cm.here{fill:var(--accent);stroke:var(--on-accent);stroke-width:.9}
 .cm.todo{fill:none;stroke:var(--line-2);stroke-width:.9}
-.cm-dot{fill:var(--ink)}
+.cm-dot{fill:var(--on-accent)}
 
 /* ---------- projects list ---------- */
 .plist{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
@@ -447,7 +468,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.8}
 .steps .done .dot{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .steps button:hover{color:var(--ink)}
 .steps [aria-selected="true"]{color:var(--ink);font-weight:600}
-.steps [aria-selected="true"] .dot{background:var(--accent);border-color:var(--ink);color:var(--on-accent);box-shadow:0 0 0 4px var(--bg)}
+.steps [aria-selected="true"] .dot{background:var(--accent);border-color:var(--on-accent);color:var(--on-accent);box-shadow:0 0 0 4px var(--bg)}
 .steps button:focus-visible{outline-offset:-2px}
 .step-end{margin-top:20px;justify-content:space-between}
 .over .over-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:6px}
@@ -519,7 +540,8 @@ tr.none td{padding:20px 6px}
 .kid-consent{margin:4px 0 12px;color:var(--kid-ink)}
 .kid-card .muted{color:var(--kid-ink)}
 .kid-card .mini-h{margin-top:0;color:var(--kid-ink-2)}
-.kid-card-rings .hc-tab summary{color:var(--kid-ink-2)}
+.kid-card-rings{padding:16px;border-radius:16px;background:var(--surface);color:var(--ink)}
+.kid-card-rings .mini-h{color:var(--ink-3)}
 /* «ونّوس» */
 .wannous{display:block;overflow:visible}
 .wn-shadow{fill:rgba(10,19,20,.12)}
@@ -542,11 +564,11 @@ tr.none td{padding:20px 6px}
 .role-art{display:block;width:100%;height:auto;overflow:visible}
 .ra-base{stroke:var(--line-2);stroke-width:1.2}
 .ra-curve,.ra-line{fill:none;stroke:var(--ink);stroke-width:2}
-.ra-pt{fill:var(--accent);stroke:var(--ink);stroke-width:1.4}
+.ra-pt{fill:var(--accent);stroke:var(--on-accent);stroke-width:1.4}
 .ra-pt.base{fill:var(--surface)}
 .ra-cell{fill:none;stroke:var(--line-2);stroke-width:1.6}
 .ra-cell.on{fill:var(--brand);stroke:var(--brand)}
-.ra-cell.here{fill:var(--accent);stroke:var(--ink)}
+.ra-cell.here{fill:var(--accent);stroke:var(--on-accent)}
 .role-wn{width:76px}
 .choice-name{font-family:var(--display);font-weight:300;font-size:clamp(2rem,1.2rem + 1.8vw,3rem);line-height:1.2;margin-top:22px}
 .choice:hover .choice-name{color:var(--brand)}
@@ -607,7 +629,7 @@ html[lang="en"] .s1-title{letter-spacing:-.035em;line-height:1}
 .w-qs strong{font-family:var(--display);font-weight:600;font-size:clamp(1rem,.85rem + .5vw,1.3rem);line-height:1.4}
 .w-qs small{opacity:.75;font-size:.88rem}
 .s1-foot{grid-column:1 / -1;display:flex;justify-content:space-between;gap:16px;margin:26px 0 0;font-size:.84rem;opacity:.75}
-.s1-foot .num{font-family:var(--mono);font-size:.78rem}
+.s1-foot .mono{font-size:.8rem}
 /* scene 2: what is inside */
 .s2{padding-block:clamp(70px,10vw,140px)}
 .s2-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 6vw;align-items:end;margin-bottom:44px}
@@ -830,7 +852,7 @@ html.lenis,html.lenis body{height:auto}
   :root:not([data-theme="dark"]) .is-intro .rail{background:var(--alabaster);border-bottom:1px solid var(--line)}
   .is-intro #roleBtn{display:none}
   .s1{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding-top:96px;min-height:0}
-  .s1-art{position:relative;inset:auto;height:68vw;max-height:420px;margin:-96px -20px 0;overflow:hidden}
+  .s1-art{position:relative;inset:auto;height:74vw;max-height:440px;margin:-40px -20px 0;overflow:hidden}
   .s1-dark img{height:100%;-webkit-mask-image:linear-gradient(to top,transparent 0,#000 40%);mask-image:linear-gradient(to top,transparent 0,#000 40%)}
   [dir="rtl"] .s1-dark img{left:-12vw} [dir="ltr"] .s1-dark img{right:-12vw}
   .s1-light{width:56vw;top:0}

@@ -360,7 +360,7 @@
   function exportJSON() {
     var o = I.core.exportJSON({ doc: ses.doc, results: ses.res, rev: rev() });
     o.modules.forEach(function (m) { m.coverage = coverage(m.module); });
-    download('osmo-self-check-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(o, null, 2), 'application/json');
+    download('osom-self-check-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(o, null, 2), 'application/json');
   }
   function empty(main) {
     main.innerHTML = shell('minteg-empty', crumb('#integrity', 'فحص قبل التسليم') + '<div class="empty"><div class="empty-art minteg-empty-art">' + ART.file + '</div><p class="empty-t">مفيش ملف بنفحصه دلوقتي</p><p>افتح ملفك أو الصق النص الأول.</p><p><a class="btn primary" href="#integrity">ابدأ الفحص</a></p></div>');
@@ -758,7 +758,7 @@
       }).join('') + '</ol>' : '') + '</section>';
     }).join('');
     main.innerHTML = shell('minteg-report', '<p class="crumb minteg-noprint"><a href="#integrity/doc">' + H.ic('back') + 'نتايج الملف</a></p>' +
-      '<header class="minteg-rhead"><p class="minteg-eyebrow">OSMO · فحص قبل التسليم · تقرير ' + (which === 'summary' ? 'ملخّص' : esc(I.core.MODS[mods[0]].title)) + '</p><h1><bdi>' + esc(ses.doc.name) + '</bdi></h1>' +
+      '<header class="minteg-rhead"><p class="minteg-eyebrow">أوسوم OSOM · فحص قبل التسليم · تقرير ' + (which === 'summary' ? 'ملخّص' : esc(I.core.MODS[mods[0]].title)) + '</p><h1><bdi>' + esc(ses.doc.name) + '</bdi></h1>' +
       '<p>' + kindLabel(ses.doc.kind) + '، <span class="num">' + nf(ses.doc.words) + '</span> كلمة، <span class="num">' + ses.doc.paras.length + '</span> فقرة. اتفحص ' + when(ses.rec.at) + '، والتقرير اتعمل ' + when(now) + '.</p>' +
       '<p>' + LOCAL + ' ده فحص ذاتي عمله صاحب الملف قبل التسليم، وكل نتيجة فيه ملاحظة تستحق المراجعة، مش حكم.</p>' + note() +
       (which === 'summary' ? '<p class="small">كل فحص تحت معروض لوحده بطريقته وحدوده. مفيش رقم مجمّع.</p>' : '') +

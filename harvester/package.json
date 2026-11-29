@@ -2,7 +2,7 @@
   "name": "osmo-harvester",
   "version": "0.1.0",
   "private": true,
-  "description": "Harvester for OSMO's private index of public scholarly metadata, abstracts and open-access full texts.",
+  "description": "Harvester for OSOM's private index of public scholarly metadata, abstracts and open-access full texts.",
   "type": "module",
   "license": "UNLICENSED",
   "engines": {

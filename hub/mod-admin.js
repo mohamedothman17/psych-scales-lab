@@ -139,7 +139,7 @@
     A.gate(u.uid).then(function () { return A.audit(u.uid, 'export'); }).then(function () { return Promise.all([readParts(u), userLinks(u.uid)]); }).then(function (r) {
       var data = {}; Object.keys(r[0]).forEach(function (k) { data[k] = A.parse(r[0][k].json); });
       var links = r[1].map(function (l) { return { id: l.id, role: l.parentUid === u.uid ? 'parent' : 'specialist', child: l.child, status: l.status, scopes: l.scopes, created: ms(l.createdAt) }; });
-      download('osmo-user-' + u.uid + '-' + H.today() + '.json', JSON.stringify({ exported: new Date().toISOString(), by: H.who().email, account: { uid: u.uid, name: u.name, email: u.email, roles: u.roles, created: u.created, consents: u.consents, profile: u.profile }, data: data, links: links }, null, 2));
+      download('osom-user-' + u.uid + '-' + H.today() + '.json', JSON.stringify({ exported: new Date().toISOString(), by: H.who().email, account: { uid: u.uid, name: u.name, email: u.email, roles: u.roles, created: u.created, consents: u.consents, profile: u.profile }, data: data, links: links }, null, 2));
       btn.disabled = false; H.toast('اتصدّرت واتسجّلت في سجل الاطّلاع');
     }, function (e) { btn.disabled = false; H.toast(err(e)); });
   }

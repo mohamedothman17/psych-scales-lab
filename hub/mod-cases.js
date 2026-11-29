@@ -520,7 +520,7 @@
     } else if ((kind === 'progress' || kind === 'family') && window.HubCasesProgress) { body = window.HubCasesProgress(API).report(c, kind); back = '#cases/c/' + c.id + '.sess'; }
     else body = summaryHtml(c);
     var toParent = kind === 'family' && acctRole() === 'specialist';
-    paint('<p class="row mcases-pbar"><a class="btn" href="' + back + '">رجوع</a><button class="btn primary" type="button" data-act="print">' + H.ic('print') + 'اطبع</button>' + (toParent ? '<button class="btn" type="button" data-act="to-parent">ابعت لحساب ولي الأمر</button>' : '') + '</p><div class="printout mcases-print">' + body + '<p class="small mcases-pfoot">' + (kind === 'family' ? 'اتعمل على منصة OSMO.' : 'اتعمل على منصة OSMO. أداة مساعدة للأخصائي، مش تشخيص.') + '</p></div>', { click: function (act) {
+    paint('<p class="row mcases-pbar"><a class="btn" href="' + back + '">رجوع</a><button class="btn primary" type="button" data-act="print">' + H.ic('print') + 'اطبع</button>' + (toParent ? '<button class="btn" type="button" data-act="to-parent">ابعت لحساب ولي الأمر</button>' : '') + '</p><div class="printout mcases-print">' + body + '<p class="small mcases-pfoot">' + (kind === 'family' ? 'اتعمل على منصة أوسوم OSOM.' : 'اتعمل على منصة أوسوم OSOM. أداة مساعدة للأخصائي، مش تشخيص.') + '</p></div>', { click: function (act) {
       if (act === 'print') window.print();
       if (act === 'to-parent') acctUI(function (U) { U.shareReport($('.mcases-print', main), 'متابعة ' + c.code + ' · ' + H.today()); });
     } });

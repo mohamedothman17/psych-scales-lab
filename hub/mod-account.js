@@ -212,7 +212,7 @@
     if ((x = $('#a-accept'))) x.addEventListener('click', function () { A.acceptInvite().then(function (r) { H.toast(L('بقيت ', 'أصبحت ', 'You are now ') + H.adminRoles[r]); route(); }, function (e) { H.toast(errOf(e)); }); });
     $('#a-sync').addEventListener('click', function () { var b = this; busy(b, true); A.flush(10000).then(function (ok) { busy(b, false); H.toast(ok ? L('كل حاجة مترفوعة', 'كل شيء مرفوع', 'Everything is uploaded') : L('لسه فيه حاجات مترفعتش. هنكمّل لوحدنا.', 'ما زالت هناك أشياء لم تُرفع. سنكمل تلقائيًا.', 'Some items are not uploaded yet. We will continue on our own.')); route(); }); });
     if ((x = $('#a-stash'))) x.addEventListener('click', function () { var s = A.stashed(); if (!s) return; var S = H.state(), dp = A.partsOf(s.S, parent); Object.keys(dp).forEach(function (k) { var cur = A.partsOf(S, parent)[k]; if (k === 'core') S.profile = A.mergeVals(S.profile || {}, (dp.core || {}).profile || {}); else if (k === 'projects') S.projects = A.mergeVals(cur || [], dp[k]); else if (k === 'kids') S.kids = A.mergeVals(cur || [], dp[k]); else { var m = k.slice(5); S.mods[m] = cur ? A.mergeVals(cur, dp[k]) : dp[k]; } }); A.dropStash(); H.save(); H.toast(L('اتنقلت لحسابك', 'نُقلت إلى حسابك', 'Moved to your account')); route(); });
-    $('#a-export').addEventListener('click', function () { var d = A.exportMine(); download('osmo-' + H.today() + '.json', JSON.stringify(d, null, 2)); });
+    $('#a-export').addEventListener('click', function () { var d = A.exportMine(); download('osom-' + H.today() + '.json', JSON.stringify(d, null, 2)); });
     $('#a-out').addEventListener('click', signOutFlow);
     bindDelete();
   }

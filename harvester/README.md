@@ -1,6 +1,6 @@
-# OSMO harvester
+# OSOM harvester
 
-A small Node program that builds OSMO's private index of scholarly content: metadata and abstracts
+A small Node program that builds OSOM's private index of scholarly content: metadata and abstracts
 from open sources, full text only for open-access items under an open licence, and winnowing
 fingerprints for the originality engine (`/home/user/mock/design/osmo-originality-design.md`,
 layer L1/L5) and for the literature and «جديد العلم» features.
@@ -16,7 +16,7 @@ The Arabic section for the owner is at the end: [بالعربي](#بالعربي
   it is open access *and* its licence is Creative Commons, CC0 or public domain (`lib/licence.mjs`).
   "Free to read" is not enough (ERIC PDFs stay links). Sources whose terms forbid full-content
   harvesting are metadata only (arXiv says so in its OAI-PMH `Identify` response). NC licences are
-  counted separately in the report so they can be filtered if OSMO's use ever becomes commercial.
+  counted separately in the report so they can be filtered if OSOM's use ever becomes commercial.
 - **Minimisation.** By default full text is turned into fingerprints and thrown away; only
   `--store-fulltext` keeps body text. Personal data stops at author names and affiliations as
   printed in the scholarly record: e-mail addresses, phone numbers and ORCID URLs inside those
@@ -106,7 +106,7 @@ De-duplication: by DOI, then by normalised title + year + first author (longest 
 "Seif Eldin AG" and "A. G. Seif Eldin" agree). A duplicate fills gaps in the first copy (abstract,
 licence, PDF link, affiliations, flags) and is listed in `alsoIn`.
 
-Fingerprints (scheme `osmo-wkgram-sha256-64`): OSMO's Arabic normalisation (NFKC; harakat, Quranic
+Fingerprints (scheme `osmo-wkgram-sha256-64`, an identifier kept from the first name): OSOM's Arabic normalisation (NFKC; harakat, Quranic
 marks and tatweel removed; أ إ آ ٱ → ا; ى → ي; ة → ه; ؤ → و; ئ → ي; Arabic-Indic digits → ASCII,
 the same folding as `hub/mod-cases.js`), stop words removed, light stemming (the design's Light10
 stripper), word 5-grams hashed with SHA-256 truncated to 64 bits, winnowing window 4. The hash is
@@ -263,7 +263,7 @@ open. journals.ekb.eg may refuse GitHub's US data-centre addresses as well; run 
 بتلف على مصادر علمية مفتوحة وبتجمع منها **بيانات الأبحاث وملخصاتها** (العنوان، المؤلفين وجهاتهم،
 السنة، المجلة، الـ DOI، الملخص، الكلمات المفتاحية، الترخيص). ولو البحث **مفتوح المصدر برخصة بتسمح**
 (Creative Commons أو ما شابه)، بتقرا النص الكامل وتعمله «بصمات» (أرقام مختصرة) وترمي النص نفسه،
-علشان محرّك الأصالة في OSMO يقدر يقارن بيها. وكمان بتبني سجل للمجلات: المجلة دي في DOAJ؟ مفهرسة في
+علشان محرّك الأصالة في أوسوم OSOM يقدر يقارن بيها. وكمان بتبني سجل للمجلات: المجلة دي في DOAJ؟ مفهرسة في
 Scopus؟ في Web of Science؟ وكل علامة مكتوب جنبها جت منين واتأكدنا منها إمتى.
 
 المصادر: DOAJ (وفيه آلاف الأبحاث العربية في علم النفس والتربية، أغلبها من مجلات بنك المعرفة)،

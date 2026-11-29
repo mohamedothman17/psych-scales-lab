@@ -159,7 +159,7 @@
   function exportJSON(o) {
     var doc = o.doc || {};
     return {
-      tool: 'OSMO: فحص قبل التسليم', version: VERSION, generated: o.at || new Date().toISOString(), note: NOTE,
+      tool: 'أوسوم OSOM: فحص قبل التسليم', version: VERSION, generated: o.at || new Date().toISOString(), note: NOTE,
       document: { name: doc.name, kind: doc.kind, paragraphs: doc.paras ? doc.paras.length : 0, words: doc.words, pages: doc.pages || 0, processedLocally: true },
       modules: Object.keys(o.results || {}).map(function (m) {
         var r = o.results[m] || {}, rev = (o.rev || {});

@@ -416,15 +416,20 @@
     if (!p) return '<section class="tile proj empty" aria-labelledby="proj-t" data-d="0"><div class="proj-in"><h2 id="proj-t" class="proj-title">' + esc(T('p.none.t')) + '</h2><p class="proj-lead">' + esc(T('p.none.lead')) + '</p>' + stageCells(null) +
       '<p class="proj-foot"><span class="muted">' + esc(T('p.none.hint')) + '</span><button class="btn primary big" type="button" id="homeNew">' + esc(T('p.start')) + '</button></p></div></section>';
     var n = progress(p);
-    return '<section class="tile proj" aria-labelledby="proj-t" data-d="0"><div class="proj-in"><p class="kicker">' + esc(T('p.latest')) + ' — ' + fmtDate(p.updated) + '</p><h2 id="proj-t" class="proj-title">' + esc(p.title || T('p.untitled')) + '</h2>' +
+    return '<section class="tile proj" aria-labelledby="proj-t" data-d="0"><div class="proj-in"><p class="kicker">' + esc(T('p.latest')) + ' — ' + fmtDate(p.updated) + '</p><h2 id="proj-t" class="proj-title" dir="auto">' + esc(p.title || T('p.untitled')) + '</h2>' +
       '<p class="proj-count"><span class="num big-n" data-count="' + n + '">' + n + '</span><span>' + esc(T('p.countof', { t: STEPS.length })) + '</span></p>' + stageCells(p) + projectTimeline(p) +
       '<p class="proj-foot"><a class="btn" href="#project/' + p.id + '">' + esc(T('p.open')) + '</a></p></div></section>';
+  }
+  function nsLeft(p, nx) {
+    var rest = STEPS.filter(function (s) { return s !== nx && !stepDone(p, s[0]); });
+    if (!rest.length) return '';
+    return '<div class="ns-left"><p class="ns-left-h">' + esc(T('p.after')) + '</p><ol>' + rest.map(function (s) { return '<li><span class="num">' + pad2(STEPS.indexOf(s) + 1) + '</span><a href="#project/' + p.id + '/' + s[0] + '">' + esc(stepName(s[0])) + '</a></li>'; }).join('') + '</ol></div>';
   }
   function nextTile(p) {
     var nx = p ? nextOf(p) : null, i = nx ? STEPS.indexOf(nx) : -1;
     if (!p) return '';
     return '<section class="tile nextstep" data-d="80">' + waw('ns-waw') + '<p class="ns-k"><span>' + esc(T(nx ? 'p.next' : 'p.complete')) + '</span>' + (nx ? '<span class="num">' + pad2(i + 1) + '/' + STEPS.length + '</span>' : '') + '</p>' +
-      (nx ? '<p class="ns-name">' + esc(stepName(nx[0])) + '</p><p class="ns-hint">' + esc(stepHint(nx[0])) + '</p><p class="ns-act"><a class="btn primary big mag" href="#project/' + p.id + '/' + nx[0] + '">' + esc(T('p.continue', { s: stepName(nx[0]) })) + ic('fwd') + '</a></p>'
+      (nx ? '<p class="ns-name">' + esc(stepName(nx[0])) + '</p><p class="ns-hint">' + esc(stepHint(nx[0])) + '</p><p class="ns-act"><a class="btn primary big mag" href="#project/' + p.id + '/' + nx[0] + '">' + esc(T('p.continue', { s: stepName(nx[0]) })) + ic('fwd') + '</a></p>' + nsLeft(p, nx)
         : '<p class="ns-hint">' + esc(T('p.complete.hint')) + '</p><p class="ns-act"><a class="btn primary big" href="#project/' + p.id + '">' + esc(T('p.open')) + '</a></p>') + '</section>';
   }
   /* A small schematic of the comparison the guide is recommending. Illustrative shape only, not data. */
@@ -504,7 +509,7 @@
     var k = S.kids[0], more = S.kids.length - 1, title = T(r === 'specialist' ? 'k.title.s' : 'k.title.p');
     if (!k) return '<section class="tile kid empty" data-d="260"><div class="kid-txt"><h2 class="tile-label">' + esc(title) + '</h2><p class="kid-name small-name">' + esc(T('k.reg')) + '</p><p class="kid-grade">' + esc(T('k.reg.lead')) + '</p><p><a class="btn primary" href="#family">' + esc(T('k.reg.go')) + '</a></p></div>' + wannous('', 'kid-wn') + '</section>';
     var n = kidLog(k.id).length, g = growth(k);
-    return '<section class="tile kid' + (g ? ' has-rings' : '') + '" data-d="260"><div class="kid-txt"><h2 class="tile-label">' + esc(title) + '</h2><p class="kid-name">' + esc(k.child) + '</p><p class="kid-grade">' + esc(I.has('gr.' + k.grade) ? T('gr.' + k.grade) : k.grade) + (more > 0 ? ' — ' + esc(T('k.more', { k: TN('pl.childmore', more) })) : '') + '</p>' +
+    return '<section class="tile kid' + (g ? ' has-rings' : '') + '" data-d="260"><div class="kid-txt"><h2 class="tile-label">' + esc(title) + '</h2><p class="kid-name" dir="auto">' + esc(k.child) + '</p><p class="kid-grade">' + esc(I.has('gr.' + k.grade) ? T('gr.' + k.grade) : k.grade) + (more > 0 ? ' — ' + esc(T('k.more', { k: TN('pl.childmore', more) })) : '') + '</p>' +
       (n ? '<p class="kid-n"><span class="num">' + n + '</span> ' + esc(T('k.sessions')) + '</p>' : '') + '<p><a class="btn primary" href="#kids">' + esc(T('k.open')) + '</a></p>' + (g ? '<p class="small muted kid-note">' + esc(T('gr.note')) + '</p>' : '') + '</div>' +
       (g ? '<div class="kid-rings">' + g + '</div>' : wannous('', 'kid-wn')) + '</section>';
   }
@@ -536,7 +541,7 @@
       '<div class="s1-in"><h1 class="s1-title"><span class="s1-a">' + esc(T('in.h1a')) + '</span><span class="s1-b">' + esc(T('in.h1b')) + '</span></h1>' +
       '<p class="s1-lead">' + esc(T('in.lead')) + '</p><p class="row s1-cta"><a class="btn primary big" href="#choose" id="toChoose">' + esc(T('in.cta')) + ic('fwd') + '</a><a class="btn big ghost" href="#inside" id="toInside">' + esc(T('in.more')) + '</a></p></div>' +
       '<div class="s1-q"><p class="sr">' + esc(T('in.q.label')) + '</p><div class="w-curve">' + curve + '</div><ol class="w-qs">' + qs.map(function (i) { return '<li><span class="num">' + pad2(i) + '</span><strong>' + esc(T('in.q' + i)) + '</strong><small>' + esc(T('in.q' + i + 's')) + '</small></li>'; }).join('') + '</ol></div>' +
-      '<p class="s1-foot"><span>' + esc(T('in.scroll')) + '</span><span class="num" dir="ltr">' + esc(T('in.made')) + '</span></p></section>' +
+      '<p class="s1-foot"><span>' + esc(T('in.scroll')) + '</span><span>' + esc(T('foot.made')) + ' — <span class="num mono">2026</span></span></p></section>' +
       '<section class="scene s2" id="inside" aria-labelledby="s2-t"><div class="s2-head"><h2 id="s2-t" class="s2-title">' + esc(T('in.s2')) + '</h2><p class="s2-lead">' + esc(T('in.s2.lead')) + '</p></div>' +
       '<div class="s2-grid"><div class="s2-labs">' + labCard('scales', true) + labCard('stats', true) + '</div><ul class="dir s2-dir">' + mods.map(function (k) { return '<li><a class="mod" href="#' + k + '"><span class="mod-ic">' + ic(k) + '</span><span class="mod-txt"><strong>' + esc(navTitle(k)) + '</strong><small>' + esc(modSay(k)) + '</small></span>' + ic('fwd', 'mod-go') + '</a></li>'; }).join('') + '</ul></div></section>' +
       '<section class="scene s3" id="choose" aria-labelledby="s3-t"><h2 class="s3-title" id="s3-t">' + esc(T('in.s3')) + '</h2><p class="s3-lead">' + esc(T(acctOn() ? 'in.s3.acct' : 'in.s3.local')) + '</p>' + roleChoices() + '</section></div>';
@@ -700,7 +705,7 @@
     if (!S.projects.length) h += '<div class="card empty"><div class="empty-art">' + cellmark(null, 'big') + '</div><p class="empty-t">' + esc(T('pj.none')) + '</p><p>' + esc(T('pj.none.lead')) + '</p><p><button class="btn primary" type="button" id="newP2">' + esc(T('p.start')) + '</button></p></div>';
     else h += '<div class="plist">' + S.projects.map(function (p, i) {
       var n = progress(p), nx = nextOf(p);
-      return '<a class="pcard" data-d="' + (i * 60) + '" href="#project/' + p.id + '"><span class="pcard-body"><h2>' + esc(p.title || T('p.untitled')) + '</h2><span class="pcard-meta">' + esc(nx ? T('pj.next', { s: stepName(nx[0]) }) : T('pj.all')) + '</span>' +
+      return '<a class="pcard" data-d="' + (i * 60) + '" href="#project/' + p.id + '"><span class="pcard-body"><h2 dir="auto">' + esc(p.title || T('p.untitled')) + '</h2><span class="pcard-meta">' + esc(nx ? T('pj.next', { s: stepName(nx[0]) }) : T('pj.all')) + '</span>' +
         '<span class="pcard-sub">' + T('pj.edited', { d: fmtDate(p.updated) }) + '</span></span><span class="pcard-prog">' + cellmark(p) + '<span class="pcard-n num"><b>' + n + '</b>/' + STEPS.length + '</span></span></a>';
     }).join('') + '</div>';
     main.innerHTML = h;
@@ -1143,7 +1148,7 @@
     var h = '<header class="head"><h1>' + esc(T(S.role === 'specialist' ? 'k.title.s' : 'k.title.p')) + '</h1></header>';
     if (S.kids.length) h += '<div class="kids">' + S.kids.map(function (k) {
       var g = growth(k);
-      return '<article class="kid-card' + (g ? ' has-rings' : '') + '">' + wannous('', 'kid-av') + '<div class="kid-card-b"><h2>' + esc(k.child) + '</h2><p class="kid-meta"><span class="num">' + esc(k.age) + '</span> ' + esc(T('fam.years')) + ' — ' + esc(gradeName(k.grade)) + '</p><p class="small kid-consent">' + T('fam.consent', { g: esc(k.guardian), d: fmtDate(k.date) }) + '</p>' +
+      return '<article class="kid-card' + (g ? ' has-rings' : '') + '">' + wannous('', 'kid-av') + '<div class="kid-card-b"><h2 dir="auto">' + esc(k.child) + '</h2><p class="kid-meta"><span class="num">' + esc(k.age) + '</span> ' + esc(T('fam.years')) + ' — ' + esc(gradeName(k.grade)) + '</p><p class="small kid-consent">' + T('fam.consent', { g: esc(k.guardian), d: fmtDate(k.date) }) + '</p>' +
         '<p class="row"><a class="btn primary" href="#kids">' + esc(T('k.open')) + '</a><a class="btn" href="#cases/parent/' + esc(k.id) + '">' + esc(T('fam.tell', { c: k.child })) + '</a></p></div>' + (g ? '<div class="kid-card-rings"><h3 class="mini-h">' + esc(T('fam.growth')) + '</h3>' + g + '<p class="small muted">' + esc(T('gr.note')) + '</p></div>' : '') + '</article>';
     }).join('') + '</div>';
     h += '<div class="sec"><h2>' + esc(T('fam.reg')) + '</h2></div><form class="card form" id="kf" novalidate>' +
