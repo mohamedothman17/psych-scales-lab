@@ -24,7 +24,7 @@
   --gold-100:#FBF0D6; --gold-200:#F3DDA4; --gold-300:#EBC46E; --gold-400:#D6A23C; --gold-700:#7A5E1A;
   --rail-bg:var(--kohl); --rail-ink:#F1F0EA; --rail-ink-2:#C8D3D0; --rail-ink-3:#9AA8A4; --rail-line:rgba(241,240,234,.12); --rail-on:var(--faience-400); --rail-on-bg:rgba(79,191,181,.12);
   --bg:var(--alabaster); --surface:#ffffff; --surface-2:#F7F6F1; --well:#ffffff;
-  --line:#DAD9D0; --line-2:#C9CFCB;
+  --line:#DAD9D0; --line-2:#C9CFCB; --cell-line:#71807C;
   --ink:var(--kohl-ink); --ink-2:#33403F; --ink-3:#56625F; --muted:var(--ink-2);
   --brand:var(--faience-600); --on-brand:#ffffff; --brand-wash:var(--faience-100);
   --accent:var(--gold-400); --accent-hi:var(--gold-300); --on-accent:var(--kohl-ink); --gold-ink:var(--gold-700);
@@ -262,7 +262,7 @@ html[dir="rtl"] .mo text[text-anchor="middle"]{direction:rtl}
 .rank-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .rank-row .chip{font-size:.86rem}
 .cells10{display:grid;grid-template-columns:repeat(10,18px);gap:4px}
-.cells10 i{display:block;width:18px;height:18px;border:1.5px solid var(--line-2);background:transparent}
+.cells10 i{display:block;width:18px;height:18px;border:1.5px solid var(--cell-line);background:transparent}
 .cells10 i.on{background:var(--brand);border-color:var(--brand)}
 .cells10 i.here{background:var(--accent);border-color:var(--on-accent)}
 .rank-cap{margin:0;color:var(--ink-2);font-size:.9rem}
@@ -282,7 +282,7 @@ html[dir="rtl"] .mo text[text-anchor="middle"]{direction:rtl}
 .mdays-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .mdays-h b{font-family:var(--mono);font-size:1.6rem;font-weight:500}
 .mdays-grid{display:grid;grid-template-columns:repeat(7,minmax(0,34px));gap:4px;direction:rtl}
-.mdays-grid span{display:block;aspect-ratio:1;border:1.5px solid var(--line-2);font:400 10px/1 var(--mono);color:var(--ink-3);padding:3px;text-align:start}
+.mdays-grid span{display:block;aspect-ratio:1;border:1.5px solid var(--cell-line);font:400 10px/1 var(--mono);color:var(--ink-3);padding:3px;text-align:start}
 .mdays-grid span.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .mdays-grid span.today{outline:2px solid var(--accent);outline-offset:1px}
 .mdays-grid span.pad{border:0}
@@ -292,7 +292,7 @@ html[dir="rtl"] .mo text[text-anchor="middle"]{direction:rtl}
 /* ---------- journey map: levels as cells ---------- */
 .jmap .trail-bg{stroke:var(--line-2);stroke-width:4;stroke-linecap:butt;stroke-dasharray:4 10}
 .jmap .trail{stroke:var(--brand);stroke-width:4;stroke-linecap:butt}
-.jmap .jn rect{fill:var(--surface);stroke:var(--line-2);stroke-width:3}
+.jmap .jn rect{fill:var(--surface);stroke:var(--cell-line);stroke-width:3}
 .jmap .jn .n{font:500 22px var(--mono);fill:var(--ink-3)}
 .jmap .jn .l{font:600 18px var(--text);fill:var(--ink-2)}
 .jmap .jn.lit rect{fill:var(--brand);stroke:var(--brand)} .jmap .jn.lit .n{fill:var(--on-brand)} .jmap .jn.lit .l{fill:var(--ink)}
@@ -320,7 +320,7 @@ html[dir="rtl"] .mo text[text-anchor="middle"]{direction:rtl}
 .sc{display:grid;gap:6px;align-content:start;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);min-width:0}
 .sc-top{display:flex;align-items:center;gap:8px}
 .sc-cell{width:14px;height:14px;flex:none;background:var(--brand)}
-.sc.lock .sc-cell{background:transparent;border:1.5px solid var(--line-2)}
+.sc.lock .sc-cell{background:transparent;border:1.5px solid var(--cell-line)}
 .sc b{font-family:var(--display);font-weight:600;font-size:1rem;line-height:1.4}
 .sc .yr{font-family:var(--mono);font-size:.8rem;color:var(--ink-3);margin-inline-start:auto}
 .sc p{margin:0;font-size:.9rem;line-height:1.65;color:var(--ink-2)}
@@ -332,7 +332,7 @@ html[dir="rtl"] .mo text[text-anchor="middle"]{direction:rtl}
 .sc .go{justify-self:start}
 .sc-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .sc-cells{display:grid;grid-template-columns:repeat(16,12px);gap:3px}
-.sc-cells i{display:block;width:12px;height:12px;border:1.5px solid var(--line-2)}
+.sc-cells i{display:block;width:12px;height:12px;border:1.5px solid var(--cell-line)}
 .sc-cells i.on{background:var(--brand);border-color:var(--brand)}
 .rw-card{position:fixed;inset-inline-start:50%;top:16%;transform:translateX(50%);z-index:9999;width:min(340px,92vw);border-radius:12px;padding:18px;background:var(--kohl);color:var(--alabaster);border:2px solid var(--accent);box-shadow:0 30px 60px -30px rgba(0,0,0,.6);text-align:start;display:grid;gap:6px}
 [dir=ltr] .rw-card{transform:translateX(-50%)}

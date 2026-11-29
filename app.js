@@ -339,7 +339,7 @@ function monthCells(o, now) {
   for (let i = 1; i <= n; i++) { const k = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(i).padStart(2, '0'), on = !!(((o || S).studied || {})[k]); h += `<span role="listitem" class="${on ? 'on' : ''}${i === td ? ' today' : ''}${i > td ? ' later' : ''}" aria-label="${i}${on ? ': ذاكرت' : ''}">${i}</span>`; }
   return h + '</div>';
 }
-let S = migrateDays(Object.assign(fresh(), LS.get(KEY, {})));
+let S = (() => { const raw = LS.get(KEY, {}), had = raw && ('streak' in raw || 'last' in raw || 'best' in raw || !raw.studied); const o = migrateDays(Object.assign(fresh(), raw)); if (had && raw && Object.keys(raw).length) LS.set(KEY, o); return o; })();
 const Cloud = { push: null }; /* set by account layer */
 let saveT = null;
 function save() { S.updated = Date.now(); LS.set(KEY, S); clearTimeout(saveT); if (Cloud.push) saveT = setTimeout(() => Cloud.push(S), 1500); }
@@ -839,7 +839,7 @@ const LEARN = (() => {
     Q.onEnd && Q.onEnd({ acc, ok: Q.ok, n });
     addXP(Q.xp + bonus);
     const stars = Math.round(acc * 3);
-    openOv(`<div class="result"><h2>${acc >= 0.9 ? 'نتيجة ممتازة' : acc >= 0.6 ? 'اجتزت الاختبار' : 'جولة تدريبية جيدة'}</h2><div style="font-size:30px;color:var(--amber);letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><div class="tiles3"><div class="tile hl"><small>نقاط</small><b>+${Q.xp + bonus}</b></div><div class="tile good"><small>الدقة</small><b>${Math.round(acc * 100)}%</b></div><div class="tile"><small>أطول سلسلة</small><b>${Q.best}</b></div></div>${Q.wrong.length ? `<details class="steps" style="width:100%;text-align:start"><summary>راجع أخطاءك (${Q.wrong.length})</summary>${Q.wrong.map(w => `<p><b>${esc(w.q)}</b><br><span style="color:var(--good)">✓ ${esc(w.a)}</span></p>`).join('')}</details>` : ''}<button class="btn" id="qdone" style="min-width:220px">متابعة</button></div>`);
+    openOv(`<div class="result"><h2>${acc >= 0.9 ? 'نتيجة ممتازة' : acc >= 0.6 ? 'اجتزت الاختبار' : 'جولة تدريبية جيدة'}</h2><div style="font-size:30px;color:var(--amber);letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><div class="tiles3"><div class="tile hl"><small>نقاط</small><b>+${Q.xp + bonus}</b></div><div class="tile good"><small>الدقة</small><b>${Math.round(acc * 100)}%</b></div><div class="tile"><small>أكبر عدد صح ورا بعض</small><b>${Q.best}</b></div></div>${Q.wrong.length ? `<details class="steps" style="width:100%;text-align:start"><summary>راجع أخطاءك (${Q.wrong.length})</summary>${Q.wrong.map(w => `<p><b>${esc(w.q)}</b><br><span style="color:var(--good)">✓ ${esc(w.a)}</span></p>`).join('')}</details>` : ''}<button class="btn" id="qdone" style="min-width:220px">متابعة</button></div>`);
     $('#qdone').onclick = closeOv;
   }
   document.addEventListener('keydown', e => { const o = $('#ov'); if (!o || o.hidden) return; if (e.key === 'Escape') { closeOv(); return; } if (/^[1-4]$/.test(e.key)) { const b = $(`.opt[data-o="${+e.key - 1}"]`); b && b.click(); } if (e.key === 'Enter') { const n = $('#qnext') || $('#lnext') || $('#qcheck') || $('#lcheck'); if (n && !n.disabled) { e.preventDefault(); n.click(); } } });
