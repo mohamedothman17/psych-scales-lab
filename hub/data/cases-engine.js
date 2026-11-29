@@ -51,6 +51,7 @@
       nsrc: Object.keys(src).length, srcs: Object.keys(src),
       gMet: count(gates, 'y'), gUnmet: count(gates, 'n'), gUnk: count(gates, '?'),
       a: count(against, 'y'), hard: gates.filter(function (g) { return g.hard && g.v === 'n'; }).map(function (g) { return g.k; }),
+      core: (dx.core || []).slice(), coreMiss: (dx.core || []).filter(function (k) { return val(S, k) !== 'y'; }),
       excl: []
     };
     decide(r);
@@ -63,14 +64,17 @@
      insuf  : no key feature, or fewer than two pieces of evidence (key features + conditions met).
      strong : key features at or above the threshold, every condition met, nothing against, two sources or more.
      mid    : key features at or above the threshold, no condition refused, at most one finding against.
-     weak   : anything else (below the threshold, a condition refused, or two findings against or more). */
+     weak   : anything else (below the threshold, a condition refused, or two findings against or more).
+     core   : a candidate whose core feature (dx.core) is not present cannot rise above weak, whatever the count. */
   function decide(r) {
     var why = [];
     if (r.excl.length) { r.label = 'out'; r.why = 'excl'; return r; }
     if (r.hard.length) { r.label = 'out'; r.why = 'hard'; return r; }
     if (r.k === 0 || r.k + r.gMet < 2) { r.label = 'insuf'; r.why = 'few'; return r; }
+    var high = r.k >= r.need && !r.gUnmet && r.a <= 1;
+    if (high && r.coreMiss && r.coreMiss.length) { r.label = 'weak'; r.why = 'part'; r.short = ['core']; return r; }
     if (r.k >= r.need && !r.gUnmet && !r.gUnk && !r.a && r.nsrc >= 2) { r.label = 'strong'; r.why = 'all'; return r; }
-    if (r.k >= r.need && !r.gUnmet && r.a <= 1) {
+    if (high) {
       if (r.gUnk) why.push('unknown'); if (r.nsrc < 2) why.push('onesource'); if (r.a) why.push('against');
       r.label = 'mid'; r.why = 'most'; r.short = why; return r;
     }
@@ -102,7 +106,7 @@
     if (v === '?') delete o[k];
     return o;
   }
-  function relevant(r) { return r.key.concat(r.gates, r.against).map(function (x) { return x.k.replace(/^!/, ''); }).filter(function (k) { return k.charAt(0) !== '@'; }); }
+  function relevant(r) { return r.key.concat(r.gates, r.against, (r.core || []).map(function (k) { return { k: k }; })).map(function (x) { return x.k.replace(/^!/, ''); }).filter(function (k) { return k.charAt(0) !== '@'; }); }
 
   /* ---------- the next most informative question ----------
      For each unknown feature that bears on a live candidate (not excluded, at least one key feature), answer it
