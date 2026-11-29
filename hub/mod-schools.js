@@ -12,7 +12,9 @@
   var esc = H.esc, $ = H.$, $$ = H.$$, ic = H.ic;
   var X = window.HubSchools = { H: H, views: {}, D: null };
   var DEPS = ['data/schools-i18n.js', 'data/schools-countries.js', 'data/schools-store.js', 'data/schools-import.js', 'data/schools-xlsx.js', 'data/schools-tt.js', 'data/schools-subs.js', 'data/schools-att.js',
-    'data/schools-ui-people.js', 'data/schools-ui-tt.js', 'data/schools-ui-day.js', 'data/schools-ui-att.js', 'data/schools-ui2.js'];
+    'data/schools-ui-people.js', 'data/schools-ui-tt.js', 'data/schools-ui-day.js', 'data/schools-ui-att.js', 'data/schools-ui2.js',
+    /* the pattern explorer engine of the case workbench, loaded as is (no copy) */
+    'data/cases-engine.js'];
   var loading = null, ok = false, ST, CO, IM;
 
   function script(src, done) { var s = document.createElement('script'); s.src = src; s.async = false; s.onload = function () { done(true); }; s.onerror = function () { done(false); }; document.head.appendChild(s); }
