@@ -58,6 +58,7 @@
     'sync.idle': ['متزامن', '', 'Synced'], 'sync.ok': ['متزامن مع حسابك', '', 'Synced with your account'], 'sync.pending': ['توجد تغييرات بانتظار الرفع', 'فيه تغييرات هتترفع', 'Changes waiting to upload'],
     'sync.saving': ['جارٍ الرفع الآن', 'بيترفع دلوقتي', 'Uploading now'], 'sync.offline': ['دون اتصال: محفوظ على الجهاز', 'من غير نت: محفوظ على الجهاز', 'Offline: saved on this device'],
     'sync.error': ['تعذّر الرفع: محفوظ على الجهاز', 'مقدرناش نرفع: محفوظ على الجهاز', 'Upload failed: saved on this device'], 'sync.paused': ['بانتظار اختيارك', 'مستني اختيارك', 'Waiting for your choice'],
+    'sync.exams': ['بيانات الطلاب في صانع الامتحانات على هذا الجهاز فقط حتى تؤكد الإذن', 'بيانات الطلاب في صانع الامتحانات على الجهاز ده بس لحد ما تأكد الإذن', 'Students’ data in the exam studio stays on this device until you confirm permission'],
 
     /* footer */
     'foot.local': ['بياناتك هنا محفوظة على هذا الجهاز فقط حتى تُفعَّل الحسابات. الأنشطة والنتائج ليست تشخيصًا ولا اختبار ذكاء.', 'بياناتك هنا محفوظة على جهازك ده بس لحد ما نفعّل الحسابات. الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.', 'Your data stays on this device until accounts are switched on. Activities and results are not a diagnosis or an IQ test.'],

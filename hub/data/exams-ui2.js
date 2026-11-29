@@ -26,7 +26,7 @@
       '<section class="mexams-card" aria-labelledby="pp-h"><h3 id="pp-h">' + tt('print.h') + '</h3><p class="small muted">' + tt('print.say') + '</p><div class="mexams-printbtns">' +
       ['paper', 'sheet', 'essay', 'key'].map(function (w) { return '<div class="mexams-pb"><strong>' + tt('pw.' + w) + '</strong><span class="row">' + V.map(function (v) { return '<a class="btn" href="#exams/' + esc(ex.id) + '/print-' + w + '-' + v.v + '">' + ic('print') + esc(t('ver.label', { v: v.v })) + '</a>'; }).join('') + '</span></div>'; }).join('') +
       '</div><p class="row"><a class="btn primary" href="#exams/' + esc(ex.id) + '/print-all-all">' + ic('print') + tt('pw.all') + '</a></p></section>' +
-      '<section class="mexams-card" aria-labelledby="pr-h"><h3 id="pr-h">' + tt('roster.h') + '</h3><p class="small muted">' + tt('roster.say') + '</p><label class="sr" for="roster">' + tt('roster.h') + '</label><textarea id="roster" rows="5" dir="ltr" placeholder="20231001, …">' + esc((S.roster || []).map(function (r) { return r.no + (r.name ? ', ' + r.name : ''); }).join('\n')) + '</textarea><p class="small muted" id="roster-n"></p></section>' +
+      '<section class="mexams-card" aria-labelledby="pr-h"><h3 id="pr-h">' + tt('roster.h') + '</h3>' + (X.dataMode() === 'ask' ? X.consentCard() : '<p class="small muted">' + tt(X.mk('roster.say')) + '</p><label class="sr" for="roster">' + tt('roster.h') + '</label><textarea id="roster" rows="5" dir="ltr" placeholder="20231001, …">' + esc((S.roster || []).map(function (r) { return r.no + (r.name ? ', ' + r.name : ''); }).join('\n')) + '</textarea><p class="small muted" id="roster-n"></p>' + X.syncLine()) + '</section>' +
       '<section class="mexams-card" aria-labelledby="px-h"><h3 id="px-h">' + tt('export.h') + '</h3><p class="small muted">' + tt('export.say') + '</p><div class="row mexams-exp">' +
       V.map(function (v) { return '<button class="btn" type="button" data-gift="' + v.v + '">' + ic('download') + esc(t('export.gift', { v: v.v })) + '</button>'; }).join('') +
       '<button class="btn" type="button" id="x-csv">' + ic('download') + tt('export.csv') + '</button><button class="btn" type="button" id="x-tpl">' + ic('download') + tt('export.tpl') + '</button><button class="btn" type="button" id="x-json">' + ic('download') + tt('export.json') + '</button></div></section></div>';
@@ -40,7 +40,8 @@
     $('#v-reseed', pane).addEventListener('click', function () { vv.seed = 1 + Math.floor(Math.random() * 1e6); X.touch(ex); X.editor($('#main'), ex, 'print'); H.toast(t('t.reseeded')); });
     var ro = $('#roster', pane);
     function rosterN() { var r = parseRoster(ro.value); $('#roster-n', pane).textContent = r.length ? t('roster.n', { n: r.length }) : ''; return r; }
-    ro.addEventListener('input', function () { var s = X.stu(ex.id); s.roster = rosterN(); X.stuSave(ex.id, s); }); rosterN();
+    if (ro) { ro.addEventListener('input', function () { var s = X.stu(ex.id); s.roster = rosterN(); X.stuSave(ex.id, s); }); rosterN(); }
+    X.bindConsent(pane, function () { X.editor($('#main'), ex, 'print'); });
     $$('[data-gift]', pane).forEach(function (b) { b.addEventListener('click', function () { var v = V.filter(function (x) { return x.v === b.getAttribute('data-gift'); })[0]; X.download(X.fileName(ex, 'moodle-gift-' + v.v, 'txt'), C.gift(ex.items, v, ex.meta)); done(ex); }); });
     $('#x-csv', pane).addEventListener('click', function () { X.download(X.fileName(ex, 'items-keys', 'csv'), itemsCsv(ex, V), 'text/csv'); done(ex); });
     $('#x-tpl', pane).addEventListener('click', function () { X.download(X.fileName(ex, 'answers-template', 'csv'), C.csv([csvHead(ex, V)]), 'text/csv'); });
@@ -204,8 +205,15 @@
   /* ---------- 7. entering answers ---------- */
   X.gradeStep = function (pane, ex) {
     if (!ex.items.length) { pane.innerHTML = X.head('grade') + '<div class="mexams-empty">' + X.sheetArt('mexams-empty-art') + '<div><p class="mexams-empty-t">' + tt('rev.empty') + '</p></div></div>'; return; }
-    var V = versions(ex), S = X.stu(ex.id), by = byId(ex), edit = ex._edit ? S.recs.filter(function (r) { return r.id === ex._edit; })[0] : null;
-    var h = X.head('grade') + '<aside class="mexams-privacy">' + ic('admin') + '<div><strong>' + tt('priv.h') + '</strong><p>' + tt('priv.say') + '</p></div><button class="btn danger" type="button" id="g-wipe"' + (S.recs.length ? '' : ' disabled') + '>' + tt('priv.wipe') + '</button></aside>';
+    var V = versions(ex), S = X.stu(ex.id), by = byId(ex), edit = ex._edit ? S.recs.filter(function (r) { return r.id === ex._edit; })[0] : null, mode = X.dataMode();
+    var cons = X.AX() && mode === 'acct' ? X.AX().state().consentAt : 0;
+    var h = X.head('grade') + (mode === 'ask' ? X.consentCard() : '<aside class="mexams-privacy" data-where="' + mode + '">' + ic('admin') + '<div><strong>' + tt(X.mk('priv.h')) + '</strong><p>' + tt(X.mk('priv.say')) + '</p>' + (cons ? '<p class="small muted">' + esc(t('cons.done', { d: H.fmtDate(new Date(cons).toISOString().slice(0, 10)) })) + '</p>' : '') + X.syncLine() + '</div><button class="btn danger" type="button" id="g-wipe"' + (S.recs.length ? '' : ' disabled') + '>' + tt('priv.wipe') + '</button></aside>');
+    if (mode === 'ask') {
+      h += S.recs.length ? '<section class="mexams-recs" aria-labelledby="gr-h"><h3 id="gr-h">' + esc(t('g.list', { n: S.recs.length })) + '</h3>' + recTable(ex, S, V, true) + '</section>' : '';
+      pane.innerHTML = h;
+      X.bindConsent(pane, function () { X.editor($('#main'), ex, 'grade'); });
+      return;
+    }
     h += '<div class="mexams-gradegrid"><form class="mexams-card" id="g-form" novalidate aria-labelledby="g-h"><h3 id="g-h">' + tt(edit ? 'g.edit' : 'g.type') + '</h3><div class="mexams-grid three">' +
       X.inp('g-no', t('g.no'), edit ? edit.no : '', { k: 'no', num: true }) + X.inp('g-name', t('g.name'), edit ? edit.name : '', { k: 'name', hint: t('optional') }) +
       X.pick('g-v', t('g.v'), V.map(function (v) { return [v.v, t('ver.label', { v: v.v })]; }), edit ? edit.v : V[0].v, { k: 'v' }) + '</div><div id="g-items"></div><p class="err small" id="g-err" role="alert"></p><p class="row"><button class="btn primary" type="submit">' + tt(edit ? 'g.save' : 'g.add') + '</button>' + (edit ? '<button class="btn" type="button" id="g-cancel">' + tt('cancel') + '</button>' : '') + '</p></form>' +
@@ -244,7 +252,7 @@
       var no = String($('#g-no', form).value || '').trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), err = $('#g-err', form);
       if (!/^[0-9A-Za-z-]{1,16}$/.test(no)) { err.textContent = t('g.e.no'); return; }
       var dup = S.recs.filter(function (r) { return r.no === no && (!edit || r.id !== edit.id); })[0]; if (dup) { err.textContent = t('g.e.dup'); return; }
-      var rec = edit || { id: 'r' + H.uid() }; rec.no = no; rec.name = String($('#g-name', form).value || '').trim().slice(0, 80); rec.v = cur.v.v; rec.a = {}; rec.s = {}; rec.e = {};
+      var rec = edit || { id: 'r' + H.uid() }; rec.no = no; rec.name = String($('#g-name', form).value || '').trim().slice(0, 80); rec.v = cur.v.v; rec.a = {}; rec.s = {}; rec.e = {}; rec.at = Date.now();
       var o = $('#g-obj', form); if (o) { var a = C.splitAnswers(o.value); if (a.length > cur.objN.length) { err.textContent = t('g.e.long', { n: cur.objN.length }); return; } cur.objN.forEach(function (n, k) { if (a[k] != null && a[k] !== '-' && a[k] !== '_') rec.a[n] = a[k]; }); }
       $$('[data-pos]', form).forEach(function (el) { if (el.value.trim()) rec.a[+el.getAttribute('data-pos')] = el.value.trim(); });
       var bad = '';
@@ -259,7 +267,7 @@
     var cn = $('#g-cancel', pane); if (cn) cn.addEventListener('click', function () { ex._edit = null; X.editor($('#main'), ex, 'grade'); });
     $$('[data-redit]', pane).forEach(function (b) { b.addEventListener('click', function () { ex._edit = b.getAttribute('data-redit'); X.editor($('#main'), ex, 'grade'); $('#g-no').focus(); }); });
     $$('[data-rdel]', pane).forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-rdel'); S.recs = S.recs.filter(function (r) { return r.id !== id; }); X.stuSave(ex.id, S); X.editor($('#main'), ex, 'grade'); H.toast(t('t.deleted')); }); });
-    $('#g-wipe', pane).addEventListener('click', function () { if (!window.confirm(t('priv.wipe.ask'))) return; X.stuSave(ex.id, null); delete ex.frozen; ex.done.bank = false; X.touch(ex); X.editor($('#main'), ex, 'grade'); H.toast(t('t.wiped')); });
+    $('#g-wipe', pane).addEventListener('click', function () { if (!window.confirm(t(X.mk('priv.wipe.ask')))) return; X.stuSave(ex.id, null); delete ex.frozen; ex.done.bank = false; X.touch(ex); X.editor($('#main'), ex, 'grade'); H.toast(t('t.wiped')); });
     $('#g-tpl', pane).addEventListener('click', function () { X.download(X.fileName(ex, 'answers-template', 'csv'), C.csv([csvHead(ex, V)]), 'text/csv'); });
     $('#g-file', pane).addEventListener('change', function () { var f = this.files && this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { $('#g-csv', pane).value = String(r.result || ''); }; r.readAsText(f); });
     $('#g-imp', pane).addEventListener('click', function () {
@@ -284,7 +292,7 @@
       var vv = String(cV > -1 ? r[cV] || '' : '').trim().toUpperCase().replace('أ', 'A').replace('ب', 'B').replace('ج', 'C').replace('د', 'D') || V[0].v, v = V.filter(function (x) { return x.v === vv; })[0];
       if (!v) { out.errors.push(t('g.e.rowv', { n: k + 2 })); return; }
       var rec = S.recs.filter(function (x) { return x.no === no; })[0], isNew = !rec;
-      rec = rec || { id: 'r' + H.uid(), no: no }; rec.name = cName > -1 ? String(r[cName] || '').trim().slice(0, 80) : rec.name || ''; rec.v = v.v; rec.a = {}; rec.s = {}; rec.e = {};
+      rec = rec || { id: 'r' + H.uid(), no: no }; rec.name = cName > -1 ? String(r[cName] || '').trim().slice(0, 80) : rec.name || ''; rec.v = v.v; rec.a = {}; rec.s = {}; rec.e = {}; rec.at = Date.now();
       v.order.forEach(function (id, i) { var c = col['q' + (i + 1)]; if (c != null && String(r[c] || '').trim() !== '') rec.a[i + 1] = String(r[c]).trim(); });
       V[0].order.forEach(function (idA, i) {
         var it = by[idA]; if (it.type !== 'essay') return;
@@ -296,20 +304,22 @@
     return out;
   }
   X.importCsv = importCsv;
-  function recTable(ex, S, V) {
+  function recTable(ex, S, V, ro) {
     var tm = totalMarks(ex);
     return '<div class="tablewrap mexams-tw"><table class="mexams-rect"><thead><tr><th scope="col">' + tt('g.no') + '</th><th scope="col">' + tt('g.name') + '</th><th scope="col">' + tt('g.v') + '</th><th scope="col">' + tt('score') + '</th><th scope="col">%</th><th scope="col"><span class="sr">' + tt('actions') + '</span></th></tr></thead><tbody>' +
       S.recs.map(function (r) {
         var sc = C.scoreRecord(r, ex.items, V), tot = Object.keys(sc.scores).reduce(function (s, k) { return s + sc.scores[k]; }, 0);
-        return '<tr><td class="num" dir="ltr">' + esc(r.no) + '</td><td dir="auto">' + esc(r.name || '—') + '</td><td>' + esc(r.v) + '</td><td class="num">' + fx(tot, 1) + ' / ' + tm + '</td><td class="num">' + pc(tm ? tot / tm : 0) + '</td><td class="mexams-ract"><button class="btn ghost" type="button" data-redit="' + esc(r.id) + '">' + tt('edit') + '</button><button class="btn icon" type="button" data-rdel="' + esc(r.id) + '" aria-label="' + esc(t('g.del', { n: r.no })) + '">' + ic('trash') + '</button></td></tr>';
+        return '<tr><td class="num" dir="ltr">' + esc(r.no) + '</td><td dir="auto">' + esc(r.name || '—') + '</td><td>' + esc(r.v) + '</td><td class="num">' + fx(tot, 1) + ' / ' + tm + '</td><td class="num">' + pc(tm ? tot / tm : 0) + '</td><td class="mexams-ract">' + (ro ? '' : '<button class="btn ghost" type="button" data-redit="' + esc(r.id) + '">' + tt('edit') + '</button><button class="btn icon" type="button" data-rdel="' + esc(r.id) + '" aria-label="' + esc(t('g.del', { n: r.no })) + '">' + ic('trash') + '</button>') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
 
   /* ---------- 8. item analysis ---------- */
   function numbering(ex, V) { var o = {}; V[0].order.forEach(function (id, i) { o[id] = i + 1; }); return o; }
-  X.analysisStep = function (pane, ex) {
-    var S = X.stu(ex.id), V = versions(ex);
-    if (!ex.items.length || S.recs.length < 2) { pane.innerHTML = X.head('analysis') + '<div class="mexams-empty">' + X.sheetArt('mexams-empty-art') + '<div><p class="mexams-empty-t">' + tt('an.empty') + '</p><p class="muted small">' + tt('an.empty.say') + '</p><p><a class="btn primary" href="#exams/' + esc(ex.id) + '/grade">' + tt('st.grade') + '</a></p></div></div>'; return; }
+  /* opts (admin console): { S: the students' data to analyse, readOnly: true } — no item bank, links or downloads */
+  X.analysisStep = function (pane, ex, opts) {
+    var ro = !!(opts && opts.readOnly), S = opts && opts.S ? opts.S : X.stu(ex.id), V = versions(ex);
+    if (!Array.isArray(S.recs)) S.recs = [];
+    if (!ex.items.length || S.recs.length < 2) { pane.innerHTML = X.head('analysis') + '<div class="mexams-empty">' + X.sheetArt('mexams-empty-art') + '<div><p class="mexams-empty-t">' + tt('an.empty') + '</p><p class="muted small">' + tt('an.empty.say') + '</p>' + (ro ? '' : '<p><a class="btn primary" href="#exams/' + esc(ex.id) + '/grade">' + tt('st.grade') + '</a></p>') + '</div></div>'; return; }
     var an = C.analyze(ex.items, S.recs, V), NO = numbering(ex, V), by = byId(ex), tm = an.totalMarks, pass = (+ex.meta.pass || 50) / 100;
     var passN = an.totals.filter(function (x) { return x / tm >= pass - 1e-9; }).length;
     var h = X.head('analysis') + (an.n < 30 ? X.note('warn', esc(t('an.small', { n: an.n }))) : '');
@@ -341,12 +351,13 @@
       return '<div class="tablewrap"><table class="mexams-crit"><caption>' + esc(t('an.essay.cap', { n: NO[r.id] })) + '</caption><thead><tr><th scope="col">' + tt('rub.crit') + '</th><th scope="col">' + tt('an.mean') + '</th><th scope="col">' + tt('an.sd') + '</th><th scope="col">% </th><th scope="col">n</th></tr></thead><tbody>' + r.crit.map(function (c) { return '<tr><th scope="row" dir="auto">' + esc(c.name) + ' <small class="num">/' + esc(c.max) + '</small></th><td class="num">' + fx(c.mean) + '</td><td class="num">' + fx(c.sd) + '</td><td><span class="mexams-meter"><i data-w="' + (isFinite(c.pct) ? Math.round(c.pct * 100) : 0) + '"></i></span> ' + pc(c.pct) + '</td><td class="num">' + c.n + '</td></tr>'; }).join('') + '</tbody></table></div>';
     }).join('') + '</section>';
     /* students */
-    h += '<section class="mexams-card wide" aria-labelledby="an-st"><h3 id="an-st">' + tt('an.students.h') + '</h3><p class="row"><a class="btn" href="#exams/' + esc(ex.id) + '/print-reports-all">' + ic('print') + tt('an.reports') + '</a><button class="btn" type="button" id="an-grades">' + ic('download') + tt('an.grades') + '</button><button class="btn" type="button" id="an-csv">' + ic('download') + tt('an.csv') + '</button></p>' +
+    h += '<section class="mexams-card wide" aria-labelledby="an-st"><h3 id="an-st">' + tt('an.students.h') + '</h3>' + (ro ? '' : '<p class="row"><a class="btn" href="#exams/' + esc(ex.id) + '/print-reports-all">' + ic('print') + tt('an.reports') + '</a><button class="btn" type="button" id="an-grades">' + ic('download') + tt('an.grades') + '</button><button class="btn" type="button" id="an-csv">' + ic('download') + tt('an.csv') + '</button></p>') +
       '<div class="tablewrap mexams-tw"><table class="mexams-rect"><thead><tr><th scope="col">' + tt('g.no') + '</th><th scope="col">' + tt('g.name') + '</th><th scope="col">' + tt('score') + '</th><th scope="col">%</th><th scope="col">' + tt('an.result') + '</th></tr></thead><tbody>' +
       S.recs.map(function (r, i) { var x = an.totals[i]; return '<tr><td class="num" dir="ltr">' + esc(r.no) + '</td><td dir="auto">' + esc(r.name || '—') + '</td><td class="num">' + fx(x, 1) + '</td><td class="num">' + pc(x / tm) + '</td><td>' + (x / tm >= pass - 1e-9 ? '<span class="mexams-ok">' + ic('check') + tt('an.passed') + '</span>' : '<span class="mexams-fl">' + ic('clock') + tt('an.below') + '</span>') + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
-    h += '<section class="mexams-bankbox"><div><h3>' + tt('an.bank.h') + '</h3><p>' + tt('an.bank.say') + '</p>' + (ex.done.bank ? '<p class="mexams-ok">' + ic('check') + tt('an.bank.done') + '</p>' : '') + '</div><button class="btn primary big" type="button" id="an-bank">' + tt(ex.done.bank ? 'an.bank.again' : 'an.bank.go') + '</button></section>';
+    if (!ro) h += '<section class="mexams-bankbox"><div><h3>' + tt('an.bank.h') + '</h3><p>' + tt('an.bank.say') + '</p>' + (ex.done.bank ? '<p class="mexams-ok">' + ic('check') + tt('an.bank.done') + '</p>' : '') + '</div><button class="btn primary big" type="button" id="an-bank">' + tt(ex.done.bank ? 'an.bank.again' : 'an.bank.go') + '</button></section>';
     pane.innerHTML = h;
     $$('.mexams-meter i[data-w]', pane).forEach(function (i) { i.style.setProperty('inline-size', i.getAttribute('data-w') + '%'); });
+    if (ro) return an;
     $('#an-bank', pane).addEventListener('click', function () {
       var B = X.D().bank, items = ex.items.map(function (it) { var c = X.clone(it); c.topicName = X.topicName(ex, it.topic); return c; });
       var n = C.bankAdd(B, items, an, { exam: ex.id, date: H.today() });

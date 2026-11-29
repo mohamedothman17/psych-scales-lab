@@ -1,7 +1,9 @@
 /* Exam studio «صانع الامتحانات» (#exams): blueprint, difficulty, item writing, quality checks, parallel versions,
    printing and exports, grading and item analysis. Logic lives in data/exams-core.js; printing, grading and analysis
-   screens in data/exams-ui2.js; interface text in data/exams-i18n.js. Student names and answers are kept in a separate
-   key on this device only, never in the shared state that an account could copy. */
+   screens in data/exams-ui2.js; interface text in data/exams-i18n.js. Student names and answers are kept in their own
+   key on this device, never in the hub state that the general account sync copies. With an account, and only after
+   the teacher's one-time confirmation, accounts.js also saves each exam with its students in the account
+   (hubData/{uid}/exams), where the platform owner can read them with every view logged. The studio says which. */
 (function () {
   'use strict';
   var H = window.Hub; if (!H) return;
@@ -19,7 +21,7 @@
       script(DEPS[i], function () { next(i + 1); });
     })(0);
   }
-  X.script = script;
+  X.script = script; X.ready = ready;
 
   /* ---------- text and numbers ---------- */
   function t(k, v) { return H.t('ex.' + k, v); }
@@ -47,12 +49,47 @@
   function find(id) { var l = D().exams; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
   function touch(ex) { if (ex) ex.updated = H.today(); H.save(); }
   X.D = D; X.find = find; X.touch = touch;
-  /* Student names and answers: one key in this browser, outside the hub state (which an account may copy to the cloud). */
+  /* Student names and answers: one key in this browser, outside the hub state. With an account and the confirmation,
+     accounts.js saves them in the account as well (debounced after each change). */
   var SKEY = 'osom-exams-students-v1';
+  function AX() { var A = window.HubAccounts; return A && A.exams ? A.exams : null; }
+  /* 'local' (no account: this device only), 'ask' (signed in, not confirmed: nothing leaves), 'acct' (saved in the account) */
+  function dataMode() { var a = AX(); return a ? a.mode() : 'local'; }
   function stuAll() { try { var o = JSON.parse(localStorage.getItem(SKEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
   function stu(id) { var o = stuAll(), s = o[id] || {}; if (!Array.isArray(s.recs)) s.recs = []; return s; }
-  function stuSave(id, s) { var o = stuAll(); if (s) o[id] = s; else delete o[id]; try { localStorage.setItem(SKEY, JSON.stringify(o)); return true; } catch (e) { H.toast(t('t.nospace')); return false; } }
-  X.stu = stu; X.stuSave = stuSave; X.SKEY = SKEY;
+  function stuSave(id, s) {
+    var o = stuAll(); if (s) o[id] = s; else delete o[id];
+    try { localStorage.setItem(SKEY, JSON.stringify(o)); } catch (e) { H.toast(t('t.nospace')); return false; }
+    var a = AX(); if (a) a.changed();
+    return true;
+  }
+  /* the sentence for the current mode: key + '.acct' with an account, the plain key without one */
+  function mk(k) { return dataMode() === 'acct' && H.i18n.has('ex.' + k + '.acct') ? k + '.acct' : k; }
+  X.stu = stu; X.stuSave = stuSave; X.SKEY = SKEY; X.dataMode = dataMode; X.mk = mk; X.AX = AX;
+  /* the account's save state for students' data, as one short line (empty without an account) */
+  function syncLine() {
+    var a = AX(); if (!a || dataMode() !== 'acct') return '';
+    var s = a.state(), k = H.i18n.has('ex.sync.' + s.sync) ? 'sync.' + s.sync : '';
+    return k ? '<p class="mexams-sync small s-' + esc(s.sync) + '" role="status">' + ic(s.sync === 'ok' ? 'check' : 'clock') + '<span>' + tt(k) + '</span></p>' : '';
+  }
+  X.syncLine = syncLine;
+  /* First use with an account: the teacher confirms once that they may enter these students' data. */
+  function consentCard() {
+    var a = AX(), wait = a ? a.state().waiting : 0;
+    return '<section class="mexams-consent" aria-labelledby="mx-cons-h"><h3 id="mx-cons-h">' + ic('admin') + tt('cons.h') + '</h3><p>' + tt('cons.p1') + '</p><p>' + tt('cons.p2') + '</p>' +
+      (wait ? '<p class="mexams-note warn">' + ic('clock') + '<span>' + esc(t('cons.wait', { n: wait })) + '</span></p>' : '') +
+      '<label class="check mexams-check" for="mx-cons-ok"><input type="checkbox" id="mx-cons-ok"><span>' + tt('cons.check') + '</span></label><p class="err small" id="mx-cons-e" role="alert"></p>' +
+      '<p class="row"><button class="btn primary" type="button" id="mx-cons-go">' + tt('cons.go') + '</button></p><p class="small muted">' + tt('cons.p3') + '</p></section>';
+  }
+  function bindConsent(root, after) {
+    var b = $('#mx-cons-go', root); if (!b) return;
+    b.addEventListener('click', function () {
+      if (!$('#mx-cons-ok', root).checked) { $('#mx-cons-e', root).textContent = t('cons.e'); return; }
+      b.disabled = true;
+      AX().consent().then(function () { H.toast(t('t.cons')); after(); }, function (e) { b.disabled = false; $('#mx-cons-e', root).textContent = window.HubAccounts.msg(e); });
+    });
+  }
+  X.consentCard = consentCard; X.bindConsent = bindConsent;
 
   var LEVELS_PRESET = { balanced: [20, 25, 25, 15, 10, 5], basic: [35, 35, 20, 10, 0, 0], higher: [10, 20, 25, 20, 15, 10] };
   function newExam(o) {
@@ -180,12 +217,20 @@
     }).join('') + '</ul>';
     h += '<p class="row mexams-bankrow"><a class="btn" href="#exams/bank">' + ic('library') + esc(t('bank.link', { n: banked })) + '</a></p></section>';
     h += '<aside class="mexams-kohl" aria-labelledby="mx-promise"><h2 id="mx-promise">' + tt('promise.h') + '</h2><ul>' +
-      ['local', 'original', 'practice', 'numbers'].map(function (k) { return '<li><strong>' + tt('promise.' + k) + '</strong><span>' + tt('promise.' + k + '.say') + '</span></li>'; }).join('') + '</ul></aside></div>';
+      [dataMode(), 'original', 'practice', 'numbers'].map(function (k) { return '<li' + (k === 'local' || k === 'ask' || k === 'acct' ? ' class="mexams-where" data-where="' + k + '"' : '') + '><strong>' + tt('promise.' + k) + '</strong><span>' + tt('promise.' + k + '.say') + '</span></li>'; }).join('') + '</ul>' + syncLine() + '</aside></div>';
+    if (d.exams.length || Object.keys(stuAll()).length) h += '<p class="row mexams-alldel"><button class="btn danger ghost" type="button" id="mx-alldel">' + ic('trash') + tt('all.del') + '</button></p>';
     h += '<section class="mexams-flow" aria-labelledby="mx-flow-h"><h2 class="sec-t" id="mx-flow-h">' + tt('flow.h') + '</h2><ol>' + STEPS.map(function (s, i) { return '<li><span class="num">' + (i < 9 ? '0' : '') + (i + 1) + '</span><strong>' + tt('st.' + s) + '</strong><small>' + tt('st.' + s + '.say') + '</small></li>'; }).join('') + '</ol></section>';
     h += '<section class="mexams-soon" aria-labelledby="mx-soon-h"><h2 class="sec-t" id="mx-soon-h">' + tt('soon.h') + '</h2><ul>' + ['omr', 'photo', 'hand', 'double', 'qti'].map(function (k) { return '<li><span class="tag quiet">' + tt('soon') + '</span><strong>' + tt('soon.' + k) + '</strong></li>'; }).join('') + '</ul></section>';
     main.innerHTML = h;
     $('#mx-new').addEventListener('click', function () { var ex = newExam(); D().exams.push(ex); touch(ex); H.go('#exams/' + ex.id + '/info'); });
     $('#mx-practice').addEventListener('click', function () { var ex = newExam({ bpTab: 'past' }); ex.meta.practice = true; ex.meta.kind = 'practice'; ex.diff.mode = 'past'; D().exams.push(ex); touch(ex); H.go('#exams/' + ex.id + '/blueprint'); });
+    var ad = $('#mx-alldel'); if (ad) ad.addEventListener('click', function () {
+      if (!window.confirm(t(mk('all.del.ask')))) return;
+      ad.disabled = true;
+      var a = AX(), done = function () { H.toast(t('t.all.del')); home(main); };
+      if (a) a.dropAll().then(done, function (e) { ad.disabled = false; H.toast(window.HubAccounts.msg(e)); });
+      else { var dd = D(); dd.exams = []; dd.bank = {}; try { localStorage.setItem(SKEY, '{}'); } catch (e) {} H.save(); done(); }
+    });
   }
 
   /* ---------- the editor shell ---------- */
@@ -234,8 +279,10 @@
       if (k === 'kind' && v === 'practice') { m.practice = true; $('#m-practice').checked = true; }
     });
     $('#mx-del').addEventListener('click', function () {
-      if (!window.confirm(t('delete.ask'))) return;
-      var d = D(); d.exams = d.exams.filter(function (x) { return x.id !== ex.id; }); stuSave(ex.id, null); H.save(); H.go('#exams');
+      if (!window.confirm(t(mk('delete.ask')))) return;
+      var d = D(), a = AX(); d.exams = d.exams.filter(function (x) { return x.id !== ex.id; });
+      if (a) a.drop(ex.id);
+      stuSave(ex.id, null); H.save(); H.go('#exams');
     });
     $('#mx-dup').addEventListener('click', function () {
       var c = clone(ex); c.id = 'x' + H.uid(); c.created = c.updated = H.today(); c.meta.title = t('copy.of', { t: ex.meta.title || ex.meta.course || '' }); c.done = {}; delete c.frozen;
@@ -723,13 +770,26 @@
       if ((location.hash || '').slice(1).split('/')[0] !== 'exams') return;
       if (!ok) { main.innerHTML = '<header class="head"><h1>' + esc(H.t('n.exams')) + '</h1><p class="lead">' + esc(H.t('mod.fail')) + '</p></header>'; return; }
       document.title = t('doc.title');
-      if (!a) return home(main);
-      if (a === 'bank') return X.bankView(main);
-      var ex = find(a);
-      if (!ex) { main.innerHTML = '<header class="head"><h1>' + tt('kicker') + '</h1><p class="lead">' + tt('notfound') + '</p><p><a class="btn" href="#exams">' + tt('back.studio') + '</a></p></header>'; return; }
-      if (b && /^print-/.test(b)) return X.printView(main, ex, b);
-      editor(main, ex, b);
-      if (window.HubMotion && window.HubMotion.after) window.HubMotion.after(main, 'exams');
+      /* with an account: bring the account's copy of students' data here, then redraw if that changed what is shown */
+      var ax = AX();
+      if (ax && dataMode() === 'acct') {
+        var at = location.hash;
+        ax.onchange = function () { $$('.mexams-sync', main).forEach(function (n) { var w = document.createElement('div'); w.innerHTML = syncLine(); n.parentNode.replaceChild(w.firstChild || document.createTextNode(''), n); }); };
+        ax.pull().then(function (changed) {
+          var el = document.activeElement, typing = el && main.contains(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+          if (changed && location.hash === at && !typing && !document.querySelector('dialog[open]')) route(main, a, b);
+        });
+      }
+      route(main, a, b);
     });
   });
+  function route(main, a, b) {
+    if (!a) return home(main);
+    if (a === 'bank') return X.bankView(main);
+    var ex = find(a);
+    if (!ex) { main.innerHTML = '<header class="head"><h1>' + tt('kicker') + '</h1><p class="lead">' + tt('notfound') + '</p><p><a class="btn" href="#exams">' + tt('back.studio') + '</a></p></header>'; return; }
+    if (b && /^print-/.test(b)) return X.printView(main, ex, b);
+    editor(main, ex, b);
+    if (window.HubMotion && window.HubMotion.after) window.HubMotion.after(main, 'exams');
+  }
 })();
