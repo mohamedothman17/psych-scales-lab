@@ -354,3 +354,5 @@ html[dir="rtl"] .mo text[text-anchor="middle"]{direction:rtl}
 
 @media print{.rail,.topbar,.tabbar,.ai-fab{display:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* one icon treatment for every tool card: faience on its wash (status colours stay for status) */
+.linkcard:not([data-go3="know"]){--c:var(--brand)!important;--s:var(--brand-wash)!important}
