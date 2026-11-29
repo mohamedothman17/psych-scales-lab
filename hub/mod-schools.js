@@ -197,7 +197,7 @@
       ops.push({ s: 'units', put: gr });
       for (var c = 1; c <= 3; c++) { var u = { id: rid(), kind: 'class', parent: gr.id, name: (gi + 1) + '/' + c, no: g, stage: 'prep', size: 30, order: g * 10 + c }; cls.push(u); ops.push({ s: 'units', put: u }); }
     });
-    var subs = [['اللغة العربية', 'عر', 6, 1], ['الرياضيات', 'ر', 5, 1], ['العلوم', 'ع', 4, 0], ['اللغة الإنجليزية', 'En', 4, 1], ['الدراسات الاجتماعية', 'د', 3, 0], ['التربية الدينية', 'دي', 2, 0], ['التربية الفنية', 'ف', 1, 0], ['التربية الرياضية', 'ري', 2, 0], ['الحاسب الآلي', 'حا', 2, 0]].map(function (s, i) {
+    var subs = [['اللغة العربية', 'عربي', 6, 1], ['الرياضيات', 'رياضيات', 5, 1], ['العلوم', 'علوم', 4, 0], ['اللغة الإنجليزية', 'إنجليزي', 4, 1], ['الدراسات الاجتماعية', 'دراسات', 3, 0], ['التربية الدينية', 'دين', 2, 0], ['التربية الفنية', 'فنية', 1, 0], ['التربية الرياضية', 'ألعاب', 2, 0], ['الحاسب الآلي', 'حاسب', 2, 0]].map(function (s, i) {
       var r = { id: rid(), name: s[0], short: s[1], colour: i % 5, heavy: !!s[3], noLast: i === 7, roomKind: i === 8 ? 'lab' : i === 7 ? 'gym' : '', per: s[2] }; return r;
     });
     subs.forEach(function (s) { var r = clone(s); delete r.per; ops.push({ s: 'subjects', put: r }); });
@@ -205,7 +205,7 @@
     ops.push({ s: 'rooms', put: { id: rid(), name: 'الملعب', kind: 'gym' } });
     /* teachers per subject: enough for the load, «معلّم 1» ... */
     var per = [3, 2, 2, 2, 2, 1, 1, 1, 1], staff = [], k = 0;
-    subs.forEach(function (s, si) { for (var j = 0; j < per[si]; j++) { k++; staff.push({ id: rid(), name: 'معلّم ' + k, short: 'م' + k, roles: ['teacher'], subjects: [s.id], rank: 'معلم', loadTarget: 24, dayMax: 6, unavail: [] }); } });
+    subs.forEach(function (s, si) { for (var j = 0; j < per[si]; j++) { k++; staff.push({ id: rid(), name: 'معلّم ' + k, short: 'معلّم ' + k, roles: ['teacher'], subjects: [s.id], rank: 'معلم', loadTarget: 24, dayMax: 6, unavail: [] }); } });
     staff[2].unavail = ['4-5', '4-6']; staff[5].prefs = { avoidFirst: true };
     staff.push({ id: rid(), name: 'وكيل 1', short: 'و1', roles: ['deputy'], subjects: [], unavail: [] });
     staff.forEach(function (s) { ops.push({ s: 'staff', put: s }); });

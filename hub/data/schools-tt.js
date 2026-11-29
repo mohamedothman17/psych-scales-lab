@@ -381,6 +381,8 @@
         if (dl <= 0 || R() < Math.exp(-dl / temp)) { cur += dl; } else { st.take(a); st.take(b); st.put(a, sa, rA); st.put(b, sb, rB); }
       }
       if (cur < bestCost - 1e-9) { bestCost = cur; bestStart = st.start.slice(); bestRooms = st.rooms.map(function (r) { return r.slice(); }); }
+      /* a snapshot of the best so far, so that "cancel" keeps it */
+      if (opts.onBest && (it & 4095) === 4095) opts.onBest(fromArrays(X, bestStart, bestRooms), Math.round(bestCost * 10) / 10);
     }
     /* back to the best state found */
     for (var x = 0; x < n; x++) st.take(x);
@@ -390,6 +392,15 @@
     var v = validate(M, placements);
     progress({ phase: 'done', soft: v.soft, hard: v.hard });
     return { placements: placements, unplaced: left, score: { hard: v.hard, soft: v.soft, parts: v.parts }, steps: steps, ejections: ejections, seed: opts.seed == null ? 1 : opts.seed };
+  }
+
+  function fromArrays(X, starts, rooms) {
+    var out = [], M = X.M;
+    X.meetings.forEach(function (m, mi) {
+      var s = starts[mi]; if (s < 0) return;
+      m.ls.forEach(function (li) { var r = null; m.needs.forEach(function (nd, e) { if (nd.li === li && rooms[mi][e] > -1) r = M.rooms[rooms[mi][e]].id; }); out.push({ l: M.lessons[li].id, k: m.k, d: Math.floor(s / X.P), p: s % X.P, r: r }); });
+    });
+    return out;
   }
 
   /* ---------- 3. the validator: a separate, simple recount ---------- */
