@@ -184,8 +184,8 @@ service cloud.firestore {
     }
 
     // =================== OSMO hub (hub/): accounts, per-user data, parent-specialist links, admin roles ===================
-    // Roles: a parent account is exactly ['parent'] for its whole life; professional accounts hold 1 to 3 of
-    // researcher / specialist / student. Admin roles: owner (the email above), supervisor, support, content.
+    // Roles: a parent account is exactly ['parent'] for its whole life; professional accounts hold 1 to 4 of
+    // researcher / specialist / student / teacher. Admin roles: owner (the email above), supervisor, support, content.
     function hubUserDoc(uid) { return /databases/$(database)/documents/hubUsers/$(uid); }
     function hubRolesOf(uid) { return exists(hubUserDoc(uid)) ? get(hubUserDoc(uid)).data.roles : []; }
     function isOwner() { return verified() && request.auth.token.email == ownerEmail(); }
@@ -197,15 +197,25 @@ service cloud.firestore {
     function hubDay() { return request.time.toMillis() / 86400000; } // integer division: whole days since 1970
     function gateFor(uid, d) { return exists(/databases/$(database)/documents/hubAudit/$(request.auth.uid + '_' + uid + '_' + string(d))); }
     function audited(uid) { return gateFor(uid, hubDay()) || gateFor(uid, hubDay() - 1) || gateFor(uid, hubDay() + 1); }
+    // Exam studio data (students' names and answers): admin roles that may read it, each read audited as above.
+    // Only the platform owner by default. To let supervisors read it too, make this ['owner', 'supervisor'].
+    function examReaders() { return ['owner']; }
+    function examRead(uid) { return isUser(uid) || (hubAdmin(examReaders()) && audited(uid)); }
+    function examWriter(uid) {
+      return isUser(uid) && exists(hubUserDoc(uid))
+        && hubRolesOf(uid).hasAny(['teacher', 'researcher', 'specialist'])
+        && 'examConsent' in get(hubUserDoc(uid)).data;
+    }
 
     function okRoles(r) {
-      return r is list && r.size() >= 1 && r.size() <= 3 && r.toSet().size() == r.size()
-        && (r == ['parent'] || r.hasOnly(['researcher', 'specialist', 'student']));
+      return r is list && r.size() >= 1 && r.size() <= 4 && r.toSet().size() == r.size()
+        && (r == ['parent'] || r.hasOnly(['researcher', 'specialist', 'student', 'teacher']));
     }
     function okConsents(c, r) {
       return c is map && c.keys().toSet() == r.toSet()
         && (!('researcher' in c) || isStr(c.researcher, 20)) && (!('specialist' in c) || isStr(c.specialist, 20))
-        && (!('student' in c) || isStr(c.student, 20)) && (!('parent' in c) || isStr(c.parent, 20));
+        && (!('student' in c) || isStr(c.student, 20)) && (!('parent' in c) || isStr(c.parent, 20))
+        && (!('teacher' in c) || isStr(c.teacher, 20));
     }
     function okProfile(p, r) {
       return p is map && p.keys().hasOnly(r)
@@ -215,25 +225,39 @@ service cloud.firestore {
               && isStr(p.specialist.get('profession', ''), 60) && isStr(p.specialist.get('workplace', ''), 120) && p.specialist.qualified == true))
         && (!('student' in p) || (p.student.keys().hasOnly(['university', 'year'])
               && isStr(p.student.get('university', ''), 120) && isStr(p.student.get('year', ''), 30)))
-        && (!('parent' in p) || (p.parent.keys().hasOnly(['relation']) && isStr(p.parent.relation, 30)));
+        && (!('parent' in p) || (p.parent.keys().hasOnly(['relation']) && isStr(p.parent.relation, 30)))
+        && (!('teacher' in p) || (p.teacher.keys().hasOnly(['stage', 'subject', 'institution'])
+              && isStr(p.teacher.get('stage', ''), 40) && isStr(p.teacher.get('subject', ''), 80) && isStr(p.teacher.get('institution', ''), 120)));
+    }
+    // The exam studio's one-time confirmation that the account may enter its students' data (version and time).
+    function okExamConsent(d) {
+      return !('examConsent' in d) || (d.examConsent is map && d.examConsent.keys().hasOnly(['v', 'at'])
+        && isStr(d.examConsent.v, 20) && d.examConsent.at is timestamp);
     }
     function okHubUser(d) {
-      return d.keys().hasOnly(['roles', 'activeRole', 'name', 'email', 'createdAt', 'updatedAt', 'consentVersion', 'consents', 'profile'])
+      return d.keys().hasOnly(['roles', 'activeRole', 'name', 'email', 'createdAt', 'updatedAt', 'consentVersion', 'consents', 'profile', 'examConsent'])
         && d.keys().hasAll(['roles', 'activeRole', 'name', 'createdAt', 'updatedAt', 'consentVersion', 'consents'])
         && okRoles(d.roles) && d.activeRole in d.roles
         && isStr(d.name, 60) && d.name.size() > 0
         && (!('email' in d) || d.email == request.auth.token.get('email', ''))
         && isStr(d.consentVersion, 20) && okConsents(d.consents, d.roles)
         && (!('profile' in d) || okProfile(d.profile, d.roles))
+        && okExamConsent(d)
         && d.updatedAt == request.time;
+    }
+    // a new or changed exam confirmation carries the time it was given
+    function examConsentNow(d, old) {
+      return !('examConsent' in d) || (old != null && 'examConsent' in old && d.examConsent == old.examConsent) || d.examConsent.at == request.time;
     }
     match /hubUsers/{uid} {
       allow read: if isUser(uid) || hubAdmin(['owner', 'supervisor', 'support']);
-      allow create: if isUser(uid) && okHubUser(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow create: if isUser(uid) && okHubUser(request.resource.data) && request.resource.data.createdAt == request.time
+        && examConsentNow(request.resource.data, null);
       // a parent account never changes its roles; a professional account never gains 'parent'
       allow update: if isUser(uid) && okHubUser(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt
         && (resource.data.roles == ['parent'] ? request.resource.data.roles == ['parent'] : !('parent' in request.resource.data.roles))
+        && examConsentNow(request.resource.data, resource.data)
         && request.time > resource.data.updatedAt + duration.value(1, 's');
       allow delete: if isUser(uid) || (hubAdmin(['owner']) && audited(uid));
     }
@@ -264,6 +288,39 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time
           && (resource == null || request.time > resource.data.updatedAt + duration.value(1, 's'));
         allow delete: if isUser(uid) || (hubAdmin(['owner']) && audited(uid));
+      }
+
+      // Exam studio: one header per exam (title, counts, time of the last change) and its parts 'exam' (the exam)
+      // and 'students' (students' names, numbers and answers), each JSON and chunked like the parts above.
+      // Only accounts with the teacher, researcher or specialist role write here, and only after the one-time
+      // confirmation (examConsent). Students' data is never readable by supervisors through /parts.
+      match /exams/{eid} {
+        allow read: if examRead(uid);
+        allow create, update: if examWriter(uid) && eid.matches('^x[a-z0-9]{4,40}$')
+          && request.resource.data.keys().hasOnly(['v', 'title', 'course', 'code', 'section', 'term', 'items', 'students', 'at', 'n', 'updatedAt'])
+          && request.resource.data.v == 1
+          && isStr(request.resource.data.title, 200) && isStr(request.resource.data.course, 200) && isStr(request.resource.data.code, 60)
+          && isStr(request.resource.data.section, 60) && isStr(request.resource.data.term, 60)
+          && isInt(request.resource.data.items, 5000) && isInt(request.resource.data.students, 100000)
+          && request.resource.data.at is int && isInt(request.resource.data.n, 40)
+          && request.resource.data.updatedAt == request.time
+          && (resource == null || request.time > resource.data.updatedAt + duration.value(1, 's'));
+        allow delete: if isUser(uid) || (hubAdmin(['owner']) && audited(uid));
+
+        match /parts/{pid} {
+          allow read: if examRead(uid);
+          allow create, update: if examWriter(uid)
+            && pid.matches('^(exam|students)([.][0-9]{1,2})?$')
+            && existsAfter(/databases/$(database)/documents/hubData/$(uid)/exams/$(eid))
+            && request.resource.data.keys().hasOnly(['v', 'at', 'n', 'i', 'data', 'updatedAt'])
+            && request.resource.data.v == 1 && request.resource.data.at is int
+            && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 20
+            && request.resource.data.i is int && request.resource.data.i >= 0 && request.resource.data.i < request.resource.data.n
+            && isStr(request.resource.data.data, 200000)
+            && request.resource.data.updatedAt == request.time
+            && (resource == null || request.time > resource.data.updatedAt + duration.value(1, 's'));
+          allow delete: if isUser(uid) || (hubAdmin(['owner']) && audited(uid));
+        }
       }
     }
 

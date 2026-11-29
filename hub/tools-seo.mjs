@@ -62,6 +62,7 @@ const ICON = {
   integrity: '<path d="M4.5 3.5h8l3 3v10h-11z"/><path d="m7.5 11 2 2 3.5-4"/>',
   cases: '<path d="M3 5.5h5l1.5 1.5H17v9.5H3z"/><path d="M3 9.5h14"/>',
   assistant: '<path d="M7.6 3.5h6v6l-6.6 4.4H4.6l6.6-4.4H7.6z"/><path d="M9.6 5.5h2v2h-2z"/>',
+  exams: '<path d="M4 2.5h12v15H4z"/><path d="M6.5 6h1.5v1.5H6.5zM6.5 10h1.5v1.5H6.5zM6.5 14h1.5v1.5H6.5z"/><path class="fill" d="M10 6h1.5v1.5H10zM12.5 10H14v1.5h-1.5zM10 14h1.5v1.5H10z"/>',
   measure: '<path d="M3 13.5 13.5 3l3.5 3.5L6.5 17zM6 10.5 7.5 12M8.5 8l1.5 1.5M11 5.5 12.5 7"/>',
   stats: '<path d="M2.5 15.5c3 0 3.7-11 7.5-11s4.5 11 7.5 11M10 4.5v11"/>',
   fwd: '<path d="m12 5-5 5 5 5"/>'

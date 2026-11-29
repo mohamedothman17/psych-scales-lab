@@ -8,11 +8,13 @@
   var SDK = '../vendor/firebase-10.12.2/';
   var K_MARK = 'hub-acct', K_PROBE = 'hub-acct-probe', K_SYNC = 'hub-sync', K_STASH = 'hub-device-stash', K_PEND = 'hub-pending-';
   var CONSENT_VERSION = '2026-11.1';
-  var PRO = ['researcher', 'student', 'specialist'];
+  var PRO = ['researcher', 'student', 'specialist', 'teacher'];
   var PARENT_PARTS = ['core', 'kids', 'mods-kids', 'mods-cases'];
   var SECRET = { explore: ['key'] };          /* never leaves the device */
   var CHUNK = 190000, MAX_CHUNKS = 20;
   var ADMIN_ROLES = ['owner', 'supervisor', 'support', 'content'];
+  /* exam studio: students' names, numbers and answers live in their own key (K_STU), outside the hub state */
+  var K_STU = 'osom-exams-students-v1', K_EXS = 'hub-exams-sync', EXAM_ROLES = ['teacher', 'researcher', 'specialist'], EXAM_CONSENT = '2026-11.1';
 
   function readJSON(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function writeJSON(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -113,7 +115,7 @@
     return st.db.collection('hubUsers').doc(u.uid).get().then(function (snap) {
       if (snap.exists) {
         var d = snap.data(), keep = st.me && st.me.uid === u.uid ? st.me : {};
-        st.me = Object.assign(base, { name: d.name || base.name, roles: d.roles || [], role: (d.roles || []).indexOf(keep.role) > -1 ? keep.role : d.activeRole, profile: d.profile || {}, consents: d.consents || {}, consentVersion: d.consentVersion || '', created: d.createdAt && d.createdAt.toMillis ? d.createdAt.toMillis() : 0, admin: keep.admin || '' });
+        st.me = Object.assign(base, { name: d.name || base.name, roles: d.roles || [], role: (d.roles || []).indexOf(keep.role) > -1 ? keep.role : d.activeRole, profile: d.profile || {}, consents: d.consents || {}, consentVersion: d.consentVersion || '', created: d.createdAt && d.createdAt.toMillis ? d.createdAt.toMillis() : 0, admin: keep.admin || '', examConsent: d.examConsent && d.examConsent.v ? { v: d.examConsent.v, at: d.examConsent.at && d.examConsent.at.toMillis ? d.examConsent.at.toMillis() : 0 } : null });
       } else if (!(st.me && st.me.uid === u.uid && st.me.roles && st.me.roles.length)) st.me = Object.assign(base, { incomplete: true });   /* a registration may have just written it */
       if (st.mode !== 'on') { st.mode = 'on'; writeJSON(K_PROBE, { s: 'on', t: Date.now() }); }
       applyRole(); saveMark(); notify();
@@ -279,10 +281,11 @@
     return Object.keys(parts).every(function (name) { var m = M.parts[name]; return m && m.ok && m.h === hash(JSON.stringify(parts[name])); });
   }
   function flush(ms) {
-    clearTimeout(st.timer);
-    if (!syncing()) return Promise.resolve(allSynced());
+    clearTimeout(st.timer); clearTimeout(st.exTimer);
+    var both = function () { return allSynced() && exSynced(); };
+    if (!syncing()) return Promise.resolve(both());
     var t = new Promise(function (res) { setTimeout(function () { res(false); }, ms || 8000); });
-    return Promise.race([push().then(function () { return allSynced(); }), t]);
+    return Promise.race([Promise.all([push(), exPush()]).then(both), t]);
   }
   function listen() {
     if (st.unsub) st.unsub();
@@ -300,27 +303,34 @@
     var uid = st.me.uid, M = readJSON(K_SYNC), S = st.hooks.state();
     st.session = uid;
     if (isParent()) setTimeout(function () { if (st.session === uid) API.links.pushAll().catch(function () {}); }, 2500);   /* keep linked specialists' copy current */
-    if (M && M.uid === uid) { applyRole(); listen(); schedule(); return; }
+    if (M && M.uid === uid) { applyRole(); listen(); schedule(); exSchedule(); return; }
     st.paused = true; setSync('pending');
     partsCol(uid).get().then(function (snap) {
       var remote = group(snap.docs), pend = readJSON(K_PEND + uid);
       if (pend && pend.S) {
         Object.keys(pend.S).forEach(function (k) { S[k] = pend.S[k]; }); writeJSON(K_SYNC, pend.meta); writeJSON(K_PEND + uid, null);
-        st.paused = false; mergeRemote(remote); applyRole(); st.hooks.persist(); listen(); schedule(); if (st.hooks.refresh) st.hooks.refresh(true); return;
+        if (pend.stu) { writeJSON(K_STU, pend.stu); writeJSON(K_EXS, pend.exm || null); }
+        st.paused = false; mergeRemote(remote); applyRole(); st.hooks.persist(); listen(); schedule(); exSchedule(); if (st.hooks.refresh) st.hooks.refresh(true); return;
       }
-      var device = JSON.parse(JSON.stringify(S)), dev = weight(device);
+      var device = JSON.parse(JSON.stringify(S)), dev = weight(device), stu = stuAll(), stuN = stuCount(stu);
       function adopt(mergeDevice) {
+        /* students' data follows the device data into the account only when the account may hold exams; otherwise
+           it is set aside with the rest of the device copy. It reaches the cloud only after the studio's confirmation. */
+        var keepStu = mergeDevice && !isParent() && examRole();
+        if ((!mergeDevice && (dev || stuN)) || (mergeDevice && isParent() && dev) || (stuN && !keepStu)) writeJSON(K_STASH, { S: device, at: Date.now(), stu: stuN ? stu : null });
+        if (!keepStu) writeJSON(K_STU, null);
+        writeJSON(K_EXS, null);
         emptyState(S); var M2 = { uid: uid, parts: {} };
         Object.keys(remote).forEach(function (name) { if (isParent() && PARENT_PARTS.indexOf(name) < 0) return; var v = parse(remote[name].json); if (v === undefined) return; applyPart(S, name, v); M2.parts[name] = { h: hash(remote[name].json), at: remote[name].at, n: remote[name].n, ok: true }; });
         if (mergeDevice) {
           var dp = partsOf(device, isParent()), cur = partsOf(S, isParent());
           Object.keys(dp).forEach(function (name) { if (weight({ mods: { x: dp[name] } }) || name === 'core') applyPart(S, name, name in remote ? mergeVals(cur[name], dp[name]) : dp[name]); });
           (SECRET.explore || []).forEach(function (x) { if (device.mods && device.mods.explore && x in device.mods.explore) { S.mods.explore = S.mods.explore || {}; S.mods.explore[x] = device.mods.explore[x]; } });
-        } else if (dev) writeJSON(K_STASH, { S: device, at: Date.now() });
-        writeJSON(K_SYNC, M2); st.paused = false; applyRole(); st.hooks.persist(); listen(); schedule(); if (st.hooks.refresh) st.hooks.refresh(true);
+        }
+        writeJSON(K_SYNC, M2); st.paused = false; applyRole(); st.hooks.persist(); listen(); schedule(); exSchedule(); if (st.hooks.refresh) st.hooks.refresh(true);
       }
       if (!dev) { adopt(false); return; }
-      var info = { cloud: Object.keys(remote).length > 0, projects: (device.projects || []).length, kids: (device.kids || []).length, parent: isParent(), parts: Object.keys(partsOf(device, false)).length };
+      var info = { cloud: Object.keys(remote).length > 0, projects: (device.projects || []).length, kids: (device.kids || []).length, parent: isParent(), parts: Object.keys(partsOf(device, false)).length, students: stuN, examsOk: examRole() && !isParent() };
       ui('migrate', info, function (choice) { adopt(choice === 'merge'); toast(choice === 'merge' ? L('اتنقلت بيانات الجهاز لحسابك', 'نُقلت بيانات الجهاز إلى حسابك', 'This device’s data was moved to your account') : L('فتحنا بيانات حسابك. بيانات الجهاز اتحفظت جنب', 'فتحنا بيانات حسابك، وحُفظت بيانات الجهاز جانبًا', 'Your account’s data is open. This device’s data was set aside')); });
     }, function (e) { st.paused = false; st.session = null; setSync(/permission/.test((e && e.code) || '') ? 'error' : 'offline', ''); });
   }
@@ -329,9 +339,10 @@
     if (st.unsub) { st.unsub(); st.unsub = null; }
     clearTimeout(st.timer);
     var S = st.hooks ? st.hooks.state() : null;
-    if (S && keepUnsynced && st.me && !allSynced()) writeJSON(K_PEND + uid, { S: JSON.parse(JSON.stringify(S)), meta: readJSON(K_SYNC), at: Date.now() });
+    clearTimeout(st.exTimer);
+    if (S && keepUnsynced && st.me && !(allSynced() && exSynced())) writeJSON(K_PEND + uid, { S: JSON.parse(JSON.stringify(S)), meta: readJSON(K_SYNC), at: Date.now(), stu: stuCount(stuAll()) ? stuAll() : null, exm: readJSON(K_EXS) });
     if (S) { emptyState(S); S.role = ''; st.hooks.persist(); }
-    writeJSON(K_SYNC, null);
+    writeJSON(K_SYNC, null); writeJSON(K_STU, null); writeJSON(K_EXS, null); st.exPulled = 0; st.exReady = null; st.exState = 'idle';
     try { localStorage.removeItem('hub-assistant-key'); } catch (e) {}
     st.session = null; st.me = null; st.invite = null; saveMark(); setSync('idle');
   }
@@ -342,6 +353,162 @@
     st.hooks.loadMod('account', function (ok) { if (ok && window.HubAccountUI) window.HubAccountUI[what](info, done); else if (done) done('cloud'); });
   }
 
+  /* ---------- exam studio: each exam with its students, in hubData/{uid}/exams/{eid} ----------
+     The studio keeps students' names, numbers and answers in K_STU, outside the hub state, so the general sync never
+     carries them. With an account, after the one-time confirmation (examConsent in hubUsers), each exam is saved as a
+     small header plus two chunked parts: 'exam' (the exam itself) and 'students'. The rules let the account read and
+     write them, and let the platform owner read them only after an audit record. K_STU stays the device's copy. */
+  function stuAll() { var o = readJSON(K_STU); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+  function stuCount(o) { var n = 0; Object.keys(o || {}).forEach(function (k) { var x = o[k] || {}; n += (Array.isArray(x.recs) ? x.recs.length : 0) + (Array.isArray(x.roster) && x.roster.length && !(x.recs || []).length ? x.roster.length : 0); }); return n; }
+  function examsOf(S) { var e = ((S && S.mods) || {}).exams; return e && Array.isArray(e.exams) ? e.exams : []; }
+  function exOk(id) { return typeof id === 'string' && /^x[a-z0-9]{4,40}$/.test(id); }
+  function exMeta(uid) { var m = readJSON(K_EXS); return m && m.uid === uid && m.ex ? m : { uid: uid, ex: {}, del: [] }; }
+  function exCol(uid) { return st.db.collection('hubData').doc(uid).collection('exams'); }
+  function exJSON(ex) { return JSON.stringify(ex, function (k, v) { return k === '_edit' ? undefined : v; }); }
+  function exHashes(ex, s) { var hx = hash(exJSON(ex)), hs = hash(JSON.stringify(s || {})); return { h: hx + '.' + hs, hs: hs }; }
+  function examRole() { return !!(st.me && (st.me.roles || []).some(function (r) { return EXAM_ROLES.indexOf(r) > -1; })); }
+  function examsOn() { return !!(syncing() && examRole() && st.me.examConsent); }
+  function exNeedsConsent() { return !!(st.me && !st.me.examConsent && stuCount(stuAll()) > 0); }
+  function exNotify() { if (st.hooks && st.hooks.sync) st.hooks.sync(st.sync); if (API.exams.onchange) API.exams.onchange(); }
+  function exSchedule(ms) {
+    if (!examsOn()) return;
+    clearTimeout(st.exTimer); st.exState = navigator.onLine === false ? 'offline' : 'pending';
+    st.exTimer = setTimeout(exPush, ms || 2000);
+  }
+  function chunked(str) { var out = []; for (var i = 0; i === 0 || i < str.length; i += CHUNK) out.push(str.slice(i, i + CHUNK)); return out; }
+  function cut(v, n) { return String(v == null ? '' : v).slice(0, n); }
+  function exWrite(uid, job) {
+    var ref = exCol(uid).doc(job.ex.id), parts = ref.collection('parts'), at = job.m.at, ts = TS(), meta = job.ex.meta || {};
+    var cx = chunked(exJSON(job.ex)), cs = chunked(JSON.stringify(job.s || {})), old = job.m.n || {};
+    if (cx.length > MAX_CHUNKS || cs.length > MAX_CHUNKS) return Promise.reject({ code: 'too-big' });
+    /* the header first, then the chunks; a large exam goes in several batches (a request stays far below 10 MiB),
+       and a reader that meets a half-written exam sees chunks whose time does not match the header and waits */
+    var ops = [[ref, { v: 1, title: cut(meta.title, 200), course: cut(meta.course, 200), code: cut(meta.code, 60), section: cut(meta.section, 60), term: cut(meta.term, 60), items: Math.min((job.ex.items || []).length, 5000), students: Math.min(((job.s || {}).recs || []).length, 100000), at: at, n: cx.length + cs.length, updatedAt: ts }]];
+    cx.forEach(function (c, i) { ops.push([parts.doc(i ? 'exam.' + i : 'exam'), { v: 1, at: at, n: cx.length, i: i, data: c, updatedAt: ts }]); });
+    cs.forEach(function (c, i) { ops.push([parts.doc(i ? 'students.' + i : 'students'), { v: 1, at: at, n: cs.length, i: i, data: c, updatedAt: ts }]); });
+    for (var k = cx.length; k < (old.exam || 0); k++) ops.push([parts.doc('exam.' + k), null]);
+    for (k = cs.length; k < (old.students || 0); k++) ops.push([parts.doc('students.' + k), null]);
+    var chain = Promise.resolve();
+    for (var g = 0; g < ops.length; g += 8) (function (grp) {
+      chain = chain.then(function () { var b = st.db.batch(); grp.forEach(function (o) { if (o[1]) b.set(o[0], o[1]); else b.delete(o[0]); }); return b.commit(); });
+    })(ops.slice(g, g + 8));
+    return chain.then(function () {
+      var M2 = exMeta(uid), cur = M2.ex[job.ex.id];
+      job.m.n = { exam: cx.length, students: cs.length };
+      if (!cur || cur.h === job.m.h) { job.m.ok = true; M2.ex[job.ex.id] = job.m; writeJSON(K_EXS, M2); }
+    });
+  }
+  function exDelete(uid, id) {
+    var ref = exCol(uid).doc(id);
+    return ref.collection('parts').get().then(function (snap) { var b = st.db.batch(); snap.docs.forEach(function (d) { b.delete(d.ref); }); b.delete(ref); return b.commit(); });
+  }
+  /* Pulls and pushes run one after the other, and the first push of a session waits for a pull: a device that has
+     an exam but none of its students (a new device) must not overwrite the account's students with nothing. */
+  function exQueue(fn) { var run = function () { return fn(); }; st.exQ = (st.exQ || Promise.resolve()).then(run, run); return st.exQ; }
+  function exPush() {
+    if (!examsOn()) return Promise.resolve(false);
+    if (st.exBusy) { st.exAgain = true; return st.exBusy; }
+    st.exBusy = exQueue(function () {
+      if (st.exReady === (st.me && st.me.uid)) return doPush();
+      return doPull().then(function () { return st.exReady === (st.me && st.me.uid) ? doPush() : false; });
+    }).then(function (r) {
+      st.exBusy = null;
+      if (st.exAgain) { st.exAgain = false; exSchedule(1500); return false; }
+      return r;
+    });
+    return st.exBusy;
+  }
+  function doPush() {
+    if (!examsOn()) return Promise.resolve(false);
+    var uid = st.me.uid, M = exMeta(uid), all = stuAll(), jobs = [];
+    examsOf(st.hooks.state()).forEach(function (ex) {
+      if (!ex || !exOk(ex.id) || (M.del || []).indexOf(ex.id) > -1) return;
+      var hh = exHashes(ex, all[ex.id]), m = M.ex[ex.id];
+      if (m && m.ok && m.h === hh.h) return;
+      if (!m || m.h !== hh.h) m = M.ex[ex.id] = { h: hh.h, hs: hh.hs, at: Date.now(), n: m ? m.n : {}, ok: false };
+      jobs.push({ ex: ex, s: all[ex.id] || {}, m: m });
+    });
+    var dels = (M.del || []).slice();
+    writeJSON(K_EXS, M);
+    if (!jobs.length && !dels.length) { st.exState = 'ok'; exNotify(); return Promise.resolve(true); }
+    st.exState = navigator.onLine === false ? 'offline' : 'saving'; exNotify();
+    var chain = Promise.resolve(), big = false;
+    jobs.forEach(function (j) { chain = chain.then(function () { return exWrite(uid, j).catch(function (e) { if (e && e.code === 'too-big') { big = true; return; } throw e; }); }); });
+    dels.forEach(function (id) { chain = chain.then(function () { return exDelete(uid, id).then(function () { var M2 = exMeta(uid); M2.del = (M2.del || []).filter(function (x) { return x !== id; }); delete M2.ex[id]; writeJSON(K_EXS, M2); }); }); });
+    return chain.then(function () {
+      st.exRetry = 0;
+      var ok = exSynced(); st.exState = big ? 'error' : ok ? 'ok' : 'pending'; st.exWhy = big ? 'big' : ''; exNotify(); return ok;
+    }, function (e) {
+      var c = (e && e.code) || '';
+      if (/resource-exhausted/.test(c)) { st.exState = 'error'; st.exWhy = 'quota'; clearTimeout(st.exTimer); st.exTimer = setTimeout(exPush, 15 * 60000); }
+      else if (/permission-denied/.test(c) && (st.exRetry = (st.exRetry || 0) + 1) < 3) { st.exState = 'pending'; clearTimeout(st.exTimer); st.exTimer = setTimeout(exPush, 2500); }
+      else if (/permission-denied/.test(c)) { st.exState = 'error'; st.exWhy = 'perm'; }
+      else { st.exState = 'offline'; clearTimeout(st.exTimer); st.exTimer = setTimeout(exPush, 30000); }
+      exNotify(); return false;
+    });
+  }
+  function exSynced() {
+    if (!st.me) return true;
+    var all = stuAll();
+    if (!examRole() || !st.me.examConsent) return stuCount(all) === 0;
+    if (!st.hooks) return true;
+    var M = exMeta(st.me.uid);
+    if ((M.del || []).length) return false;
+    return examsOf(st.hooks.state()).every(function (ex) { if (!ex || !exOk(ex.id)) return true; var m = M.ex[ex.id]; return !!(m && m.ok && m.h === exHashes(ex, all[ex.id]).h); });
+  }
+  /* Two copies of one exam's students: records united by id (the later save wins), the roster kept if one side has it. */
+  function mergeStudents(a, b) {
+    a = a && typeof a === 'object' ? a : {}; b = b && typeof b === 'object' ? b : {};
+    var out = Object.assign({}, b, a), at = {}, recs = (Array.isArray(a.recs) ? a.recs : []).slice();
+    recs.forEach(function (r, i) { if (r && r.id) at[r.id] = i; });
+    (Array.isArray(b.recs) ? b.recs : []).forEach(function (r) { if (!r || !r.id) return; if (at[r.id] == null) { at[r.id] = recs.length; recs.push(r); } else if ((r.at || 0) > (recs[at[r.id]].at || 0)) recs[at[r.id]] = r; });
+    out.recs = recs; out.roster = Array.isArray(a.roster) && a.roster.length ? a.roster : Array.isArray(b.roster) ? b.roster : [];
+    return out;
+  }
+  /* Brings the account's copy of each exam's students to this device (when the studio opens). A device with
+     unsaved changes to the same exam keeps both sets of students; an exam missing here is restored from the account. */
+  function exPull(force) {
+    if (!examsOn()) return Promise.resolve(false);
+    if (!force && st.exPulled && Date.now() - st.exPulled < 30000) return Promise.resolve(false);
+    return exQueue(doPull);
+  }
+  function doPull() {
+    if (!examsOn()) return Promise.resolve(false);
+    var uid = st.me.uid;
+    return exCol(uid).get().then(function (snap) {
+      st.exPulled = Date.now(); st.exReady = uid;
+      var M = exMeta(uid), heads = {}, want = [];
+      snap.docs.forEach(function (d) { heads[d.id] = d.data(); var m = M.ex[d.id]; if ((M.del || []).indexOf(d.id) < 0 && !(m && m.at >= d.data().at)) want.push(d.id); });
+      return Promise.all(want.map(function (id) { return exCol(uid).doc(id).collection('parts').get().then(function (s) { return { id: id, g: group(s.docs) }; }, function () { return null; }); })).then(function (got) {
+        var S = st.hooks.state(), all = stuAll(), M2 = exMeta(uid), local = {}, changed = false, restored = false;
+        examsOf(S).forEach(function (ex) { local[ex.id] = ex; });
+        got.forEach(function (r) {
+          if (!r || !r.g.exam || !r.g.students) return;
+          var h = heads[r.id]; if (r.g.exam.at !== h.at || r.g.students.at !== h.at) return;      /* a write is still arriving */
+          var cex = parse(r.g.exam.json), cst = parse(r.g.students.json); if (!cex || cst === undefined) return;
+          var lex = local[r.id], m = M2.ex[r.id], lhs = hash(JSON.stringify(all[r.id] || {})), clean = (m && m.hs === lhs) || !stuCount({ x: all[r.id] });
+          var res = clean ? cst : mergeStudents(all[r.id], cst);
+          if (!lex) { if (!S.mods || typeof S.mods !== 'object') S.mods = {}; S.mods.exams = S.mods.exams && typeof S.mods.exams === 'object' ? S.mods.exams : { v: 1 }; if (!Array.isArray(S.mods.exams.exams)) S.mods.exams.exams = []; S.mods.exams.exams.push(cex); lex = cex; changed = restored = true; }
+          if (JSON.stringify(all[r.id] || {}) !== JSON.stringify(res)) { if (stuCount({ x: res }) || (res && Object.keys(res).length)) all[r.id] = res; else delete all[r.id]; changed = true; }
+          var hh = exHashes(lex, all[r.id]);
+          M2.ex[r.id] = { h: hh.h, hs: hh.hs, at: h.at, n: { exam: r.g.exam.n, students: r.g.students.n }, ok: clean && exJSON(lex) === r.g.exam.json };
+        });
+        /* an exam deleted on another device: drop its students here once the exam itself is gone too */
+        Object.keys(M2.ex).forEach(function (id) { if (!heads[id] && M2.ex[id].ok && !local[id]) { delete all[id]; delete M2.ex[id]; changed = true; } });
+        writeJSON(K_STU, Object.keys(all).length ? all : null); writeJSON(K_EXS, M2);
+        if (changed) st.hooks.persist();
+        if (restored) schedule();          /* the general sync carries the restored exam back into the hub state copy */
+        if (!exSynced()) exSchedule(); else { st.exState = 'ok'; }
+        exNotify();
+        return changed;
+      });
+    }, function (e) {
+      st.exState = /permission/.test((e && e.code) || '') ? 'error' : 'offline'; exNotify();
+      clearTimeout(st.exTimer); st.exTimer = setTimeout(exPush, 30000);
+      return false;
+    });
+  }
+
   /* ---------- registration and sign-in ---------- */
   var acs = function () { return { url: location.origin + location.pathname + '#account' }; };
   function sendVer(u) { return u.sendEmailVerification(acs()).catch(function (e) { if (/continue-uri|unauthorized/.test((e && e.code) || '')) return u.sendEmailVerification(); throw e; }); }
@@ -350,6 +517,7 @@
     if (role === 'researcher') return { level: s(f.level, 40), field: s(f.field, 80), institution: s(f.institution, 120) };
     if (role === 'specialist') return { profession: s(f.profession, 60), workplace: s(f.workplace, 120), qualified: true };
     if (role === 'student') return { university: s(f.university, 120), year: s(f.year, 30) };
+    if (role === 'teacher') return { stage: s(f.stage, 40), subject: s(f.subject, 80), institution: s(f.institution, 120) };
     return { relation: s(f.relation, 30) };
   }
   /* Writes hubUsers/{uid} for a new account, or adds a professional role to an existing one. */
@@ -379,7 +547,15 @@
       if (st.mode !== 'on' || !st.me) return { mode: st.mode, signedIn: false, role: '', roles: [], admin: '' };
       var m = st.me; return { mode: 'on', signedIn: true, uid: m.uid, email: m.email, verified: !!(st.user ? st.user.emailVerified : m.verified), name: m.name, roles: m.roles.slice(), role: m.role, admin: m.admin || '', incomplete: !m.roles.length, profile: m.profile || {}, consents: m.consents || {}, created: m.created || 0, invite: st.invite };
     },
-    sync: function () { return { state: st.sync, why: st.syncWhy, online: navigator.onLine !== false }; },
+    /* the account's sync state, the exam studio's included: 'exams' = students' data waits on this device for the confirmation */
+    sync: function () {
+      var s = st.sync, why = st.syncWhy;
+      if ((s === 'ok' || s === 'idle') && st.me) {
+        if (exNeedsConsent()) s = 'exams';
+        else if (examsOn() && !exSynced()) { s = st.exState === 'offline' || st.exState === 'error' || st.exState === 'saving' ? st.exState : 'pending'; why = st.exWhy || why; }
+      }
+      return { state: s, why: why, online: navigator.onLine !== false };
+    },
     error: function () { return lastError; },
     init: function (hooks) {
       st.hooks = hooks;
@@ -389,12 +565,12 @@
         if (s === st.mode || st.me) return;
         st.mode = s; notify();
       });
-      window.addEventListener('online', function () { if (syncing()) schedule(); });
-      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && syncing()) push(); });
+      window.addEventListener('online', function () { if (syncing()) { schedule(); exSchedule(); } });
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && syncing()) { push(); if (examsOn()) { clearTimeout(st.exTimer); exPush(); } } });
     },
     start: function () { if (st.mode !== 'on') return probe(true).then(function (s) { if (s === 'on') { st.mode = 'on'; notify(); return sdk(); } st.mode = s; notify(); throw { code: 'not-active' }; }); return sdk(); },
-    changed: function () { if (syncing()) schedule(); },
-    flush: flush, synced: function () { return allSynced(); },
+    changed: function () { if (syncing()) { schedule(); exSchedule(); } },
+    flush: flush, synced: function () { return allSynced() && exSynced(); },
     signUp: function (email, pw, role, name, fields) {
       return API.start().then(function () { return st.auth.createUserWithEmailAndPassword(String(email).trim(), pw); }).then(function (c) {
         st.user = c.user; st.me = { uid: c.user.uid, email: (c.user.email || '').toLowerCase(), verified: false, name: name, roles: [], role: '', admin: '', incomplete: true };
@@ -425,25 +601,33 @@
     signOut: function (force) {
       var uid = st.me && st.me.uid;
       return flush(8000).then(function (ok) {
-        if (!ok && !force) return { unsynced: true };
+        if (!ok && !force) return { unsynced: true, why: allSynced() && exNeedsConsent() ? 'exams' : '' };
         endLocal(uid, true);
         return (st.auth ? st.auth.signOut() : Promise.resolve()).then(function () { notify(); return { ok: true, kept: !ok }; });
       });
     },
     stashed: function () { return readJSON(K_STASH); },
-    restoreStash: function () { var x = readJSON(K_STASH); if (!x || !x.S || st.me) return false; var S = st.hooks.state(); Object.keys(x.S).forEach(function (k) { S[k] = x.S[k]; }); S.role = ''; st.hooks.persist(); writeJSON(K_STASH, null); return true; },
+    restoreStash: function () { var x = readJSON(K_STASH); if (!x || !x.S || st.me) return false; var S = st.hooks.state(); Object.keys(x.S).forEach(function (k) { S[k] = x.S[k]; }); S.role = ''; st.hooks.persist(); if (x.stu) API.stashStudents(); writeJSON(K_STASH, null); return true; },
+    /* students' data set aside with the device copy goes back next to its exams (both copies kept) */
+    stashStudents: function () {
+      var x = readJSON(K_STASH); if (!x || !x.stu) return 0;
+      var all = stuAll(); Object.keys(x.stu).forEach(function (id) { all[id] = all[id] ? mergeStudents(all[id], x.stu[id]) : x.stu[id]; });
+      writeJSON(K_STU, all); x.stu = null; writeJSON(K_STASH, x); API.changed(); return stuCount(all);
+    },
     dropStash: function () { writeJSON(K_STASH, null); },
-    exportMine: function () { var S = st.hooks.state(); return { account: API.who(), exported: new Date().toISOString(), data: partsOf(S, isParent()) }; },
+    exportMine: function () { var S = st.hooks.state(), o = { account: API.who(), exported: new Date().toISOString(), data: partsOf(S, isParent()) }, all = stuAll(); if (stuCount(all)) o.examStudents = all; return o; },
     /* Removes this account's data from the cloud (and the account itself when Firebase allows it). */
     deleteMine: function () {
       var uid = st.me.uid;
       return API.links.list().then(function (ls) { return Promise.all(ls.filter(function (l) { return l.status === 'active'; }).map(function (l) { return API.links.revoke(l.id).catch(function () {}); })); }, function () {}).then(function () {
+        return exCol(uid).get().then(function (s) { return Promise.all(s.docs.map(function (d) { return exDelete(uid, d.id); })); }, function () {});
+      }).then(function () {
         return partsCol(uid).get();
       }).then(function (snap) {
         var b = st.db.batch(); snap.docs.forEach(function (d) { b.delete(d.ref); });
         b.delete(st.db.collection('hubData').doc(uid)); b.delete(st.db.collection('hubUsers').doc(uid)); return b.commit();
       }).then(function () {
-        writeJSON(K_SYNC, null); endLocal(uid, false);
+        writeJSON(K_SYNC, null); writeJSON(K_EXS, null); endLocal(uid, false);
         return st.user.delete().then(function () { return { account: true }; }, function () { return st.auth.signOut().then(function () { return { account: false }; }); });
       }).then(function (r) { notify(); return r; });
     },
@@ -468,6 +652,60 @@
     audit: function (target, what) { var me = st.me; return st.db.collection('hubAudit').doc(me.uid + '_' + rand(12)).set({ by: me.uid, email: me.email, target: target, what: String(what).slice(0, 60), day: API.day(), at: TS() }); }
   };
   API.gate.done = {};
+
+  /* ---------- exam studio data, for the studio and the admin console ---------- */
+  API.exams = {
+    ROLES: EXAM_ROLES, CONSENT_VERSION: EXAM_CONSENT, KEY: K_STU, onchange: null,
+    /* 'local': no account on this device (or accounts off): students' data stays here.
+       'ask': signed in, the one-time confirmation not given yet: nothing about students leaves this device.
+       'acct': confirmed: each exam and its students are saved in the account too. */
+    mode: function () {
+      if (st.mode !== 'on' || !st.me || !st.me.roles || !st.me.roles.length) return 'local';
+      return st.me.examConsent ? 'acct' : 'ask';
+    },
+    state: function () { var on = examsOn(); return { mode: API.exams.mode(), sync: on ? (exSynced() ? 'ok' : st.exState === 'ok' ? 'pending' : st.exState || 'pending') : 'idle', why: st.exWhy || '', consentAt: st.me && st.me.examConsent ? st.me.examConsent.at : 0, waiting: exNeedsConsent() ? stuCount(stuAll()) : 0 }; },
+    /* the teacher confirms once that they may enter these students' data; stored in the account with the server time */
+    consent: function () {
+      if (!st.me || !st.user || !examRole()) return Promise.reject({ code: 'role' });
+      if (st.me.examConsent) return Promise.resolve(st.me.examConsent);
+      var me = st.me;
+      return st.db.collection('hubUsers').doc(me.uid).update({ examConsent: { v: EXAM_CONSENT, at: TS() }, updatedAt: TS() }).then(function () {
+        me.examConsent = { v: EXAM_CONSENT, at: Date.now() }; saveMark(); notify(); exSchedule(500); exNotify(); return me.examConsent;
+      });
+    },
+    changed: function () { exSchedule(); },
+    pull: function (force) { return exPull(force); },
+    flush: function () { clearTimeout(st.exTimer); return exPush(); },
+    synced: function () { return exSynced(); },
+    /* the studio deleted an exam (and its students) on this device: the account's copy goes too */
+    drop: function (id) {
+      if (!st.me || !exOk(id)) return;
+      var M = exMeta(st.me.uid); M.del = M.del || []; if (M.del.indexOf(id) < 0) M.del.push(id); writeJSON(K_EXS, M);
+      if (examsOn()) exSchedule(300);
+    },
+    /* every exam with its students, from this device and from the account */
+    dropAll: function () {
+      var local = function () {
+        var S = st.hooks.state(), x = readJSON(K_STASH);
+        if (S.mods && S.mods.exams) { S.mods.exams.exams = []; S.mods.exams.bank = {}; }
+        st.hooks.persist(); writeJSON(K_STU, null); if (st.me) writeJSON(K_EXS, { uid: st.me.uid, ex: {}, del: [] });
+        if (x && x.stu) { x.stu = null; writeJSON(K_STASH, x); }
+      };
+      if (!st.me || st.mode !== 'on' || !st.db) { local(); return Promise.resolve({ cloud: 0 }); }
+      var uid = st.me.uid; clearTimeout(st.exTimer);
+      return exCol(uid).get().then(function (s) { return Promise.all(s.docs.map(function (d) { return exDelete(uid, d.id); })).then(function () { return s.docs.length; }); }).then(function (n) { local(); exNotify(); return { cloud: n }; });
+    },
+    /* admin console (the rules decide): one account's exam headers, and one exam with its students */
+    list: function (uid) { return exCol(uid).get().then(function (s) { return s.docs.map(function (d) { var x = d.data(); return Object.assign({ id: d.id }, x, { updatedAt: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0 }); }); }); },
+    read: function (uid, id) {
+      return exCol(uid).doc(id).collection('parts').get().then(function (s) {
+        var g = group(s.docs), ex = g.exam ? parse(g.exam.json) : undefined, stu = g.students ? parse(g.students.json) : undefined;
+        if (!ex) throw { code: 'not-found' };
+        return { exam: ex, students: stu && typeof stu === 'object' ? stu : { recs: [] }, at: g.exam.at };
+      });
+    },
+    merge: mergeStudents
+  };
 
   /* ---------- parent-specialist links ---------- */
   function firstName(s) { return String(s || '').trim().split(/\s+/)[0].slice(0, 40); }
