@@ -1,15 +1,18 @@
 /* Case-reasoning workbench. Decision support for a qualified adult: it lays out what was told, several competing
    hypotheses and ways to check them. It never diagnoses and never rules on a child.
    Routes: #cases, #cases/new, #cases/c/<id>.<tab>[.<arg>], #cases/print/<id>.<kind>[.<arg>], #cases/train[/<id>],
-   #cases/parent (the one screen a parent may open). Data lives in Hub.data('cases') on this device only. */
+   #cases/lib[/<id>], #cases/talk[/<id>] (interview practice), #cases/care (the specialist's own wellbeing page),
+   #cases/parent (the one screen a parent may open). Case data lives in Hub.data('cases') on this device; the wellbeing
+   page keeps its plan under its own browser key, outside the hub state (see data/cases-care.js). */
 (function () {
   'use strict';
   var H = window.Hub, esc = H.esc, $ = H.$, $$ = H.$$, K = null, RX = null, main = null;
   var INF = { spec: ['أ', 'الأخصائي'], parent: ['و', 'ولي الأمر'], teacher: ['م', 'المدرّس'] };
   var TABS = [['story', 'الرواية والعناصر'], ['hyp', 'الفرضيات'], ['plans', 'خطط التأكد'], ['pat', 'النمط المتكرر'], ['dx', 'التشخيصات المحتملة'], ['vis', 'الرؤية'], ['handle', 'التعامل'], ['sess', 'الجلسات والتقدّم'], ['file', 'الملف']];
   var DEPS = ['data/cases-data.js', 'data/cases-progress.js', 'data/cases-research.js'], loading = null;
-  /* Loaded only when a screen needs them: reasoning tabs, the case library and the therapist's wellbeing page. */
-  var REASON = ['data/cases-ui.js', 'data/cases-engine.js', 'data/cases-dx.js', 'data/cases-reason.js'], LIB = REASON.concat(['data/cases-scen.js', 'data/cases-lib.js']), CARE = ['data/cases-ui.js', 'data/cases-care.js'];
+  /* Loaded only when a screen needs them: reasoning tabs, the case library with the interview trainer, and the
+     therapist's wellbeing page. */
+  var REASON = ['data/cases-ui.js', 'data/cases-engine.js', 'data/cases-dx.js', 'data/cases-reason.js'], LIB = REASON.concat(['data/cases-scen.js', 'data/cases-lib.js', 'data/cases-talk.js']), CARE = ['data/cases-ui.js', 'data/cases-care.js'];
   var PLACES = ['البيت', 'الفصل', 'اللعب', 'مكان تاني'], EXTRA = {};
   function load1(f, done) {
     var e = EXTRA[f]; if (e === true) return done(true); if (e) { e.push(done); return; }
@@ -277,7 +280,8 @@
   function vHome() {
     var d = D(), waiting = d.accounts.filter(function (a) { return !a.used; }), msg = '';
     function draw() {
-      var h = '<header class="head mcases-hero"><div><p class="mcases-kicker">محاكي الأخصائي للحالات الخاصة</p><h1 class="mega" data-reveal="words">احكي الحالة. <em>وافحص الفروض</em> قبل ما تحكم.</h1><p class="lead">اكتب اللي سمعته عن الطفل. هنطلّع العناصر المهمة، ونحط جنبها أكتر من تفسير، وخطط تتأكد بيها مين فيهم الأقرب.</p><p class="row"><a class="btn primary big" href="#cases/new" data-magnet>' + H.ic('plus') + 'حالة جديدة</a><a class="btn" href="#cases/train">حالات للتدريب</a><a class="btn" href="#cases/lib">مكتبة الحالات والمقابلات</a></p></div>' + web() + '</header>' + disclaimer();
+      var h = '<header class="head mcases-hero"><div><p class="mcases-kicker">محاكي الأخصائي للحالات الخاصة</p><h1 class="mega" data-reveal="words">احكي الحالة. <em>وافحص الفروض</em> قبل ما تحكم.</h1><p class="lead">اكتب اللي سمعته عن الطفل. هنطلّع العناصر المهمة، ونحط جنبها أكتر من تفسير، وخطط تتأكد بيها مين فيهم الأقرب.</p><p class="row"><a class="btn primary big" href="#cases/new" data-magnet>' + H.ic('plus') + 'حالة جديدة</a><a class="btn" href="#cases/train">حالات للتدريب</a><a class="btn" href="#cases/lib">مكتبة الحالات والمقابلات</a></p></div>' + web() + '</header>' + disclaimer() +
+        '<ul class="mcases-doors"><li><a href="#cases/talk" class="d-talk"><strong>تدريب على المقابلة</strong><span>قابل ولي أمر وطفلًا افتراضيين، وانظر ما غطّيته وما فاتك.</span></a></li><li><a href="#cases/care" class="d-care"><strong>صحة المعالج</strong><span>صفحة خاصة بك: علامات الإنهاك، وأسئلة للإشراف، وخطتك للرعاية الذاتية.</span></a></li></ul>';
       if (waiting.length) h += '<section class="mcases-wait"><h2>رواية ولي الأمر <span class="num">' + waiting.length + '</span></h2><ul>' + waiting.map(function (a) { return '<li><div><strong>' + esc(a.kid.n || 'طفل') + '</strong><span class="small muted"> · ' + (a.kid.a ? esc(a.kid.a) + ' سنين · ' : '') + esc(a.kid.g || '') + ' · ' + fmtD(a.date) + (a.src === 'import' ? ' · مستوردة' : a.src === 'link' ? ' · من حساب مربوط' : '') + '</span><p class="small">' + esc(String(a.a.worry || '').slice(0, 110)) + '</p></div><span class="row"><button class="btn" type="button" data-act="acc2case" data-id="' + a.id + '">حوّلها لحالة</button><button class="btn icon" type="button" data-act="accdel" data-id="' + a.id + '" aria-label="امسح الرواية">' + H.ic('trash') + '</button></span></li>'; }).join('') + '</ul></section>';
       h += '<div class="sec"><h2>الحالات</h2><span class="row">' + (d.cases.length > 1 ? '<a class="btn" href="#cases/study">ادرس مجموعة حالات</a>' : '') + '<button class="btn" type="button" data-act="imp-open" aria-expanded="' + (msg !== '' || vHome.imp ? 'true' : 'false') + '">استورد رواية ولي أمر</button>' + (acctRole() === 'specialist' ? '<button class="btn" type="button" data-act="imp-link">من الحسابات المربوطة</button>' : '') + '</span></div>';
       if (vHome.imp) h += '<form class="card form mcases-imp" id="mcases-imp"><label for="imp-code">الصق الكود اللي بعته ولي الأمر</label><textarea id="imp-code" dir="ltr" placeholder="MLK1…"></textarea><label for="imp-file">أو افتح الملف (.json)</label><input type="file" id="imp-file" accept=".json,application/json"><p class="small err" role="alert" id="imp-err">' + esc(msg) + '</p><p class="form-end"><button class="btn primary" type="submit">استورد</button></p></form>';
@@ -676,6 +680,7 @@
     else if (a === 'print') vPrint(parts[0], parts[1], parts[2]);
     else if (a === 'train') vTrain(b);
     else if (a === 'lib') lazy(LIB, function () { window.HubCasesLib(API).view(parts); });
+    else if (a === 'talk') lazy(LIB, function () { window.HubCasesTalk(API).view(parts); });
     else if (a === 'care') lazy(CARE, function () { window.HubCasesCare(API).view(); });
     else if ((a === 'research' || a === 'study') && window.HubCasesResearch) window.HubCasesResearch(API).view(a, parts);
     else vHome();
