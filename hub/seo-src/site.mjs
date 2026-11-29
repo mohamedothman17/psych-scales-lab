@@ -80,7 +80,7 @@ export const SECTIONS = [
         ['عشر مراحل مرتبة', 'السؤال، والخلفية النظرية، والمتغيرات، والفروض، والتصميم، والأدوات، والعينة، والتحليل، والأخلاقيات، وملاحظات المشرف. تظهر المراحل المكتملة في عشر خانات، وتدلك نقطة ذهبية على المرحلة التالية.'],
         ['مرشد الاختبار الإحصائي', 'تكتب كل متغير مرة واحدة: دوره (مستقل، أو تابع، أو وسيط، أو معدِّل، أو ضابط)، ومستوى قياسه، وعدد مجموعاته. ومع التصميم يقترح المرشد اختبارًا مناسبًا، مثل اختبار t للعينات المستقلة أو المرتبطة.'],
         ['«اشرح لي» و«اقترح لي»', 'بجانب الخانات شرح لما يُطلب فيها مع خطأ شائع، واقتراح يكتب مسودة من متغيراتك، مثل صياغة الفروض. لا تدخل المسودة خانتك إلا إذا اخترت ذلك.'],
-        ['عملك على جهازك', 'يُحفظ المشروع في متصفح جهازك حتى تُفعَّل الحسابات، ويمكنك تنزيل نسخة منه في أي وقت.']
+        ['عملك محفوظ', 'يُحفظ المشروع في حسابك المجاني وعلى جهازك فتجده على أي جهاز، ويمكنك تنزيل نسخة منه أو حذفه في أي وقت.']
       ],
       who: 'لباحثي الماجستير والدكتوراه والباحثين المستقلين، ولطلبة علم النفس الذين يجربون مشروعًا صغيرًا.',
       note: 'الاقتراحات مسودات تراجعها مع مشرفك، ولا تغني عن رأيه.',
@@ -99,7 +99,7 @@ export const SECTIONS = [
         ['Ten ordered stages', 'Question, theoretical background, variables, hypotheses, design, instruments, sample, analysis, ethics and supervisor notes. Finished stages fill ten cells, and a gold point marks the next one.'],
         ['Statistical test guide', 'Enter each variable once: its role (independent, dependent, mediator, moderator or covariate), level of measurement and number of groups. With the design, the guide suggests a suitable test, such as an independent or paired t-test.'],
         ['“Explain” and “Suggest”', 'Next to the fields: what each one asks for, with a common mistake, and a suggestion that drafts text from your variables, such as your hypotheses. A draft only goes into your field if you choose it.'],
-        ['Your work stays on your device', 'The project is saved in your browser until accounts are switched on, and you can download a copy at any time.']
+        ['Your work is kept', 'The project is saved in your free account and on your device, so you find it on any device, and you can download a copy or delete it at any time.']
       ],
       who: 'Master’s and PhD researchers, independent researchers, and psychology students trying a small project.',
       note: 'Suggestions are drafts to review with your supervisor, not a replacement for their judgement.',
@@ -448,7 +448,7 @@ export const LANDING = {
     h1a: 'البحث النفسي،', h1b: 'من السؤال إلى النتيجة',
     lead: 'أوسوم مكان واحد لمن يعمل في علم النفس بالعربية: يكتب الباحث خطة بحثه ويختار الاختبار الإحصائي، ويرتّب الأخصائي تفكيره في الحالة، ويلعب ولي الأمر مع طفله ألعاب تفكير قصيرة. مجانية، وتعمل من المتصفح.',
     cta: 'افتح المنصة', cta2: 'تعرّف على الأقسام',
-    ctaNote: 'بلا تسجيل. يُحفظ عملك على جهازك حتى تُفعَّل الحسابات.',
+    ctaNote: 'مجانية. المكتبة والأدوات العامة بلا تسجيل، ولحفظ مشروعك أو حالاتك أو أطفالك أو امتحاناتك أنشئ حسابًا مجانيًا.',
     qHead: 'خمسة أسئلة يمر بها كل بحث، ولكل سؤال مكان في أوسوم',
     qs: [
       ['ماذا تريد أن تعرف؟', 'السؤال البحثي', 'خطة البحث ومكتبة النظريات'],
@@ -489,12 +489,12 @@ export const LANDING = {
       ['لا تشخيص ولا اختبار ذكاء', 'الأنشطة والنتائج أدوات للتعلّم والمتابعة، والقرار للمختص.'],
       ['أرقام من حساب واضح', 'كل رقم تعرضه المنصة يأتي من بياناتك أو من معادلة معروفة، ومعه شرح أو جدول.'],
       ['مراجع موثّقة', 'رُوجعت مراجع مكتبة النظريات على مصادرها، ويظهر تاريخ المراجعة بجانبها.'],
-      ['بياناتك على جهازك', 'المشاريع والحالات وبيانات الأطفال تُحفظ في متصفحك حتى تُفعَّل الحسابات.']
+      ['أين تُحفظ بياناتك', 'دون حساب يُحفظ ما تعمله في المكتبة والأدوات على جهازك. ومع حساب تُحفظ المشاريع والحالات وبيانات الأطفال والامتحانات في حسابك على خوادم المنصة (Google Firebase)، ويمكن لإدارة المنصة الاطلاع عليها للإشراف والدعم، ويُسجَّل كل اطلاع، ويمكنك تنزيلها أو حذفها.']
     ],
     faqHead: 'أسئلة قبل أن تبدأ',
     faq: [
       ['هل المنصة مجانية؟', 'نعم. كل الأقسام الحالية مجانية، ولا نطلب بطاقة دفع ولا اشتراكًا.'],
-      ['هل أحتاج إلى حساب؟', 'لا. تعمل المنصة الآن بلا تسجيل وتحفظ عملك في متصفح جهازك؛ لذلك إن مسحت بيانات المتصفح أو غيّرت الجهاز فلن تجد عملك هناك. يمكنك تنزيل نسخة من مشروعك البحثي، والحسابات قيد الإعداد.'],
+      ['هل أحتاج إلى حساب؟', 'للأقسام العامة لا: مكتبة النظريات وأدوات القرار والأدبيات والمختبران والمساعد دون اتصال تعمل بلا تسجيل، ويُحفظ ما تعمله فيها في متصفحك. أما المشروع البحثي، ومتابعة الأطفال، ومحاكي الأخصائي، وصانع الامتحانات، وفحص قبل التسليم، والمساعد المتصل، فتحتاج إلى حساب مجاني على مقاس دورك، وتُحفظ بياناتها في حسابك فتجدها على أي جهاز.'],
       ['هل تشخّص المنصة طفلي أو تقيس ذكاءه؟', 'لا. ألعاب الأطفال أنشطة نمو وملاحظة، لا اختبارات مقننة. لا تعطي الطفل لقبًا ولا رقم ذكاء، ولا تعرض على ولي الأمر تشخيصًا. إن كان لديك قلق حقيقي فاستشر مختصًا.'],
       ['هل تغني عن المشرف أو المختص؟', 'لا. الاقتراحات مسودات تراجعها مع مشرفك، ومحاكي الأخصائي أداة تفكير للأخصائي المؤهل، لا حكم على الحالة.'],
       ['من أين جاء المحتوى العلمي؟', 'كُتبت نصوص النظريات بصياغة محافظة من المعرفة المتداولة في الكتب الجامعية، ورُوجعت المراجع على مصادرها، ويُذكر لكل نظرية مستوى أدلتها وحدودها. إن وجدت خطأ فأخبرنا من زر التواصل في المنصة.'],
@@ -518,7 +518,7 @@ export const LANDING = {
     h1a: 'Psychology research,', h1b: 'from question to result',
     lead: 'OSOM is one place for people who work in psychology in Arabic: researchers plan their study and choose the statistical test, specialists organise their thinking about a case, and parents play short thinking games with their child. Free, and it runs in the browser.',
     cta: 'Open OSOM', cta2: 'See the sections',
-    ctaNote: 'No sign-up. Your work is saved on your device until accounts are switched on.',
+    ctaNote: 'Free. The library and public tools need no sign-up; to save your project, cases, children or exams, create a free account.',
     qHead: 'Five questions every study goes through, and a place for each one in OSOM',
     qs: [
       ['What do you want to know?', 'Research question', 'Research plan and theory library'],
@@ -559,12 +559,12 @@ export const LANDING = {
       ['No diagnosis, no IQ test', 'Activities and results are tools for learning and follow-up; decisions belong to a specialist.'],
       ['Numbers from a clear calculation', 'Every number OSOM shows comes from your data or a known formula, with an explanation or a table.'],
       ['Checked references', 'The theory library’s references were checked against their sources, with the date of the check beside them.'],
-      ['Your data on your device', 'Projects, cases and children’s data are saved in your browser until accounts are switched on.']
+      ['Where your data is kept', 'Without an account, what you do in the library and tools is saved on your device. With an account, projects, cases, children’s data and exams are saved in your account on the platform’s servers (Google Firebase); platform administrators can view them for supervision and support, every view is logged, and you can download or delete them.']
     ],
     faqHead: 'Questions before you start',
     faq: [
       ['Is it free?', 'Yes. All current sections are free, with no card and no subscription.'],
-      ['Do I need an account?', 'No. OSOM works without sign-up and saves your work in your browser, so if you clear browser data or change device your work will not be there. You can download a copy of your research project, and accounts are being prepared.'],
+      ['Do I need an account?', 'Not for the public sections: the theory library, decision tools, literature, the two labs and the offline assistant work without sign-up, and what you do there is saved in your browser. Research projects, following children, the case workbench, the exam studio, the pre-submission check and the online assistant need a free account for your role, and their data is saved in your account so you find it on any device.'],
       ['Does it diagnose my child or measure their IQ?', 'No. The children’s games are development and observation activities, not standardized tests. They never give a child a label or an IQ number and never show a parent a diagnosis. If you have a real concern, see a specialist.'],
       ['Does it replace a supervisor or a specialist?', 'No. Suggestions are drafts to review with your supervisor, and the case workbench is a thinking tool for qualified specialists, not a judgement on a case.'],
       ['Where does the scientific content come from?', 'The theory text is written conservatively from standard textbook knowledge, references were checked against their sources, and each theory states its evidence level and limits. If you find a mistake, tell us with the contact button inside OSOM.'],
