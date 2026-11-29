@@ -161,7 +161,7 @@ ${o.crumbs ? '<div class="wrap">' + crumbs + '</div>\n' : ''}${o.body}
 <div><h2>${esc(L.footLearn)}</h2><ul><li><a href="${esc(pre(P.landing[o.lang]))}">${esc(L.nav.about)}</a></li><li><a href="${esc(pre(P.library[o.lang]))}">${esc(L.nav.library)}</a></li><li><a href="${esc(pre(P.glossary[o.lang]))}">${esc(L.nav.glossary)}</a></li><li><a href="${esc(pre(other))}" hreflang="${L.other}" lang="${L.other}">${esc(L.otherName)}</a></li></ul></div>
 <div><h2>${esc(L.footLabs)}</h2><ul><li><a href="https://scales.osom.site/">${esc(L.labScales)}</a></li><li><a href="https://stats.osom.site/">${esc(L.labStats)}</a></li><li><a data-app href="${esc(pre('/'))}">${esc(L.open)}</a></li></ul></div>
 </div>
-<div class="sf-end"><p>${esc(L.footNote)}</p><p><span class="mono" dir="ltr">OSOM</span> — ${esc(L.made)}</p>${o.hubspot ? `<button type="button" class="linkbtn" data-consent-open hidden>${esc(L.cookies)}</button>` : ''}</div>
+<div class="sf-end"><p>${esc(L.footNote)}</p><p><span class="mono" dir="ltr">OSOM</span> — <span class="num">2026</span></p>${o.hubspot ? `<button type="button" class="linkbtn" data-consent-open hidden>${esc(L.cookies)}</button>` : ''}</div>
 </div></footer>
 </body>
 </html>

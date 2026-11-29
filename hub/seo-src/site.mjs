@@ -13,7 +13,7 @@ export const UI = {
     open: 'افتح المنصة', navLabel: 'التنقل في الموقع', crumbs: 'مسار الصفحة',
     footSections: 'أقسام المنصة', footLearn: 'اقرأ', footLabs: 'المختبران',
     labScales: 'مختبر المقاييس النفسية', labStats: 'مختبر الإحصاء النفسي',
-    footNote: 'الأنشطة والنتائج ليست تشخيصًا ولا اختبار ذكاء.', made: 'صُنع في مصر',
+    footNote: 'الأنشطة والنتائج ليست تشخيصًا ولا اختبار ذكاء.',
     cookies: 'إعدادات ملفات الارتباط', partOf: 'قسم من منصة أوسوم',
     who: 'لمن هذا القسم؟', note: 'تنبيه', more: 'المزيد في المنصة', backSections: 'كل الأقسام'
   },
@@ -24,7 +24,7 @@ export const UI = {
     open: 'Open OSOM', navLabel: 'Site navigation', crumbs: 'Breadcrumb',
     footSections: 'Platform sections', footLearn: 'Read', footLabs: 'The two labs',
     labScales: 'Psychometrics lab', labStats: 'Statistics lab',
-    footNote: 'Activities and results are not a diagnosis or an IQ test.', made: 'Made in Egypt',
+    footNote: 'Activities and results are not a diagnosis or an IQ test.',
     cookies: 'Cookie settings', partOf: 'A section of OSOM',
     who: 'Who is it for?', note: 'Please note', more: 'More inside OSOM', backSections: 'All sections'
   }

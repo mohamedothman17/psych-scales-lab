@@ -65,7 +65,6 @@
     'foot.signed': ['بياناتك محفوظة في حسابك وعلى هذا الجهاز، ويمكن لإدارة المنصة الاطلاع عليها للإشراف والدعم. الأنشطة والنتائج ليست تشخيصًا ولا اختبار ذكاء.', 'بياناتك محفوظة في حسابك وعلى الجهاز ده. إدارة المنصة تقدر تطّلع عليها للإشراف والدعم. الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.', 'Your data is saved in your account and on this device; the platform team can see it for supervision and support. Activities and results are not a diagnosis or an IQ test.'],
     'foot.scales': ['مختبر المقاييس النفسية', 'معمل القياس النفسي', 'Psychometrics lab'],
     'foot.stats': ['مختبر الإحصاء النفسي', 'معمل الإحصاء النفسي', 'Statistics lab'],
-    'foot.made': ['صُنع في مصر', '', 'Made in Egypt'],
     'wa.link': ['تواصل معنا عبر واتساب', 'تواصل معنا على واتساب', 'Contact us on WhatsApp'],
     'wa.fab': ['راسلنا عبر واتساب', 'كلّمنا على واتساب', 'Message us on WhatsApp'],
     'wa.text': ['السلام عليكم، أتواصل معكم من منصة أوسوم OSOM', 'السلام عليكم، جاي من منصة OSOM', 'Hello, I am writing from the OSOM platform'],
@@ -99,7 +98,6 @@
     'in.s3': ['من أنت؟', 'إنت مين؟', 'Who are you?'],
     'in.s3.local': ['اختيارك يحدد الأقسام التي تظهر لك، ويمكنك تغييره في أي وقت.', 'اختيارك بيحدد الأقسام اللي تظهر لك. تقدر تغيّره في أي وقت.', 'Your choice decides which sections you see. You can change it at any time.'],
     'in.s3.acct': ['لكل دور تسجيل خاص به. اختر دورك وابدأ حسابك.', 'لكل دور تسجيل خاص بيه. اختار دورك وابدأ حسابك.', 'Each role has its own sign-up. Choose yours and start your account.'],
-    'in.made': ['صُنع في مصر — 2026', '', 'Made in Egypt — 2026'],
     'in.scroll': ['مرّر للمزيد', 'انزل', 'Scroll for more'],
 
     /* role page */

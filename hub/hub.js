@@ -248,7 +248,6 @@
     var s = $('.skip'); if (s) s.textContent = T('skip');
     var l1 = document.getElementById('footScales'), l2 = document.getElementById('footStats'), wl = $('.foot .wa-link span');
     if (l1) l1.textContent = T('foot.scales'); if (l2) l2.textContent = T('foot.stats'); if (wl) wl.textContent = T('wa.link');
-    var fm = document.getElementById('footMade'); if (fm) fm.textContent = T('foot.made');
     var wa = $('.wa-fab'); if (wa) { wa.setAttribute('aria-label', T('wa.fab')); wa.title = T('wa.fab'); }
     var af = $('.assist-fab'); if (af) { af.setAttribute('aria-label', T('assist.open')); var sp = $('span', af); if (sp) sp.textContent = T('assist.fab'); }
   }
@@ -556,7 +555,7 @@
       '<div class="s1-in"><h1 class="s1-title"><span class="s1-a">' + esc(T('in.h1a')) + '</span><span class="s1-b">' + esc(T('in.h1b')) + '</span></h1>' +
       '<p class="s1-lead">' + esc(T('in.lead')) + '</p><p class="row s1-cta"><a class="btn primary big" href="#choose" id="toChoose">' + esc(T('in.cta')) + ic('fwd') + '</a><a class="btn big ghost" href="#inside" id="toInside">' + esc(T('in.more')) + '</a></p></div>' +
       '<div class="s1-q"><p class="sr">' + esc(T('in.q.label')) + '</p><div class="w-curve">' + curve + '</div><ol class="w-qs">' + qs.map(function (i) { return '<li><span class="num">' + pad2(i) + '</span><strong>' + esc(T('in.q' + i)) + '</strong><small>' + esc(T('in.q' + i + 's')) + '</small></li>'; }).join('') + '</ol></div>' +
-      '<p class="s1-foot"><span>' + esc(T('in.scroll')) + '</span><span>' + esc(T('foot.made')) + ' — <span class="num mono">2026</span></span></p></section>' +
+      '<p class="s1-foot"><span>' + esc(T('in.scroll')) + '</span><span><span class="mono" dir="ltr">OSOM</span> — <span class="num mono">2026</span></span></p></section>' +
       '<section class="scene s2" id="inside" aria-labelledby="s2-t"><div class="s2-head"><h2 id="s2-t" class="s2-title">' + esc(T('in.s2')) + '</h2><p class="s2-lead">' + esc(T('in.s2.lead')) + '</p></div>' +
       '<div class="s2-grid"><div class="s2-labs">' + labCard('scales', true) + labCard('stats', true) + '</div><ul class="dir s2-dir">' + mods.map(function (k) { return '<li><a class="mod" href="#' + k + '"><span class="mod-ic">' + ic(k) + '</span><span class="mod-txt"><strong>' + esc(navTitle(k)) + '</strong><small>' + esc(modSay(k)) + '</small></span>' + ic('fwd', 'mod-go') + '</a></li>'; }).join('') + '</ul></div></section>' +
       '<section class="scene s3" id="choose" aria-labelledby="s3-t"><h2 class="s3-title" id="s3-t">' + esc(T('in.s3')) + '</h2><p class="s3-lead">' + esc(T(acctOn() ? 'in.s3.acct' : 'in.s3.local')) + '</p>' + roleChoices() + '</section></div>';
