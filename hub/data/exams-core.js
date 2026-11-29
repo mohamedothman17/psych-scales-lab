@@ -321,9 +321,10 @@
     function diffCost(pk) {
       var cnt = { e: 0, m: 0, h: 0 }, wp = 0, wm = 0, byTopic = {};
       pk.forEach(function (id, i) { if (!id) return; var p = pmap[id].p; cnt[band(p)]++; wp += slots[i].marks * p; wm += slots[i].marks; if (T.spread) { var bt = byTopic[slots[i].topic] = byTopic[slots[i].topic] || {}; bt[band(p)] = 1; } });
-      /* Inside the tolerance the blueprint wins; outside it the difficulty target weighs heavily (30 per point beyond). */
+      /* Inside the tolerance the blueprint wins; outside it the difficulty target weighs heavily (30 per point beyond).
+         The search aims at 80% of each stated tolerance, so results do not sit on the edge of what is reported. */
       var c = 0, em = wm ? wp / wm : 0;
-      function over(dev, tol) { return 2 * dev + 30 * Math.max(0, dev - tol); }
+      function over(dev, tol) { return 2 * dev + 30 * Math.max(0, dev - 0.8 * tol); }
       if (T.auto) {
         var ow = 0, dsum = 0, tm = {}, tmk = {}, tn = {};
         var up = 0, un = 0;
@@ -332,7 +333,7 @@
         Object.keys(tm).forEach(function (tp) { if (tn[tp] >= 3) c += over(Math.abs(tm[tp] / tn[tp] - up / un) * 100, TOL.topic) * 0.5; });
         return c;
       }
-      if (tgt) { var n = cnt.e + cnt.m + cnt.h || 1, dev = Math.max(Math.abs(cnt.e - tgt[0]), Math.abs(cnt.m - tgt[1]), Math.abs(cnt.h - tgt[2])) / n * 100; c += 2 * (Math.abs(cnt.e - tgt[0]) + Math.abs(cnt.m - tgt[1]) + Math.abs(cnt.h - tgt[2])) + 30 * Math.max(0, dev - tolProps(N)) / (100 / n); }
+      if (tgt) { var n = cnt.e + cnt.m + cnt.h || 1, dev = Math.max(Math.abs(cnt.e - tgt[0]), Math.abs(cnt.m - tgt[1]), Math.abs(cnt.h - tgt[2])) / n * 100; c += 2 * (Math.abs(cnt.e - tgt[0]) + Math.abs(cnt.m - tgt[1]) + Math.abs(cnt.h - tgt[2])) + 30 * Math.max(0, dev - 0.8 * tolProps(N)) / (100 / n); }
       if (T.mean != null && wm) c += (T.props ? 0.25 : 1) * over(Math.abs(em - T.mean) * 100, TOL.mean);
       if (T.spread) { var k = {}; slots.forEach(function (s) { k[s.topic] = (k[s.topic] || 0) + 1; }); Object.keys(k).forEach(function (t) { var have = Object.keys(byTopic[t] || {}).length; c += Math.max(0, Math.min(3, k[t]) - have) * 1.5; }); }
       return c;

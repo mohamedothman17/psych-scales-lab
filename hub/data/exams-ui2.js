@@ -314,7 +314,7 @@
     var passN = an.totals.filter(function (x) { return x / tm >= pass - 1e-9; }).length;
     var h = X.head('analysis') + (an.n < 30 ? X.note('warn', esc(t('an.small', { n: an.n }))) : '');
     h += '<dl class="mexams-tiles">' + [
-      ['an.n', '<span class="num">' + an.n + '</span>'], ['an.mean', nb(an.mean, 2) + '<small>/ ' + tm + ' · ' + pc(an.meanPct, 1) + '</small>'], ['an.sd', nb(an.sd, 2)], ['an.median', nb(an.median, 1)],
+      ['an.n', '<span class="num">' + an.n + '</span>'], ['an.mean', nb(an.mean, 2) + '<small>' + esc(t('an.of', { n: tm })) + ' · ' + pc(an.meanPct, 1) + '</small>'], ['an.sd', nb(an.sd, 2)], ['an.median', nb(an.median, 1)],
       ['an.range', '<bdi class="num" dir="ltr">' + fx(an.min, 1) + '–' + fx(an.max, 1) + '</bdi>'], ['an.kr20', an.kr20 != null ? nb(an.kr20, 3) + '<small>' + esc(t('an.kr20.k', { k: an.krItems })) + '</small>' : '<span class="muted">—</span>'],
       ['an.alpha', nb(an.alpha, 3)], ['an.sem', nb(an.sem, 2)], ['an.pass', '<span class="num">' + passN + '</span><small>' + pc(passN / an.n) + ' · ' + esc(t('an.pass.at', { p: Math.round(pass * 100) })) + '</small>']
     ].map(function (x) { return '<div><dt>' + tt(x[0]) + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>';
