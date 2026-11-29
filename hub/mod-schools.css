@@ -338,3 +338,84 @@
   .msch-pc{min-width:160px;grid-template-columns:54px minmax(80px,1fr) auto}
 }
 .msch-tag.onband{border-color:var(--s-ink-2);color:var(--s-ink)}
+
+/* ---------- today, duties, live board ---------- */
+.msch-daynav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msch-daynav input[type=date]{width:auto;margin:0;min-height:44px}
+.msch-prof{max-width:320px}
+.msch-prof label{margin-top:0}
+.msch-tag.warn{border-color:var(--warnc);color:var(--warnc);font-weight:600}
+.msch-absform{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.msch-absform h3{margin-top:0}
+.msch-gaplist{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.msch-gaplist>li{padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--s-r);border-inline-start:4px solid var(--hard)}
+.msch-gaplist>li.done{border-inline-start-color:var(--ok)}
+.msch-gaplist>li.unc{border-inline-start-color:var(--warnc)}
+.msch-gaphead{margin:0 0 8px}
+.msch-cands{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.msch-cands>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.msch-cand b{display:block}
+.msch-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.msch-chip{display:inline-block;padding:1px 8px;border-radius:var(--s-r-s);background:var(--surface-2);border:1px solid var(--line);font-size:.78rem;color:var(--ink-2)}
+.msch-chip.c-same,.msch-chip.c-subject{background:var(--brand-wash);border-color:transparent;color:var(--ink);font-weight:600}
+.msch-chip.c-knows{background:var(--okw);border-color:transparent;color:var(--ink)}
+.msch-chip.c-run{border-color:var(--warnc);color:var(--warnc)}
+.msch-other{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.msch-other select{width:auto;max-width:100%;margin:0;min-height:40px}
+.msch-unc{display:flex;gap:6px;align-items:center;color:var(--warnc);font-weight:600;margin:0}
+.msch-unc .ic{width:18px;height:18px}
+.msch-more summary{cursor:pointer;font-weight:600;color:var(--link);min-height:40px;display:flex;align-items:center}
+.msch-slip{border:1px dashed #56625F;padding:6mm;margin:0 0 6mm;break-inside:avoid}
+.msch-slip-who{font:600 1.3rem/1.4 var(--display);margin:4px 0}
+.msch-slip dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+.msch-slip dt{font-weight:600}
+.msch-slip dd{margin:0}
+.msch-display{display:grid;gap:18px;font-size:1.25rem}
+.msch-display h2{font-size:1.5rem;margin-bottom:6px}
+.msch-display ul{margin:0;padding-inline-start:1.2em;display:grid;gap:6px}
+.msch-dnow{font:600 1.6rem/1.3 var(--display);margin:0}
+body.msch-big .msch-h1{font-size:clamp(2rem,1.4rem + 2vw,3rem)}
+.msch-board{display:grid;gap:16px}
+.msch-bhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.msch-bnow{margin:0;font-size:1.1rem}
+.msch-pick button{min-width:42px;padding:0 10px}
+.msch-bcounts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--ink)}
+.msch-bcounts li{padding:10px 12px;border-inline-start:1px solid var(--line);border-bottom:1px solid var(--line)}
+.msch-bcounts li:first-child{border-inline-start:0}
+.msch-bcounts b{display:block;font:600 1.6rem/1.2 var(--mono)}
+.msch-bcounts span{font-size:.84rem;color:var(--ink-2)}
+.msch-bcounts .b-absent b,.msch-bcounts .b-gaps b{color:var(--hard)}
+.msch-strip{margin:0}
+.msch-strip figcaption{font-size:.86rem;color:var(--ink-2);margin-bottom:6px}
+.msch-strip ol{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.msch-strip li{display:grid;grid-template-rows:56px auto auto;justify-items:center;gap:2px;font-size:.8rem}
+.msch-strip li.now{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.msch-sbar{position:relative;width:70%;height:56px;border-bottom:1px solid var(--line-2)}
+.msch-sbar i{position:absolute;bottom:0;inset-inline:0;background:var(--surface-2)}
+.msch-sbar i.on{background:var(--hard)}
+.msch-strip b{color:var(--hard);min-height:1.2em}
+.msch-bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.msch-bgroup{background:var(--surface);border:1px solid var(--line);border-radius:var(--s-r);padding:14px 16px;border-top:4px solid var(--line-2)}
+.msch-bgroup.b-teaching{border-top-color:var(--brand)} .msch-bgroup.b-sub{border-top-color:var(--accent)} .msch-bgroup.b-absent{border-top-color:var(--hard)} .msch-bgroup.b-free{border-top-color:var(--ok)} .msch-bgroup.b-duty,.msch-bgroup.b-meeting{border-top-color:var(--ink-3)}
+.msch-bgroup h3{margin:0 0 8px;font-size:1rem;display:flex;justify-content:space-between}
+.msch-bgroup ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.msch-bgroup li{display:grid;gap:0;font-size:.9rem;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.msch-bgroup li:last-child{border-bottom:0}
+.msch-bgroup a{color:var(--ink);font-weight:600;text-decoration:none}
+.msch-bgroup span{color:var(--ink-2)}
+.msch-where{min-width:560px}
+.msch-where td{font-size:.8rem;padding:4px 6px;min-width:58px}
+.msch-where td b,.msch-where td small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msch-where td small{color:var(--ink-2)}
+.msch-where .now{background:var(--warnw)}
+.msch-where td.gap{background:var(--hardw);box-shadow:inset 0 0 0 1px var(--hard)}
+.msch-timeline{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.msch-timeline li{display:grid;grid-template-columns:110px 110px minmax(0,1fr);gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line);padding-inline-start:10px;border-inline-start:4px solid var(--line-2)}
+.msch-timeline li.b-teaching{border-inline-start-color:var(--brand)} .msch-timeline li.b-sub{border-inline-start-color:var(--accent)} .msch-timeline li.b-free{border-inline-start-color:var(--ok)} .msch-timeline li.b-absent{border-inline-start-color:var(--hard)}
+.msch-timeline li.now{background:var(--warnw)}
+@media (max-width:860px){
+  .msch-bcounts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .msch-timeline li{grid-template-columns:80px minmax(0,1fr)}
+  .msch-timeline li span:last-child{grid-column:1 / -1}
+  .msch-cands>li{grid-template-columns:1fr}
+}
