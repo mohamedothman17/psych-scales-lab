@@ -547,7 +547,7 @@ a.minteg-ck-a:hover .minteg-ck-t{text-decoration:underline;text-decoration-thick
 .minteg-or-act-n .small{color:var(--ink-2);line-height:1.7}
 .minteg-or-ledger{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .minteg-or-ledger li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.minteg-or-ledger a{color:var(--ink);font-weight:600;text-decoration:none;min-height:32px;display:flex;align-items:center}
+.minteg-or-ledger a{color:var(--ink);font-weight:600;text-decoration:none;min-height:44px;display:flex;align-items:center}
 .minteg-or-ledger a:hover{text-decoration:underline}
 .minteg-or-ledger .num{font-size:.92rem}
 .minteg-or-dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--brand);flex:none}
@@ -613,7 +613,9 @@ a.minteg-ck-a:hover .minteg-ck-t{text-decoration:underline;text-decoration-thick
   .minteg-fk-tab select{min-width:8rem}
 }
 @media (max-width:420px){
-  .minteg-fk-grid,.minteg-fk-grid.is-2{grid-template-columns:minmax(0,1fr)}
+  .minteg-fk-grid{gap:0 12px}
+  .minteg-fk-f .hint{font-size:.8rem}
+  #fk-d .minteg-fk-grid>.minteg-fk-f:last-child,#fk-t .minteg-fk-grid>.minteg-fk-f:first-child{grid-column:1 / -1}
   .minteg-fk-sum{grid-template-columns:repeat(2,minmax(0,1fr))}
   .minteg-fk-sum li:nth-child(odd){border-inline-start:0}
   .minteg-fk-sum li:nth-child(n+3){border-top:1px solid var(--line)}

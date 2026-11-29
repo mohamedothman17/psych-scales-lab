@@ -582,7 +582,7 @@
       (srcs ? '<ul class="minteg-srcs">' + srcs + '</ul>' : '') +
       (pr.length ? '<p class="small muted">مشاريعك: ' + pr.map(function (r) { return esc(r.name) + ' <bdi class="num" dir="ltr">' + (r.coverage * 100).toFixed(1) + '%</bdi>'; }).join('، ') + '</p>' : '') +
       ((ses.sources.length || opt.projects) ? '<p><button class="btn primary" type="button" id="mi-srun">' + (ses.sim ? 'قارن تاني' : 'قارن') + '</button></p>' : '') +
-      '<p class="minteg-cover small">' + esc(coverage('sim')) + '</p></div>' +
+      '<p class="minteg-cover small">' + esc(coverage('sim')) + '</p><p class="small"><a href="#integrity/orig">فحص الأصالة: قارن نفس الملف بملفاتك وبالأبحاث المفتوحة في OpenAlex، مع بيان التغطية</a></p></div>' +
       (qc.length ? '<details class="minteg-qc"><summary>مقتبس وموثّق <span class="num muted">(' + qc.length + ')</span></summary><p class="small muted">مقاطع متطابقة جوه علامات تنصيص وبعدها توثيق. دي الطريقة الصح للاقتباس، فمش بنعدّها ملاحظات.</p><ul>' +
         qc.map(function (x) { return '<li><blockquote dir="auto">' + esc(ses.doc.text.slice(x[1].a, x[1].b)) + '</blockquote><span class="muted small">«' + esc(x[0].name) + '»، فقرة ' + (x[1].p + 1) + '، ' + x[1].words + ' كلمة</span></li>'; }).join('') + '</ul></details>' : '') + '</section>';
     $$('[data-w]', box).forEach(function (el) { el.style.setProperty('--w', el.getAttribute('data-w') + '%'); });
