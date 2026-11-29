@@ -469,11 +469,11 @@
     if (!p) return h + '<p class="guide-ask">' + esc(T('g.empty')) + '</p>' + reads() + '</section>';
     var r = recommend(p);
     if (!r) h += '<p class="guide-ask">' + esc(T('g.novars')) + '</p><p>' + esc(T('g.novars.lead')) + '</p>' + reads() + '<p class="tile-end"><a class="btn" href="#project/' + p.id + '/variables">' + esc(T('g.write')) + '</a></p>';
-    else if (r.need) h += '<p class="guide-ask" lang="ar">' + esc(r.need) + '</p>' + reads() + '<p class="tile-end"><a class="btn" href="#project/' + p.id + '/' + (r.need.indexOf('التصميم') > -1 ? 'design' : 'variables') + '">' + esc(T('g.fill')) + '</a></p>';
+    else if (r.need) h += '<p class="guide-ask" lang="ar" dir="rtl">' + esc(r.need) + '</p>' + reads() + '<p class="tile-end"><a class="btn" href="#project/' + p.id + '/' + (r.need.indexOf('التصميم') > -1 ? 'design' : 'variables') + '">' + esc(T('g.fill')) + '</a></p>';
     else if (!r.recs.length) h += '<p class="guide-ask">' + esc(T('g.norec')) + '</p><p>' + esc(T('g.norec.lead')) + '</p><p class="tile-end"><a class="btn" href="#project/' + p.id + '/variables">' + esc(T('g.openvars')) + '</a></p>';
     else {
       var x = r.recs[0];
-      h += '<div class="guide-body"><div><p class="guide-test" lang="ar">' + esc(x.test) + '</p><p class="guide-why" lang="ar">' + esc(x.why) + '</p></div>' + schema(p) + '</div><p class="guide-sub">' + esc(T('g.check')) + '</p><ul class="checks" lang="ar">' + x.check.slice(0, 2).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
+      h += '<div class="guide-body"><div><p class="guide-test" lang="ar" dir="rtl">' + esc(x.test) + '</p><p class="guide-why" lang="ar" dir="rtl">' + esc(x.why) + '</p></div>' + schema(p) + '</div><p class="guide-sub">' + esc(T('g.check')) + '</p><ul class="checks" lang="ar" dir="rtl">' + x.check.slice(0, 2).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
         '<p class="tile-end"><a class="btn" href="#project/' + p.id + '/analysis">' + esc(T('g.open')) + '</a></p>';
     }
     return h + '</section>';

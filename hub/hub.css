@@ -238,6 +238,7 @@ html[lang="en"] .mega{letter-spacing:-.02em;line-height:1.08}
 .ns-k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;font-weight:600;color:var(--gold-label)}
 .ns-k .num{font-family:var(--mono);font-size:.86rem;color:#C9E8E3}
 .ns-name{font-family:var(--display);font-weight:300;font-size:clamp(2.6rem,1.6rem + 2.6vw,4rem);line-height:1.1;margin:18px 0 10px;color:#fff}
+html[lang="en"] .ns-name{font-size:clamp(1.8rem,1rem + 1.6vw,2.6rem);overflow-wrap:anywhere}
 .ns-hint{color:#DDEDEA;font-size:.98rem;max-width:32ch;margin:0}
 .ns-act{margin:0;padding-top:26px}
 .ns-left{margin-top:auto;padding-top:26px}
@@ -348,6 +349,9 @@ html[lang="en"] .mega{letter-spacing:-.02em;line-height:1.08}
 .hc-cell.hc-here .hc-sq::after{content:"";position:absolute;inset:50% auto auto 50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--on-accent)}
 .hc-lab{font-size:.8rem;line-height:1.35;color:var(--ink-3);text-align:center;hyphens:auto;-webkit-hyphens:auto}
 html[lang="en"] .hc-lab{font-size:.74rem}
+/* English stage names are longer than a cell: every second label drops one line and each label may use two cells of width. */
+html[lang="en"] .hc-cells:not(.compact) .hc-lab{width:calc(200% + 6px);margin-inline:calc(-50% - 3px);hyphens:manual;-webkit-hyphens:manual}
+html[lang="en"] .hc-cells:not(.compact) .hc-cell:nth-child(even) .hc-lab{padding-top:1.35em}
 .hc-cell.hc-done .hc-lab{color:var(--ink)}
 .hc-cell.hc-here .hc-lab{color:var(--gold-ink);font-weight:600}
 .hc-cell a:hover .hc-sq{transform:translateY(-2px)}
