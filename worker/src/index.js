@@ -140,6 +140,8 @@ function configured(env, c, p) {
   return !!(COMPAT[p] && env[COMPAT[p].secret] && c.models[p] && c.models[p].length);
 }
 function providers(env, c) { const out = []; c.order.forEach(p => { if (configured(env, c, p) && out.indexOf(p) < 0) out.push(p); }); return out; }
+/* Every provider with a key or binding, listed in PROVIDER_ORDER or not: the evaluation can measure a model before it joins the order. */
+function configuredAll(env, c) { return ['workers-ai', 'gemini'].concat(Object.keys(COMPAT), ['claude']).filter(p => configured(env, c, p)); }
 /* Every (provider, model) pair this request may try, in order. Private requests skip providers that may keep or train on data. */
 function plan(env, c, privacy) {
   const steps = [];
@@ -832,7 +834,7 @@ function evalSummary(key, rec) {
 async function handleEval(request, env, c, cors) {
   let body = {};
   try { const t = await request.text(); body = t ? JSON.parse(t) : {}; } catch (e) { throw new Fail('bad_request'); }
-  const provider = String(body.provider || '').toLowerCase(), avail = providers(env, c);
+  const provider = String(body.provider || '').toLowerCase(), avail = configuredAll(env, c);
   if (avail.indexOf(provider) < 0) return json(400, { error: { code: 'bad_request', detail: 'provider_not_configured', providers: avail } }, cors);
   const model = String(body.model || c.models[provider][0] || '').slice(0, 120), set = body.set === 'core' ? 'core' : 'all';
   let items = EVAL_SET.items.filter(x => set === 'all' || x.core);
@@ -871,7 +873,7 @@ async function handleDiag(env, c, cors, now) {
   evals.sort((a, b) => b.score_pct - a.score_pct);
   return json(200, {
     ok: true, version: VERSION, day, requests_today: g.count | 0, outcomes_today: mergeCounts(g.day === day ? g.diag : {}, DIAG.day === day ? DIAG.c : {}),
-    requests_yesterday: gy.count | 0, outcomes_yesterday: gy.diag || {}, providers: providers(env, c), private_providers: c.privateOk,
+    requests_yesterday: gy.count | 0, outcomes_yesterday: gy.diag || {}, providers: providers(env, c), configured: configuredAll(env, c), private_providers: c.privateOk,
     models: c.models, timeouts_ms: c.t, golden_items: EVAL_SET.items.length, evals, summary_ar: evals.map(e => e.ar)
   }, cors);
 }

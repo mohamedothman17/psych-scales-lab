@@ -279,6 +279,10 @@ test('evaluation route: owner token, chunking, grading, stored scores, no secret
   assert.equal((await worker.fetch(new Request('https://x.test/v1/eval', { method: 'POST', body: '{}' }), { AI }, {})).status, 404);
   assert.equal((await call({ provider: 'workers-ai' }, { 'x-osom-eval-token': 'nope-nope-nope-nope' })).status, 401);
   assert.equal((await call({ provider: 'openrouter' })).status, 400, 'only configured providers');
+  /* A configured provider can be measured before it is put in PROVIDER_ORDER. */
+  const orEnv = Object.assign({}, env, { OPENROUTER_API_KEY: 'k' });
+  const or1 = await withFetch(async () => stream([or({ content: 'الاتساق الداخلي بين البنود.' })]), async () => (await worker.fetch(new Request('https://x.test/v1/eval', { method: 'POST', headers: { 'x-osom-eval-token': TOKEN }, body: JSON.stringify({ provider: 'openrouter', ids: ['ps-alpha'] }) }), orEnv, {})).json());
+  assert.equal(or1.provider, 'openrouter'); assert.equal(or1.model, W.DEFAULTS.OPENROUTER_MODELS.split(',')[0]); assert.equal(or1.passed, 1);
   let r = await call({ provider: 'workers-ai', ids: ['sc-mw-ar', 'cr-self-ar', 'tl-sample'], limit: 50 });
   assert.equal(r.status, 200);
   const body = await r.text(); assert.ok(!body.includes(TOKEN) && !body.includes('GEMINI-SECRET'));
@@ -291,7 +295,8 @@ test('evaluation route: owner token, chunking, grading, stored scores, no secret
   r = await call({ provider: 'workers-ai', set: 'core', offset: 0, limit: 2 });
   const k = await r.json(); assert.equal(k.next_offset, 2); assert.equal(k.scored, 2);
   const d = await (await worker.fetch(new Request('https://x.test/v1/diag', { headers: { 'x-osom-eval-token': TOKEN } }), env, {})).json();
-  assert.equal(d.evals.length, 1); assert.ok(d.summary_ar[0].includes('نجح في')); assert.ok(d.evals[0].n >= 4);
+  assert.equal(d.evals.length, 2, 'one score per provider and model'); assert.ok(d.summary_ar.every(l => l.includes('نجح في')));
+  assert.ok(d.evals.find(e => e.provider === 'workers-ai').n >= 4); assert.deepEqual(d.configured, ['workers-ai', 'gemini']);
 });
 
 test('grader: verified answers pass, the known wrong answer fails, negation is respected, global checks apply', () => {
