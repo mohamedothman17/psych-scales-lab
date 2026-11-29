@@ -1226,6 +1226,8 @@
     state: function () { return S; }, save: save, esc: esc, $: $, $$: $$, toast: toast, ic: ic, field: field, sel: sel, opts: opts,
     loadMod: loadMod, uid: uid, today: today, plural: plural, calm: calm, labs: LABS, go: function (hash) { location.hash = hash; },
     can: can, who: who, roles: ROLES, adminRoles: ADMIN_ROLES, fmtDate: fmtDate, ACCESS: ACCESS,
+    /* a section that is translated screen by screen calls arabicOnly(false) on a screen that follows the interface language */
+    arabicOnly: arabicOnly,
     /* language: t(key, vars), tn(key, n), lang() = 'ar' | 'eg' | 'en', rtl() */
     t: T, tn: TN, lang: I.lang, rtl: I.rtl, i18n: I,
     /* brand drawings and shared charts (hub/charts.js) */

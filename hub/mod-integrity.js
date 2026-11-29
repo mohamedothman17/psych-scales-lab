@@ -3,11 +3,12 @@
    innocent explanations and a suggested action. No combined score, no verdict, no AI-writing detector.
    Files are read inside the browser and never uploaded; the only outside request is OpenAlex, on request.
    Routes: #integrity, #integrity/doc, #integrity/m/<text|file|refs|stats|sim>, #integrity/auth[/diff|notes|disclose],
-   #integrity/report/<summary|module>, #integrity/bench. Logic lives in data/integrity-*.js. */
+   #integrity/report/<summary|module>, #integrity/bench, and the two screens drawn by data/integrity-ui2.js:
+   #integrity/fake[/data|/refs] («كاشف التزييف») and #integrity/orig (originality pre-check). Logic lives in data/integrity-*.js. */
 (function () {
   'use strict';
   var H = window.Hub, esc = H.esc, $ = H.$, $$ = H.$$, I = null;
-  var DEPS = ['data/integrity-core.js', 'data/integrity-text.js', 'data/integrity-docx.js', 'data/integrity-pdf.js', 'data/integrity-refs.js', 'data/integrity-stats.js', 'data/integrity-sim.js', 'data/integrity-auth.js'];
+  var DEPS = ['data/integrity-core.js', 'data/integrity-text.js', 'data/integrity-docx.js', 'data/integrity-pdf.js', 'data/integrity-refs.js', 'data/integrity-stats.js', 'data/integrity-orig.js', 'data/integrity-sim.js', 'data/integrity-auth.js', 'data/integrity-i18n.js', 'data/integrity-ui2.js'];
   var ORDER = ['text', 'file', 'refs', 'stats', 'sim'];
   var LOOK = { text: 'violet', file: 'coral', refs: 'sun', stats: 'mint', sim: 'lilac' };
   var SAY = {
@@ -34,6 +35,8 @@
   }
   var fflateP = null, pdfP = null;
   function needFflate() { if (window.fflate) return Promise.resolve(window.fflate); if (!fflateP) fflateP = script('vendor-integrity/fflate.min.js').then(function () { if (!window.fflate) { fflateP = null; throw code('noscript'); } return window.fflate; }); return fflateP; }
+  var fakeP = null;
+  function needFake() { if (I.fake) return Promise.resolve(true); if (!fakeP) fakeP = script('data/integrity-fake.js').then(function (ok) { if (!ok || !I.fake) { fakeP = null; return false; } return true; }); return fakeP; }
   function needPdf() { if (window.HubPdfjs) return Promise.resolve(window.HubPdfjs); if (!pdfP) pdfP = script('data/integrity-pdfboot.js', 'module').then(function () { if (!window.HubPdfjs) { pdfP = null; throw code('noscript'); } return window.HubPdfjs; }); return pdfP; }
   function code(c) { var e = new Error(c); e.code = c; return e; }
 
@@ -179,49 +182,52 @@
   function status(main, msg) { var s = $('#mi-status', main); if (s) { s.hidden = !msg; s.textContent = msg || ''; } }
 
   /* ================= home ================= */
+  /* The home follows the interface language (strings "ig.hm.*" in data/integrity-i18n.js); the result pages are Arabic for now. */
+  function g(k, v) { return esc(H.t('ig.' + k, v)); }
   function home(main) {
+    if (H.arabicOnly) H.arabicOnly(false);
     var has = !!ses.doc, d = ses.doc;
     var counts = {}; if (has) ORDER.forEach(function (m) { counts[m] = ses.res[m] ? ses.res[m].findings.length : 0; });
-    var cur = has ? '<section class="minteg-cur" aria-labelledby="mi-cur-h"><div class="minteg-cur-art">' + ART.file + '</div><div class="minteg-cur-body"><p class="minteg-kicker">الملف اللي بتفحصه دلوقتي</p><h2 id="mi-cur-h"><bdi>' + esc(d.name) + '</bdi></h2>' +
-      '<p class="muted small">' + kindLabel(d.kind) + ' · <span class="num">' + nf(d.words) + '</span> كلمة · <span class="num">' + d.paras.length + '</span> فقرة' + (ses.rec.at ? ' · اتفحص ' + when(ses.rec.at) : '') + '</p></div>' +
-      '<div class="minteg-cur-end"><a class="btn primary big" href="#integrity/doc" data-magnet>افتح النتايج</a><button class="btn ghost" type="button" id="mi-forget">' + H.ic('trash') + 'امسحه من الجهاز</button></div></section>' : '';
+    var cur = has ? '<section class="minteg-cur" aria-labelledby="mi-cur-h"><div class="minteg-cur-art">' + ART.file + '</div><div class="minteg-cur-body"><p class="minteg-kicker">' + g('hm.cur') + '</p><h2 id="mi-cur-h"><bdi>' + esc(d.name) + '</bdi></h2>' +
+      '<p class="muted small">' + g('hm.kind.' + (H.i18n.has('ig.hm.kind.' + d.kind) ? d.kind : 'paste')) + ' · ' + g('hm.words', { n: nf(d.words) }) + ' · ' + g('hm.paras', { n: d.paras.length }) + (ses.rec.at ? ' · ' + esc(H.t('ig.hm.at', { t: '\u0001' })).replace('\u0001', when(ses.rec.at)) : '') + '</p></div>' +
+      '<div class="minteg-cur-end"><a class="btn primary big" href="#integrity/doc" data-magnet>' + g('hm.open') + '</a><button class="btn ghost" type="button" id="mi-forget">' + H.ic('trash') + g('hm.forget') + '</button></div></section>' : '';
     main.innerHTML = shell('minteg-home',
-      '<header class="head minteg-head"><p class="minteg-eyebrow">فحص قبل التسليم</p><h1 class="mega" data-reveal="words">راجع شغلك <em>بعينك</em> قبل ما حد تاني يراجعه</h1>' +
-      '<p class="lead">فحص ذاتي لملفك إنت، قبل ما تسلّمه: حروف وتنسيق مش باينين، المراجع والاستشهادات، الأرقام الإحصائية، والتشابه مع ملفات إنت اللي بتختارها. كل نتيجة «ملاحظة تستحق المراجعة» ومعاها مكانها وسببها وتفسيرها البريء.</p></header>' +
+      '<header class="head minteg-head"><p class="minteg-eyebrow">' + g('hm.eyebrow') + '</p><h1 class="mega" data-reveal="words">' + H.t('ig.hm.h1') + '</h1>' +
+      '<p class="lead">' + g('hm.lead') + '</p></header>' +
       cur +
       '<section class="minteg-intake' + (has ? ' is-quiet' : '') + '" aria-labelledby="mi-in-h"><div class="minteg-intake-main">' +
-        '<h2 id="mi-in-h">' + (has ? 'افحص ملف تاني' : 'ابدأ بملفك') + '</h2>' +
+        '<h2 id="mi-in-h">' + g(has ? 'hm.in.again' : 'hm.in.first') + '</h2>' +
         '<input type="file" id="mi-file" class="minteg-offscreen" accept=".docx,.pdf,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document">' +
-        '<label class="minteg-drop" for="mi-file" id="mi-drop"><span class="minteg-drop-ic">' + ic('up') + '</span><span class="minteg-drop-t">افتح ملف من جهازك</span><span class="minteg-drop-h">Word ‏(.docx) أو PDF أو نص (.txt)، أو اسحبه وحطه هنا</span></label>' +
-        '<details class="minteg-paste" id="mi-paste"' + (has ? '' : '') + '><summary>' + ic('paste') + 'أو الصق النص بدل الملف</summary>' +
-          '<label for="mi-ptext">النص<span class="hint">كل سطر بيتحسب فقرة. الفحص ده مش بيشوف تنسيق، فالنص الملصوق مش بيتفحص تنسيقه.</span></label><textarea id="mi-ptext" dir="auto" rows="8"></textarea>' +
-          '<label for="mi-pname">اسم تفتكره بيه (اختياري)</label><input type="text" id="mi-pname" maxlength="80" placeholder="مثلاً: الفصل التاني، مسودة 3">' +
-          '<p class="row minteg-gap"><button class="btn' + (has ? '' : ' primary') + '" type="button" id="mi-pgo">افحص النص</button></p></details>' +
+        '<label class="minteg-drop" for="mi-file" id="mi-drop"><span class="minteg-drop-ic">' + ic('up') + '</span><span class="minteg-drop-t">' + g('hm.drop') + '</span><span class="minteg-drop-h">' + g('hm.drop.h') + '</span></label>' +
+        '<details class="minteg-paste" id="mi-paste"><summary>' + ic('paste') + g('hm.paste') + '</summary>' +
+          '<label for="mi-ptext">' + g('hm.ptext') + '<span class="hint">' + g('hm.ptext.h') + '</span></label><textarea id="mi-ptext" dir="auto" rows="8"></textarea>' +
+          '<label for="mi-pname">' + g('hm.pname') + '</label><input type="text" id="mi-pname" maxlength="80" dir="auto" placeholder="' + g('hm.pname.ph') + '">' +
+          '<p class="row minteg-gap"><button class="btn' + (has ? '' : ' primary') + '" type="button" id="mi-pgo">' + g('hm.pgo') + '</button></p></details>' +
         '<p class="minteg-status" id="mi-status" role="status" aria-live="polite" hidden></p><p class="err" id="mi-err" role="alert"></p>' +
-      '</div><aside class="minteg-promise" aria-label="إزاي بنتعامل مع ملفك"><ul>' +
-        '<li>' + ic('lock') + '<span><strong>على جهازك بس.</strong> ' + LOCAL + '</span></li>' +
-        '<li>' + ic('link') + '<span><strong>حاجة واحدة بتطلع برّه، ولما تطلبها:</strong> عناوين المراجع أو الـ DOI بتاعها بتتبعت لفهرس OpenAlex المفتوح علشان نتأكد منها. نص بحثك نفسه مش بيتبعت.</span></li>' +
-        '<li>' + ic('star') + '<span><strong>ملاحظات، مش أحكام.</strong> مفيش نسبة مجمّعة ولا لون أحمر وأخضر. كل فحص بنتيجته وطريقته وحدوده لوحده.</span></li>' +
-      '</ul></aside></section>' + note() +
-      '<section class="minteg-checks" aria-labelledby="mi-ch-h"><h2 id="mi-ch-h" class="minteg-sec">اللي بنفحصه</h2><ol class="minteg-bento" data-stagger="70">' +
+      '</div><aside class="minteg-promise" aria-label="' + g('hm.promise') + '"><ul>' +
+        '<li>' + ic('lock') + '<span><strong>' + g('hm.p1.t') + '</strong> ' + g('hm.p1') + '</span></li>' +
+        '<li>' + ic('link') + '<span><strong>' + g('hm.p2.t') + '</strong> ' + g('hm.p2') + '</span></li>' +
+        '<li>' + ic('star') + '<span><strong>' + g('hm.p3.t') + '</strong> ' + g('hm.p3') + '</span></li>' +
+      '</ul></aside></section>' + '<p class="minteg-note" role="note">' + ic('flag') + '<span>' + g('hm.note') + '</span></p>' +
+      '<section class="minteg-checks" aria-labelledby="mi-ch-h"><h2 id="mi-ch-h" class="minteg-sec">' + g('hm.checks') + '</h2><ol class="minteg-bento" data-stagger="70">' +
         ORDER.map(function (m, i) {
-          var M = I.core.MODS[m], c = has ? counts[m] : null, ran = has && ses.res[m].ran;
-          var foot = !has ? '' : m === 'sim' && !ran ? 'لسه ما قارنتش بملفات' : m === 'file' && !ran ? 'مش متاح للنص الملصوق' : c ? fcount(c) + ' تستحق المراجعة' : 'مفيش ملاحظات في الفحص ده';
+          var c = has ? counts[m] : null, ran = has && ses.res[m].ran;
+          var foot = !has ? '' : m === 'sim' && !ran ? g('hm.f.nosim') : m === 'file' && !ran ? g('hm.f.nofile') : c ? g('hm.f.n', { n: H.tn('ig.pl.note', c) }) : g('hm.f.none');
           return '<li class="minteg-ck minteg-ck-' + m + ' block ' + LOOK[m] + '">' + (has ? '<a class="minteg-ck-a" href="#integrity/m/' + m + '">' : '<div class="minteg-ck-a">') +
-            '<span class="minteg-ck-n num">0' + (i + 1) + '</span><span class="minteg-ck-art">' + ART[m] + '</span><strong class="minteg-ck-t">' + esc(M.title) + '</strong>' +
-            '<span class="minteg-ck-s">' + esc(SAY[m]) + '</span>' + (foot ? '<span class="minteg-ck-f">' + foot + '</span>' : '') + (has ? '</a>' : '</div>') + '</li>';
+            '<span class="minteg-ck-n num">0' + (i + 1) + '</span><span class="minteg-ck-art">' + ART[m] + '</span><strong class="minteg-ck-t">' + g('hm.t.' + m) + '</strong>' +
+            '<span class="minteg-ck-s">' + g('hm.s.' + m) + '</span>' + (foot ? '<span class="minteg-ck-f">' + foot + '</span>' : '') + (has ? '</a>' : '</div>') + '</li>';
         }).join('') +
-        '<li class="minteg-ck minteg-ck-auth"><a class="minteg-ck-a" href="#integrity/auth"><span class="minteg-ck-art">' + ART.auth + '</span><strong class="minteg-ck-t">سجل كتابتك والإفصاح</strong>' +
-          '<span class="minteg-ck-s">احفظ نسخ حقيقية من شغلك بتواريخها، قارن بينها كلمة بكلمة، واكتب إفصاح جاهز عن الأدوات اللي استخدمتها.</span><span class="minteg-ck-f">افتح السجل</span></a></li>' +
-      '</ol></section>' +
-      '<section class="minteg-why" aria-labelledby="mi-why-h"><h2 id="mi-why-h">ليه مفيش هنا كاشف «مكتوب بالذكاء الاصطناعي»؟</h2>' +
-        '<p>لأن الكواشف دي مش موثوقة: بتغلط في الاتجاهين، واتنشر إنها بتظلم اللي بيكتبوا بلغة مش لغتهم الأم أكتر من غيرهم، ومفيش كاشف منها اتثبتت دقته على النص العربي. رقم زي «70% ذكاء اصطناعي» ممكن يأذي باحث بريء من غير أي دليل. فبدل التخمين ده بنديك حاجتين تنفعك فعلاً: سجل لنسخ كتابتك بتواريخها الحقيقية تقدر تورّيه لمشرفك، ونص إفصاح جاهز بالعربي والإنجليزي عن الأدوات اللي استخدمتها وفي إيه.</p>' +
-        '<p class="row"><a class="btn" href="#integrity/auth">افتح سجل الكتابة</a><a class="btn ghost" href="#integrity/auth/disclose">اكتب الإفصاح</a></p></section>' +
-      '<p class="minteg-foot small muted"><a href="#integrity/bench">معمل القياس: إزاي الفحص ده بيتصرف على ملفات تجريبية معروفة الأخطاء</a></p>');
+        '<li class="minteg-ck minteg-ck-auth"><a class="minteg-ck-a" href="#integrity/auth"><span class="minteg-ck-art">' + ART.auth + '</span><strong class="minteg-ck-t">' + g('hm.auth.t') + '</strong>' +
+          '<span class="minteg-ck-s">' + g('hm.auth.s') + '</span><span class="minteg-ck-f">' + g('hm.auth.f') + '</span></a></li>' +
+      '</ol></section>' + I.ui2.homeCards() +
+      '<section class="minteg-why" aria-labelledby="mi-why-h"><h2 id="mi-why-h">' + g('hm.why.h') + '</h2>' +
+        '<p>' + g('hm.why') + '</p>' +
+        '<p class="row"><a class="btn" href="#integrity/auth">' + g('hm.why.a') + '</a><a class="btn ghost" href="#integrity/auth/disclose">' + g('hm.why.b') + '</a></p></section>' +
+      '<p class="minteg-foot small muted"><a href="#integrity/bench">' + g('hm.bench') + '</a></p>');
     bindIntake(main);
     var fg = $('#mi-forget', main);
     if (fg) fg.addEventListener('click', function () {
-      if (!confirm('تمسح الملف الحالي ونتايجه من الجهاز؟ قراراتك على الملاحظات هتتمسح كمان.')) return;
+      if (!confirm(H.t('ig.hm.forget.q'))) return;
       var k = ses.doc.key; delete D().rev[k]; delete D().items[k]; H.save();
       DB.del('docs', 'current').then(function () { ses.doc = null; ses.rec = null; ses.res = {}; H.toast('اتمسح'); home(main); });
     });
@@ -246,22 +252,22 @@
   };
   function bindIntake(main) {
     var input = $('#mi-file', main), drop = $('#mi-drop', main), err = $('#mi-err', main);
-    function fail(e) { status(main, ''); err.textContent = ERRS[e && e.code] || ERRS.pdf; }
+    function fail(e) { status(main, ''); err.textContent = H.t('ig.hm.err.' + (e && e.code && H.i18n.has('ig.hm.err.' + e.code) ? e.code : 'pdf')); }
     function take(file) {
       if (!file) return;
       err.textContent = '';
       var ext = (file.name.split('.').pop() || '').toLowerCase();
-      if (!LIMIT[ext]) { err.textContent = ERRS.type; return; }
-      if (file.size > LIMIT[ext]) { err.textContent = ERRS.size; return; }
-      status(main, 'بنقرا «' + file.name + '» على جهازك…');
+      if (!LIMIT[ext]) { err.textContent = H.t('ig.hm.err.type'); return; }
+      if (file.size > LIMIT[ext]) { err.textContent = H.t('ig.hm.err.size'); return; }
+      status(main, H.t('ig.hm.reading', { name: file.name }));
       file.arrayBuffer().then(function (buf) {
         var u8 = new Uint8Array(buf);
         if (ext === 'docx') return needFflate().then(function (ff) { return I.docx.read(u8, ff, file.name); });
-        if (ext === 'pdf') return needPdf().then(function (lib) { status(main, 'بنقرا صفحات الـ PDF…'); return I.pdf.read(lib, u8, file.name); });
+        if (ext === 'pdf') return needPdf().then(function (lib) { status(main, H.t('ig.hm.readpdf')); return I.pdf.read(lib, u8, file.name); });
         return { doc: I.core.fromText(decodeText(u8), file.name, 'txt'), findings: [], info: null, meta: {} };
       }).then(function (r) {
         if (!r.doc.paras.length) throw code('empty');
-        status(main, 'بنفحص…');
+        status(main, H.t('ig.hm.checking'));
         return finish(r);
       }).catch(fail);
     }
@@ -271,9 +277,9 @@
     drop.addEventListener('drop', function (e) { take(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
     $('#mi-pgo', main).addEventListener('click', function () {
       var t = $('#mi-ptext', main).value;
-      if (t.replace(/\s/g, '').length < 20) { err.textContent = 'الصق نص أطول شوية (جملتين على الأقل) علشان الفحص يبقى له معنى.'; $('#mi-ptext', main).focus(); return; }
+      if (t.replace(/\s/g, '').length < 20) { err.textContent = H.t('ig.hm.pshort'); $('#mi-ptext', main).focus(); return; }
       err.textContent = '';
-      finish({ doc: I.core.fromText(t, $('#mi-pname', main).value.trim() || 'نص ملصوق', 'paste'), findings: [], info: null, meta: {} });
+      finish({ doc: I.core.fromText(t, $('#mi-pname', main).value.trim() || H.t('ig.hm.pasted'), 'paste'), findings: [], info: null, meta: {} });
     });
   }
   function decodeText(u8) {
@@ -476,9 +482,11 @@
     var vb = $('#mi-verify', box); if (vb) vb.addEventListener('click', function () { verifyAll(main); });
     var sb = $('#mi-vstop', box); if (sb) sb.addEventListener('click', function () { ses.vr.stop = true; });
   }
-  function verifyAll(main) {
+  /* redraw: what to draw when the run ends (the references check by default); tick(n, of): progress while it runs */
+  function verifyAll(main, redraw, tick) {
     if (ses.vr.on) return;
-    if (navigator.onLine === false) { ses.vr.err = I.refs.ERR.net; modView(main, 'refs'); return; }
+    redraw = redraw || function () { modView(main, 'refs'); };
+    if (navigator.onLine === false) { ses.vr.err = I.refs.ERR.net; redraw(); return; }
     var refs = ses.M.refs.slice(0, 120), key = (H.data('explore') || {}).key || '';
     ses.vr = { on: true, n: 0, of: refs.length, err: '', stop: false, done: '' };
     var at = location.hash;
@@ -486,7 +494,7 @@
     var cache = { get: function (k) { return mem[k]; }, set: function (k, v) { mem[k] = v; DB.put('oa', k, v); } };
     refs.forEach(function (r) { keys = keys.concat(I.refs.cacheKeys(r)); });
     Promise.all(keys.map(function (k) { return DB.get('oa', k).then(function (v) { if (v) mem[k] = v; }); })).then(function () {
-      if (location.hash === at) modView(main, 'refs');
+      if (location.hash === at) redraw();
       var i = 0;
       function wait() { return new Promise(function (res) { setTimeout(res, 220); }); }
       function next() {
@@ -497,6 +505,7 @@
           if (v.status === 'error') { ses.vr.err = I.refs.ERR[v.err] || I.refs.ERR.net; return end(); }
           ses.V[r.i] = v; ses.vr.n = i;
           var s = $('#mi-vstat'); if (s && location.hash === at) s.textContent = 'بنتحقق: ' + i + ' من ' + refs.length;
+          if (tick && location.hash === at) tick(i, refs.length);
           next();
         });
       }
@@ -505,7 +514,7 @@
         if (!ses.vr.err) ses.vr.done = 'خلص التحقق من ' + pl(ses.vr.n, 'مرجع واحد', 'مرجعين', 'مراجع', 'مرجع') + (ses.vr.stop ? ' (وقفته قبل الآخر)' : '') + '.';
         ses.res.refs.findings = I.refs.findings(ses.doc, ses.M).concat(I.refs.verifyFindings(ses.doc, ses.M, ses.V));
         saveRec();
-        if (location.hash === at) modView(main, 'refs');
+        if (location.hash === at) redraw();
       }
       next();
     });
@@ -573,7 +582,7 @@
       (srcs ? '<ul class="minteg-srcs">' + srcs + '</ul>' : '') +
       (pr.length ? '<p class="small muted">مشاريعك: ' + pr.map(function (r) { return esc(r.name) + ' <bdi class="num" dir="ltr">' + (r.coverage * 100).toFixed(1) + '%</bdi>'; }).join('، ') + '</p>' : '') +
       ((ses.sources.length || opt.projects) ? '<p><button class="btn primary" type="button" id="mi-srun">' + (ses.sim ? 'قارن تاني' : 'قارن') + '</button></p>' : '') +
-      '<p class="minteg-cover small">' + esc(coverage('sim')) + '</p></div>' +
+      '<p class="minteg-cover small">' + esc(coverage('sim')) + '</p><p class="small"><a href="#integrity/orig">فحص الأصالة: قارن نفس الملف بملفاتك وبالأبحاث المفتوحة في OpenAlex، مع بيان التغطية</a></p></div>' +
       (qc.length ? '<details class="minteg-qc"><summary>مقتبس وموثّق <span class="num muted">(' + qc.length + ')</span></summary><p class="small muted">مقاطع متطابقة جوه علامات تنصيص وبعدها توثيق. دي الطريقة الصح للاقتباس، فمش بنعدّها ملاحظات.</p><ul>' +
         qc.map(function (x) { return '<li><blockquote dir="auto">' + esc(ses.doc.text.slice(x[1].a, x[1].b)) + '</blockquote><span class="muted small">«' + esc(x[0].name) + '»، فقرة ' + (x[1].p + 1) + '، ' + x[1].words + ' كلمة</span></li>'; }).join('') + '</ul></details>' : '') + '</section>';
     $$('[data-w]', box).forEach(function (el) { el.style.setProperty('--w', el.getAttribute('data-w') + '%'); });
@@ -782,6 +791,12 @@
     }).catch(function () { $('#mi-bench', main).textContent = 'ملف نتايج معمل القياس مش موجود أو مقدرناش نقراه.'; });
   }
 
+  /* What data/integrity-ui2.js may use: this section's session, storage, file readers and drawing helpers. */
+  function host() {
+    return { ses: ses, DB: DB, D: D, needFflate: needFflate, decodeText: decodeText, readSource: readSource, simRun: simRun, verifyAll: verifyAll, saveRec: saveRec,
+      shell: shell, crumb: crumb, ic: ic, rich: rich, vis: vis, nf: nf, download: download, copy: copy, ART: ART, errText: function (e) { return ERRS[e && e.code] || ERRS.pdf; } };
+  }
+
   /* ================= router ================= */
   H.register('integrity', function (main, a, b) {
     main.innerHTML = '<header class="head"><h1>فحص قبل التسليم</h1><p class="lead" role="status">جارٍ التحميل…</p></header>';
@@ -796,6 +811,8 @@
         else if (a === 'auth') authView(main, b);
         else if (a === 'report') reportView(main, b || 'summary');
         else if (a === 'bench') benchView(main);
+        else if (a === 'orig') I.ui2.orig(main, b, host());
+        else if (a === 'fake') { main.innerHTML = '<header class="head"><h1>' + esc(H.t('ig.fk.kicker')) + '</h1><p class="lead" role="status">' + esc(H.t('ig.loading')) + '</p></header>'; return needFake().then(function (ok) { if (location.hash !== at) return; if (ok) I.ui2.fake(main, b, host()); else main.innerHTML = '<header class="head"><h1>' + esc(H.t('ig.fk.kicker')) + '</h1><p class="lead">ملفات الفحص ما اتحمّلتش. جرّب تاني بعد شوية.</p></header>'; if (window.HubMotion && window.HubMotion.after) window.HubMotion.after(main, 'integrity'); }); }
         else home(main);
         if (window.HubMotion && window.HubMotion.after) window.HubMotion.after(main, 'integrity');
       });

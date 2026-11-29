@@ -3,13 +3,15 @@
    finds author-year citations in the text, and matches them both ways. On request it asks the open OpenAlex index
    about each reference (by DOI, else by title) with the same request shape as the literature explorer
    (hub/mod-explore.js: api.openalex.org/works, select, per-page, optional api_key), and compares title, authors,
-   year, venue and DOI, and reads is_retracted when the index returns it. Requests go one at a time, spaced out,
+   year, venue and DOI, and reads is_retracted when the index returns it. Title searches ask for pulled works too
+   (include_pulled=true): since 2026 OpenAlex leaves retracted works out of searches by default, and a retracted
+   reference must still be found. Requests go one at a time, spaced out,
    and answers are cached by the caller. Not found in OpenAlex is never treated as proof that a work does not exist. */
 (function (root) {
   'use strict';
   var I = root.HubIntegrity = root.HubIntegrity || {}, C = I.core;
   var API = 'https://api.openalex.org/works';
-  var SELECT = 'id,doi,title,display_name,publication_year,authorships,primary_location,is_retracted,type';
+  var SELECT = 'id,doi,title,display_name,publication_year,authorships,primary_location,is_retracted,is_pulled,pull_notice_works,type';
 
   /* ---------- normalising names and titles ---------- */
   function latinFold(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, ''); }
@@ -204,7 +206,13 @@
       id: /^https:\/\/openalex\.org\/W\d+$/.test(w.id || '') ? w.id : '', doi: /^https:\/\/doi\.org\/10\.\S+$/i.test(w.doi || '') ? w.doi : '',
       title: String(w.title || w.display_name || '').replace(/<[^>]+>/g, ''), year: typeof w.publication_year === 'number' ? w.publication_year : null,
       authors: Array.isArray(w.authorships) ? w.authorships.map(function (a) { return a && a.author ? String(a.author.display_name || '') : ''; }).filter(Boolean) : [],
-      venue: src ? String(src.display_name || '') : '', retracted: typeof w.is_retracted === 'boolean' ? w.is_retracted : null, type: String(w.type || '')
+      venue: src ? String(src.display_name || '') : '', retracted: typeof w.is_retracted === 'boolean' ? w.is_retracted : null, type: String(w.type || ''),
+      /* retraction, withdrawal or removal notices OpenAlex holds (Retraction Watch, Crossref, PubMed) */
+      notices: Array.isArray(w.pull_notice_works) ? w.pull_notice_works.filter(function (n) { return n && /^https:\/\/openalex\.org\/W\d+$/.test(n.id || ''); }).slice(0, 5).map(function (n) { return { id: n.id, title: String(n.display_name || ''), type: String(n.link_type || '') }; }) : [],
+      pulled: w.is_pulled === true,
+      /* journal lists the venue is on, as OpenAlex records them (allow lists only; OpenAlex keeps no deny list) */
+      doaj: src && typeof src.is_in_doaj === 'boolean' ? src.is_in_doaj : null, lists: src && Array.isArray(src.listed_in) ? src.listed_in.filter(function (x) { return typeof x === 'string'; }).slice(0, 40) : null,
+      issn: src && typeof src.issn_l === 'string' ? src.issn_l : '', srcId: src && /^https:\/\/openalex\.org\/S\d+$/.test(src.id || '') ? src.id : ''
     };
   }
   function compare(r, w, via) {
@@ -246,11 +254,11 @@
   /* Cached per request (the index answer), compared fresh each time, so two references sharing a DOI are judged on their own text. */
   async function cached(o, key, url) {
     var hit = o.cache && o.cache.get(key);
-    if (hit && hit.v === 2) return { works: hit.works, cached: true };
+    if (hit && hit.v === 3) return { works: hit.works, cached: true };
     var a = await ask(o.fetch, url, o.timeout);
     if (a.err) return { err: a.err };
     var works = a.json.results.slice(0, 5).map(work);
-    if (o.cache) o.cache.set(key, { v: 2, at: o.now || '', works: works });
+    if (o.cache) o.cache.set(key, { v: 3, at: o.now || '', works: works });
     if (o.wait) await o.wait();
     return { works: works };
   }
@@ -265,7 +273,7 @@
       if (a.works.length) res = Object.assign({ via: 'doi', work: a.works[0] }, compare(r, a.works[0], 'doi'));
     }
     if (!res && r.title) {
-      var st = searchTitle(r.title), b = await cached(o, 't:' + C.hid(st), query({ search: st, select: SELECT, 'per-page': 5 }, o.key));
+      var st = searchTitle(r.title), b = await cached(o, 't:' + C.hid(st), query({ search: st, select: SELECT, 'per-page': 5, include_pulled: 'true' }, o.key));
       if (b.err) return { status: 'error', err: b.err };
       fromCache = fromCache && b.cached;
       var best = null, bs = 0;
