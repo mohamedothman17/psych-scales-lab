@@ -297,6 +297,11 @@ test('evaluation route: owner token, chunking, grading, stored scores, no secret
   const d = await (await worker.fetch(new Request('https://x.test/v1/diag', { headers: { 'x-osom-eval-token': TOKEN } }), env, {})).json();
   assert.equal(d.evals.length, 2, 'one score per provider and model'); assert.ok(d.summary_ar.every(l => l.includes('نجح في')));
   assert.ok(d.evals.find(e => e.provider === 'workers-ai').n >= 4); assert.deepEqual(d.configured, ['workers-ai', 'gemini']);
+  /* The failed questions stay listed in /v1/diag, with the reasons, so nothing has to be copied chunk by chunk. */
+  const wd = d.evals.find(e => e.provider === 'workers-ai');
+  assert.ok(wd.failed.some(f => f.id === 'sc-mw-ar' && f.why.some(w => /^forbidden/.test(w)) && typeof f.a === 'string'), 'failed item kept with why and a short answer');
+  assert.ok(!wd.failed.some(f => f.id === 'cr-self-ar'), 'passed items are not listed');
+  assert.ok(d.failed_ar.some(l => l.includes('sc-mw-ar')) && !JSON.stringify(d).includes(TOKEN));
 });
 
 test('grader: verified answers pass, the known wrong answer fails, negation is respected, global checks apply', () => {
@@ -379,4 +384,12 @@ test('owner token must be long and is compared without leaking timing', async ()
   assert.equal(await W.tokenOk({ EVAL_TOKEN: TOKEN }, TOKEN), true);
   assert.equal(await W.tokenOk({ EVAL_TOKEN: TOKEN }, TOKEN + 'x'), false);
   assert.equal(await W.tokenOk({}, ''), false);
+});
+
+test('thinking models on Workers AI get extra room so the answer is not cut off', async () => {
+  const c = { maxTokens: 800 };
+  const req = { messages: [{ role: 'user', content: 'سؤال' }], tools: [] };
+  const a = W.toWorkersAi(req, c, 'sys', '@cf/google/gemma-4-26b-a4b-it'), b = W.toWorkersAi(req, c, 'sys', '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+  assert.ok(a.max_tokens > b.max_tokens, 'gemma-4 gets a thinking budget on top of the answer');
+  assert.equal(b.max_tokens, c.maxTokens);
 });
