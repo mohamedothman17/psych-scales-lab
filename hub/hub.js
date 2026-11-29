@@ -130,7 +130,7 @@
      'guest' = accounts are active and nobody is signed in; 'new' = signed in, registration not finished;
      otherwise the account's active role, plus its admin role if it has one. '*' = everyone.
      PROS are the professional roles (one account may hold several); WORK are those with research projects. */
-  var PROS = ['researcher', 'student', 'specialist', 'teacher'], WORK = ['researcher', 'student', 'specialist'], OPEN = ['local', 'guest', 'new'].concat(PROS);
+  var PROS = ['researcher', 'student', 'specialist', 'teacher'], WORK = ['researcher', 'student', 'specialist'], OPEN = ['local', 'new'].concat(PROS); /* owner decision 2026-11-29: with accounts on, every section needs an account */
   var ACCESS = {
     home: ['*'], account: ['*'],
     role: OPEN, labs: OPEN, theories: OPEN, decide: OPEN, explore: OPEN, assistant: OPEN,
