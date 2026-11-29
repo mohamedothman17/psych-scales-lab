@@ -5,7 +5,12 @@
   'use strict';
   var H = window.Hub, A = window.HubAccounts, esc = H.esc, $ = H.$, $$ = H.$$, ic = H.ic, R = H.roles, AR = H.adminRoles;
   var main, cache = { users: null, manifests: null };
-  var TABS = [['', 'نظرة عامة', ['owner', 'supervisor', 'support']], ['users', 'المستخدمين', ['owner', 'supervisor', 'support']], ['admins', 'المسؤولين', ['owner']], ['audit', 'سجل الاطّلاع', ['owner']], ['content', 'المحتوى', ['owner', 'content']]];
+  /* New text in this file: MSA, Egyptian (empty = MSA), English. The older labels here are still Egyptian only. */
+  function L(ar, eg, en) { var l = H.lang ? H.lang() : 'ar'; return l === 'en' ? en : l === 'eg' ? eg || ar : ar; }
+  /* Admin roles that see teachers' exams and their students. Keep it equal to examReaders() in firestore.rules:
+     to let supervisors in, make both ['owner', 'supervisor']. */
+  var EXAM_READERS = ['owner'];
+  var TABS = [['', 'نظرة عامة', ['owner', 'supervisor', 'support']], ['users', 'المستخدمين', ['owner', 'supervisor', 'support']], ['exams', L('الامتحانات', '', 'Exams'), EXAM_READERS], ['admins', 'المسؤولين', ['owner']], ['audit', 'سجل الاطّلاع', ['owner']], ['content', 'المحتوى', ['owner', 'content']]];
   var PART_NAMES = { core: 'الملف', projects: 'المشاريع البحثية', kids: 'الأطفال', 'mods-cases': 'الحالات وروايات أولياء الأمور', 'mods-kids': 'سجل أنشطة الأطفال', 'mods-explore': 'الأدبيات والفرص', 'mods-theories': 'مكتبة النظريات', 'mods-decide': 'أدوات القرار', 'mods-assistant': 'المساعد' };
   function role() { return H.who().admin; }
   function ms(t) { return t && t.toMillis ? t.toMillis() : typeof t === 'number' ? t : 0; }
@@ -24,7 +29,7 @@
     var db = A.db();
     return Promise.all([db.collection('hubUsers').get(), db.collection('hubData').get().catch(function () { return { docs: [] }; })]).then(function (r) {
       var man = {}; r[1].docs.forEach(function (d) { man[d.id] = d.data(); });
-      cache.users = r[0].docs.map(function (d) { var x = d.data(); return { uid: d.id, name: x.name || '', email: x.email || '', roles: x.roles || [], active: x.activeRole, created: ms(x.createdAt), updated: ms(x.updatedAt), consents: x.consents || {}, consentVersion: x.consentVersion || '', profile: x.profile || {}, man: man[d.id] || null }; });
+      cache.users = r[0].docs.map(function (d) { var x = d.data(); return { uid: d.id, name: x.name || '', email: x.email || '', roles: x.roles || [], active: x.activeRole, created: ms(x.createdAt), updated: ms(x.updatedAt), consents: x.consents || {}, consentVersion: x.consentVersion || '', profile: x.profile || {}, examConsent: x.examConsent && x.examConsent.v ? { v: x.examConsent.v, at: ms(x.examConsent.at) } : null, man: man[d.id] || null }; });
       return cache.users;
     });
   }
@@ -42,6 +47,7 @@
         ['باحثين', count(function (u) { return u.roles.indexOf('researcher') > -1; }), 'sun'],
         ['أخصائيين', count(function (u) { return u.roles.indexOf('specialist') > -1; }), 'coral'],
         ['طلبة', count(function (u) { return u.roles.indexOf('student') > -1; }), 'lilac'],
+        [L('معلمون ومحاضرون', 'مدرّسين ومحاضرين', 'Teachers and lecturers'), count(function (u) { return u.roles.indexOf('teacher') > -1; }), ''],
         ['حسابات بأكتر من دور', count(function (u) { return u.roles.length > 1; }), ''],
         ['اتعملت آخر 7 أيام', count(function (u) { return now - u.created < 7 * 864e5; }), ''],
         ['زامنت بيانات آخر 30 يوم', count(function (u) { return u.man && now - ms(u.man.updatedAt) < 30 * 864e5; }), '']
@@ -99,8 +105,9 @@
     }, function (e) { fail('users', 'حساب', e); });
   }
   function profileDl(u) {
-    var p = u.profile || {}, L = { level: 'المرحلة', field: 'التخصص', institution: 'المؤسسة', profession: 'التخصص المهني', workplace: 'مكان الشغل', qualified: 'إقرار التأهيل', university: 'الجامعة', year: 'السنة', relation: 'الصلة بالطفل' };
-    var rows = []; Object.keys(p).forEach(function (r) { Object.keys(p[r] || {}).forEach(function (k) { var v = p[r][k]; if (v === '' || v == null) return; rows.push('<dt>' + esc(L[k] || k) + '</dt><dd>' + (v === true ? 'موافق' : esc(v)) + '</dd>'); }); });
+    var p = u.profile || {}, N = { level: 'المرحلة', field: 'التخصص', institution: 'المؤسسة', profession: 'التخصص المهني', workplace: 'مكان الشغل', qualified: 'إقرار التأهيل', university: 'الجامعة', year: 'السنة', relation: 'الصلة بالطفل', stage: L('مكان التدريس', 'بيدرّس فين', 'Where they teach'), subject: L('المادة', '', 'Subject') };
+    var rows = []; Object.keys(p).forEach(function (r) { Object.keys(p[r] || {}).forEach(function (k) { var v = p[r][k]; if (v === '' || v == null) return; rows.push('<dt>' + esc(N[k] || k) + '</dt><dd>' + (v === true ? 'موافق' : esc(v)) + '</dd>'); }); });
+    if (u.examConsent) rows.push('<dt>' + esc(L('تأكيد إذن بيانات الطلاب', 'تأكيد إذن بيانات الطلاب', 'Students’ data permission confirmed')) + '</dt><dd>' + when(u.examConsent.at) + '</dd>');
     return rows.length ? '<h3>بيانات التسجيل</h3><dl class="madm-dl">' + rows.join('') + '</dl>' : '';
   }
   function readParts(u) { return A.gate(u.uid).then(function () { return A.db().collection('hubData').doc(u.uid).collection('parts').get(); }).then(function (s) { return A.group(s.docs); }); }
@@ -125,8 +132,8 @@
     var json = JSON.stringify(v, null, 2);
     return '<pre class="madm-json" dir="ltr">' + esc(json.length > 60000 ? json.slice(0, 60000) + '\n…' : json) + '</pre>';
   }
-  function download(name, text) {
-    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  function download(name, text, type) {
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: (type || 'application/json') + ';charset=utf-8' }));
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
     API.lastDownload = { name: name, text: text };
   }
@@ -152,13 +159,98 @@
     $('#ud-go', d).addEventListener('click', function () {
       if ($('#ud-c', d).value.trim().toLowerCase() !== u.email) { $('#ud-e', d).textContent = 'الإيميل مش مطابق.'; return; }
       var b = this; b.disabled = true; var db = A.db();
-      A.gate(u.uid).then(function () { return A.audit(u.uid, 'delete'); }).then(function () { return Promise.all([db.collection('hubData').doc(u.uid).collection('parts').get(), userLinks(u.uid)]); }).then(function (r) {
+      A.gate(u.uid).then(function () { return A.audit(u.uid, 'delete'); }).then(function () { return dropExams(u.uid); }).then(function () { return Promise.all([db.collection('hubData').doc(u.uid).collection('parts').get(), userLinks(u.uid)]); }).then(function (r) {
         var bt = db.batch(); r[0].docs.forEach(function (x) { bt.delete(x.ref); }); r[1].forEach(function (l) { bt.delete(db.collection('hubLinks').doc(l.id)); });
         bt.delete(db.collection('hubData').doc(u.uid)); bt.delete(db.collection('hubUsers').doc(u.uid)); return bt.commit();
       }).then(function () { close(); cache.users = null; H.toast('اتمسحت بيانات الحساب'); H.go('#admin/users'); }, function (e) { b.disabled = false; $('#ud-e', d).textContent = err(e); });
     });
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
     $('#ud-c', d).focus();
+  }
+
+  /* every exam of one account, with its students (after the audit record) */
+  function dropExams(uid) {
+    var col = A.db().collection('hubData').doc(uid).collection('exams');
+    return col.get().then(function (s) {
+      return Promise.all(s.docs.map(function (d) { return col.doc(d.id).collection('parts').get().then(function (ps) { var b = A.db().batch(); ps.docs.forEach(function (x) { b.delete(x.ref); }); b.delete(col.doc(d.id)); return b.commit(); }); }));
+    }, function () {});
+  }
+
+  /* ---------- the exam studio's data: teachers -> exams -> students (owner by default) ---------- */
+  function exReady(done) {
+    H.loadMod('exams', function () {
+      var X = window.HubExams;
+      if (!X || !X.ready) return done(null);
+      X.ready(function (ok) { done(ok ? X : null); });
+    });
+  }
+  function vExams() {
+    var title = L('الامتحانات', '', 'Exams');
+    loading('exams', title);
+    users().then(function (us) {
+      var list = us.filter(function (u) { return u.examConsent || u.roles.indexOf('teacher') > -1; }).sort(function (a, b) { return (b.examConsent ? b.examConsent.at : 0) - (a.examConsent ? a.examConsent.at : 0); });
+      main.innerHTML = head('exams', title, esc(L('امتحانات المعلمين والمحاضرين وبيانات طلابهم: الأسماء والأرقام والإجابات والدرجات. فتح امتحانات أي حساب، وفتح كل امتحان، وتصديره، يُسجَّل في سجل الاطّلاع باسمك. والعرض للقراءة فقط.', 'امتحانات المدرّسين والمحاضرين وبيانات طلابهم: الأسامي والأرقام والإجابات والدرجات. فتح امتحانات أي حساب، وفتح كل امتحان، وتصديره، بيتسجل في سجل الاطّلاع باسمك. والعرض للقراية بس.', 'Teachers’ and lecturers’ exams and their students’ data: names, numbers, answers and marks. Opening an account’s exams, opening each exam and exporting it are logged under your name. Read only.'))) +
+        (list.length ? '<div class="madm-tw"><table class="madm-t"><thead><tr><th>' + esc(L('الاسم', '', 'Name')) + '</th><th>' + esc(L('البريد', 'الإيميل', 'Email')) + '</th><th>' + esc(L('الأدوار', '', 'Roles')) + '</th><th>' + esc(L('أكّد إذن بيانات الطلاب', 'أكد إذن بيانات الطلاب', 'Confirmed permission for students’ data')) + '</th><th></th></tr></thead><tbody>' + list.map(function (u) {
+          return '<tr><td>' + esc(u.name) + '</td><td><bdi dir="ltr">' + esc(u.email) + '</bdi></td><td>' + u.roles.map(function (r) { return esc(R[r] || r); }).join('، ') + '</td><td>' + (u.examConsent ? when(u.examConsent.at) : esc(L('لم يؤكد: لا تُحفظ بيانات طلاب في حسابه', 'ما أكدش: مفيش بيانات طلاب في حسابه', 'Not confirmed: no students’ data is saved in this account'))) + '</td><td>' + (u.examConsent ? '<a class="btn" href="#admin/exams/' + esc(u.uid) + '">' + esc(L('افتح امتحاناته', '', 'Open their exams')) + '</a>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' : '<p>' + esc(L('لا يوجد معلمون أو محاضرون بعد.', 'لسه مفيش مدرّسين أو محاضرين.', 'No teachers or lecturers yet.')) + '</p>');
+    }, function (e) { fail('exams', title, e); });
+  }
+  function vTeacher(uid) {
+    var title = L('الامتحانات', '', 'Exams');
+    loading('exams', title);
+    users().then(function (us) {
+      var u = us.filter(function (x) { return x.uid === uid; })[0];
+      if (!u) { main.innerHTML = head('exams', title) + '<p>' + esc(L('هذا الحساب غير موجود أو حُذف.', 'الحساب ده مش موجود أو اتمسح.', 'This account does not exist or was deleted.')) + '</p>'; return; }
+      return A.gate(uid).then(function () { return A.audit(uid, 'exams'); }).then(function () { return A.exams.list(uid); }).then(function (list) {
+        list.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+        main.innerHTML = head('exams', esc(u.name || title), '<bdi dir="ltr">' + esc(u.email) + '</bdi>') + '<p class="row"><a class="btn" href="#admin/exams">' + ic('back') + esc(L('كل المعلمين', 'كل المدرّسين', 'All teachers')) + '</a></p>' +
+          '<p class="small muted">' + esc(L('فتحك لهذه القائمة سُجّل في سجل الاطّلاع.', 'فتحك للقايمة دي اتسجّل في سجل الاطّلاع.', 'Opening this list was logged.')) + '</p>' +
+          (list.length ? '<div class="madm-tw"><table class="madm-t"><thead><tr><th>' + esc(L('الامتحان', '', 'Exam')) + '</th><th>' + esc(L('المقرر', 'المادة', 'Course')) + '</th><th>' + esc(L('الأسئلة', '', 'Questions')) + '</th><th>' + esc(L('الطلاب', '', 'Students')) + '</th><th>' + esc(L('آخر تغيير', '', 'Last change')) + '</th><th></th></tr></thead><tbody>' + list.map(function (x) {
+            return '<tr><td dir="auto">' + esc(x.title || L('امتحان بلا عنوان', 'امتحان من غير عنوان', 'Untitled exam')) + '</td><td dir="auto">' + esc([x.course, x.code, x.section].filter(Boolean).join(' · ')) + '</td><td class="num">' + esc(x.items) + '</td><td class="num">' + esc(x.students) + '</td><td>' + when(x.at) + '</td><td><a class="btn" href="#admin/exams/' + esc(uid) + '/' + esc(x.id) + '">' + esc(L('افتح', '', 'Open')) + '</a></td></tr>';
+          }).join('') + '</tbody></table></div>' : '<p>' + esc(L('لا توجد امتحانات في هذا الحساب.', 'مفيش امتحانات في الحساب ده.', 'This account has no exams.')) + '</p>');
+      });
+    }).catch(function (e) { fail('exams', title, e); });
+  }
+  function vExam(uid, eid) {
+    var title = L('الامتحانات', '', 'Exams');
+    loading('exams', title);
+    Promise.all([users(), new Promise(function (res) { exReady(res); })]).then(function (r) {
+      var u = r[0].filter(function (x) { return x.uid === uid; })[0] || { name: '', email: '' }, X = r[1];
+      if (!X) throw { code: 'unavailable' };
+      return A.gate(uid).then(function () { return A.audit(uid, 'exam:' + eid); }).then(function () { return A.exams.read(uid, eid); }).then(function (d) {
+        var ex = d.exam, S = d.students, C = X.C, V = X.versions(ex), m = ex.meta || {}, tm = ex.items.reduce(function (s2, it) { return s2 + (+it.marks || 0); }, 0);
+        var by = {}; ex.items.forEach(function (it) { by[it.id] = it; });
+        var recs = (S.recs || []).map(function (rc) {
+          var sc = C.scoreRecord(rc, ex.items, V), v = V.filter(function (x) { return x.v === rc.v; })[0] || V[0], keys = C.keyRows(ex.items, v), tot = 0;
+          var ans = v.order.map(function (id, i) { var it = by[id], got = it.type === 'essay' ? rc.e && rc.e[id] : rc.a ? rc.a[i + 1] : undefined, s1 = sc.scores[id] || 0; tot += s1; return { n: i + 1, it: it, got: Array.isArray(got) ? got.join(' + ') : got == null ? '' : String(got), key: keys[i] ? String(keys[i].key == null ? '' : keys[i].key) : '', score: s1 }; });
+          return { r: rc, v: v.v, ans: ans, tot: tot };
+        });
+        var h = head('exams', '<bdi dir="auto">' + esc(m.title || m.course || L('امتحان بلا عنوان', 'امتحان من غير عنوان', 'Untitled exam')) + '</bdi>', esc(u.name) + ' · <bdi dir="ltr">' + esc(u.email) + '</bdi>') +
+          '<p class="row"><a class="btn" href="#admin/exams/' + esc(uid) + '">' + ic('back') + esc(L('امتحانات هذا الحساب', 'امتحانات الحساب ده', 'This account’s exams')) + '</a><button class="btn primary" type="button" id="ex-csv">' + ic('download') + esc(L('صدّر الطلاب والإجابات (CSV لبرنامج Excel)', 'صدّر الطلاب والإجابات (CSV لـ Excel)', 'Export students and answers (CSV for Excel)')) + '</button></p>' +
+          '<p class="small muted">' + esc(L('فتحك لهذا الامتحان سُجّل في سجل الاطّلاع، وكذلك أي تصدير. العرض للقراءة فقط.', 'فتحك للامتحان ده اتسجّل في سجل الاطّلاع، وكمان أي تصدير. العرض للقراية بس.', 'Opening this exam was logged, and so is any export. Read only.')) + '</p>' +
+          '<dl class="madm-dl madm-exmeta">' + [[L('المقرر', 'المادة', 'Course'), [m.course, m.code].filter(Boolean).join(' · ')], [L('الشعبة', '', 'Section'), m.section], [L('الفصل الدراسي', 'الترم', 'Term'), m.term], [L('الأسئلة', '', 'Questions'), ex.items.length + ' · ' + tm + ' ' + L('درجة', '', 'marks')], [L('الطلاب', '', 'Students'), String(recs.length)], [L('آخر تغيير', '', 'Last change'), '']].map(function (x, i) { return '<dt>' + esc(x[0]) + '</dt><dd>' + (i === 5 ? when(d.at) : esc(x[1] || '—')) + '</dd>'; }).join('') + '</dl>';
+        h += '<section class="card madm-exstu"><h2>' + esc(L('الطلاب وإجاباتهم', 'الطلاب وإجاباتهم', 'Students and their answers')) + '</h2>' + (recs.length ? '<div class="madm-tw"><table class="madm-t"><thead><tr><th>' + esc(L('رقم الطالب', '', 'Student number')) + '</th><th>' + esc(L('الاسم', '', 'Name')) + '</th><th>' + esc(L('النسخة', '', 'Version')) + '</th><th>' + esc(L('الدرجة', '', 'Score')) + '</th><th>%</th></tr></thead><tbody>' + recs.map(function (x) {
+          return '<tr><td class="num" dir="ltr">' + esc(x.r.no) + '</td><td dir="auto">' + esc(x.r.name || '—') + '</td><td>' + esc(x.v) + '</td><td class="num"><bdi dir="ltr">' + esc((Math.round(x.tot * 10) / 10) + ' / ' + tm) + '</bdi></td><td class="num">' + esc(tm ? Math.round(x.tot / tm * 100) + '%' : '—') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' + recs.map(function (x) {
+          return '<details class="madm-ans"><summary><bdi dir="ltr" class="num">' + esc(x.r.no) + '</bdi> ' + esc(x.r.name || '') + '</summary><div class="madm-tw"><table class="madm-t"><thead><tr><th>#</th><th>' + esc(L('النوع', '', 'Type')) + '</th><th>' + esc(L('إجابة الطالب', '', 'Student’s answer')) + '</th><th>' + esc(L('الإجابة الصحيحة', '', 'Key')) + '</th><th>' + esc(L('الدرجة', '', 'Score')) + '</th></tr></thead><tbody>' + x.ans.map(function (a) {
+            return '<tr><td class="num">' + a.n + '</td><td>' + esc(X.typeName(a.it.type)) + '</td><td dir="auto">' + esc(a.got || '—') + '</td><td dir="auto">' + esc(a.it.type === 'essay' ? '—' : a.key) + '</td><td class="num"><bdi dir="ltr">' + esc((Math.round(a.score * 100) / 100) + ' / ' + (+a.it.marks || 0)) + '</bdi></td></tr>';
+          }).join('') + '</tbody></table></div></details>';
+        }).join('') : '<p>' + esc(L('لم تُدخل إجابات طلاب في هذا الامتحان.', 'مفيش إجابات طلاب في الامتحان ده.', 'No students’ answers in this exam.')) + '</p>') + '</section>';
+        h += '<section class="madm-exan" id="ex-an" aria-label="' + esc(L('تحليل الفقرات', '', 'Item analysis')) + '"></section>';
+        main.innerHTML = h;
+        X.analysisStep($('#ex-an'), ex, { S: { recs: S.recs || [] }, readOnly: true });
+        $('#ex-csv').addEventListener('click', function () {
+          var b = this; b.disabled = true;
+          A.audit(uid, 'exam-csv:' + eid).then(function () {
+            var n = Math.max.apply(null, [0].concat(V.map(function (v) { return v.order.length; }))), head2 = ['student_no', 'name', 'version', 'score', 'out_of', 'percent'];
+            for (var i = 1; i <= n; i++) head2.push('Q' + i, 'Q' + i + '_score');
+            var rows = [head2].concat(recs.map(function (x) { var row = [x.r.no, x.r.name || '', x.v, Math.round(x.tot * 100) / 100, tm, tm ? Math.round(x.tot / tm * 1000) / 10 : '']; x.ans.forEach(function (a) { row.push(a.got, Math.round(a.score * 100) / 100); }); return row; }));
+            download('osom-exam-' + eid + '-' + H.today() + '.csv', C.csv(rows), 'text/csv');
+            b.disabled = false; H.toast(L('صُدّر الملف وسُجّل في سجل الاطّلاع', 'الملف اتصدّر واتسجّل في سجل الاطّلاع', 'Exported and logged'));
+          }, function (e) { b.disabled = false; H.toast(err(e)); });
+        });
+      });
+    }).catch(function (e) { fail('exams', title, e); });
   }
 
   /* ---------- admins (owner) ---------- */
@@ -191,7 +283,8 @@
       var list = r[0].docs.map(function (d) { var x = d.data(); return { by: x.email, target: x.target, what: x.what, at: ms(x.at) }; }).sort(function (a, b) { return b.at - a.at; });
       main.innerHTML = head('audit', 'سجل الاطّلاع', 'كل مرة مسؤول بيفتح أو يصدّر أو يمسح بيانات حساب. السجل بيتكتب بس، ومحدش يقدر يعدّله أو يمسحه، ولا حتى إنت.') +
         (list.length ? '<div class="madm-tw"><table class="madm-t"><thead><tr><th>إمتى</th><th>مين</th><th>حساب مين</th><th>عمل إيه</th></tr></thead><tbody>' + list.slice(0, 500).map(function (x) {
-          var w = x.what.indexOf('open:') === 0 ? 'فتح «' + (PART_NAMES[x.what.slice(5)] || x.what.slice(5)) + '»' : x.what.indexOf('invite:') === 0 ? 'دعوة بدور ' + (AR[x.what.slice(7)] || '') : WHAT[x.what] || x.what;
+          var w = x.what.indexOf('open:') === 0 ? 'فتح «' + (PART_NAMES[x.what.slice(5)] || x.what.slice(5)) + '»' : x.what.indexOf('invite:') === 0 ? 'دعوة بدور ' + (AR[x.what.slice(7)] || '') :
+            x.what === 'exams' ? L('فتح قائمة الامتحانات', 'فتح قايمة الامتحانات', 'Opened the list of exams') : x.what.indexOf('exam:') === 0 ? L('فتح امتحانًا بطلابه', 'فتح امتحان بطلابه', 'Opened an exam with its students') + ' (' + x.what.slice(5) + ')' : x.what.indexOf('exam-csv:') === 0 ? L('صدّر طلاب امتحان وإجاباتهم', '', 'Exported an exam’s students and answers') + ' (' + x.what.slice(9) + ')' : WHAT[x.what] || x.what;
           return '<tr><td>' + when(x.at) + '</td><td><bdi dir="ltr">' + esc(x.by) + '</bdi></td><td>' + esc(names[x.target] || x.target) + '</td><td>' + esc(w) + '</td></tr>';
         }).join('') + '</tbody></table></div>' : '<p>لسه مفيش اطّلاع على أي حساب.</p>');
     }, function (e) { fail('audit', 'سجل الاطّلاع', e); });
@@ -212,6 +305,7 @@
     if (!a) return vOverview();
     if (a === 'users') return vUsers();
     if (a === 'user') return vUser(b, c);
+    if (a === 'exams') return c ? vExam(b, c) : b ? vTeacher(b) : vExams();
     if (a === 'admins') return vAdmins();
     if (a === 'audit') return vAudit();
     if (a === 'content') return vContent();
@@ -221,7 +315,7 @@
   H.register('admin', function (m, a, b) {
     main = m; var p = (location.hash || '').slice(1).split('/');
     if (A.mode() !== 'on' || !A.db()) { A.start().then(function () { route(p[1], p[2], p[3]); }, function () { m.innerHTML = '<header class="head"><h1>لوحة الإدارة</h1><p class="lead">الحسابات لسه متفعّلتش.</p></header>'; }); return; }
-    cache.users = p[1] === 'users' || !p[1] ? null : cache.users;
+    cache.users = p[1] === 'users' || p[1] === 'exams' || !p[1] ? null : cache.users;
     route(p[1], p[2], p[3]);
   });
 })();

@@ -58,6 +58,7 @@
     'sync.idle': ['متزامن', '', 'Synced'], 'sync.ok': ['متزامن مع حسابك', '', 'Synced with your account'], 'sync.pending': ['توجد تغييرات بانتظار الرفع', 'فيه تغييرات هتترفع', 'Changes waiting to upload'],
     'sync.saving': ['جارٍ الرفع الآن', 'بيترفع دلوقتي', 'Uploading now'], 'sync.offline': ['دون اتصال: محفوظ على الجهاز', 'من غير نت: محفوظ على الجهاز', 'Offline: saved on this device'],
     'sync.error': ['تعذّر الرفع: محفوظ على الجهاز', 'مقدرناش نرفع: محفوظ على الجهاز', 'Upload failed: saved on this device'], 'sync.paused': ['بانتظار اختيارك', 'مستني اختيارك', 'Waiting for your choice'],
+    'sync.exams': ['بيانات الطلاب في صانع الامتحانات على هذا الجهاز فقط حتى تؤكد الإذن', 'بيانات الطلاب في صانع الامتحانات على الجهاز ده بس لحد ما تأكد الإذن', 'Students’ data in the exam studio stays on this device until you confirm permission'],
 
     /* footer */
     'foot.local': ['بياناتك هنا محفوظة على هذا الجهاز فقط حتى تُفعَّل الحسابات. الأنشطة والنتائج ليست تشخيصًا ولا اختبار ذكاء.', 'بياناتك هنا محفوظة على جهازك ده بس لحد ما نفعّل الحسابات. الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.', 'Your data stays on this device until accounts are switched on. Activities and results are not a diagnosis or an IQ test.'],
@@ -126,7 +127,7 @@
     'h.first.lead': ['سنمضي معك خطوة بخطوة، من السؤال إلى خطة التحليل.', 'هنمشي معاك خطوة خطوة، من السؤال لخطة التحليل.', 'We will go step by step with you, from the question to the analysis plan.'],
     'h.signup.t': ['أكمل <em>تسجيلك</em>', 'كمّل <em>تسجيلك</em>', 'Finish <em>signing up</em>'],
     'h.signup.lead': ['اختر دورك وأكمل بياناتك، وبعدها ستجد أقسامك هنا.', 'اختار دورك وكمّل بياناتك، وبعدها هتلاقي أقسامك هنا.', 'Choose your role and complete your details; your sections will then appear here.'],
-    'h.visitor.lead': ['المكتبة وأدوات القرار والأدبيات مفتوحة دون حساب. أما مشروعك وأطفالك وحالاتك فتحتاج حسابًا على مقاس دورك.', 'المكتبة وأدوات القرار والأدبيات مفتوحة من غير حساب. مشروعك وأولادك وحالاتك محتاجين حساب على مقاس دورك.', 'The library, decision tools and literature are open without an account. Your projects, children and cases need an account for your role.'],
+    'h.visitor.lead': ['المكتبة وأدوات القرار والأدبيات مفتوحة دون حساب. أما مشروعك وأطفالك وحالاتك وامتحاناتك فتحتاج حسابًا على مقاس دورك.', 'المكتبة وأدوات القرار والأدبيات مفتوحة من غير حساب. مشروعك وأولادك وحالاتك وامتحاناتك محتاجين حساب على مقاس دورك.', 'The library, decision tools and literature are open without an account. Your projects, children, cases and exams need an account for your role.'],
     'h.finish': ['أكمل التسجيل', 'كمّل التسجيل', 'Finish signing up'], 'h.join': ['أنشئ حسابك', 'اعمل حسابك', 'Create your account'], 'h.have.acc': ['لدي حساب', 'عندي حساب', 'I have an account'],
     'h.roles': ['لكل دور تسجيل وأقسام', 'كل دور ليه تسجيل وأقسام', 'Each role has its own sign-up and sections'],
     'p.latest': ['آخر مشروع عملت عليه', 'آخر مشروع اشتغلت عليه', 'Your latest project'],

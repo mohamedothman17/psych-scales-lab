@@ -657,7 +657,7 @@ html[lang="en"] .s1-title{letter-spacing:-.035em;line-height:1}
 
 /* ---------- blocked page, accounts shared pieces ---------- */
 .sync-dot{display:inline-block;flex:none;width:9px;height:9px;margin-inline-start:auto;background:var(--green-300)}
-.sync-dot.s-pending,.sync-dot.s-saving{background:var(--gold)}
+.sync-dot.s-pending,.sync-dot.s-saving,.sync-dot.s-exams{background:var(--gold)}
 .sync-dot.s-offline,.sync-dot.s-paused{background:transparent;border:2px solid var(--rail-ink-3)}
 .sync-dot.s-error{background:var(--crimson-lt)}
 .sync-dot.s-saving{animation:syncpulse 1.2s ease-in-out infinite}

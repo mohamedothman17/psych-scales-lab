@@ -8,6 +8,11 @@
 .macct-way.t-violet{background:var(--violet);color:#fff}
 .macct-way.t-sun{background:var(--sun)}
 .macct-way.t-mint{background:var(--mint)}
+.macct-way.t-coral{background:var(--coral)}
+.macct-join.n5{grid-template-columns:repeat(6,minmax(0,1fr))}
+.macct-join.n5 .macct-way:nth-child(-n+3){grid-column:span 2}
+.macct-join.n5 .macct-way:nth-child(n+4){grid-column:span 3;min-height:300px}
+.macct-way:nth-child(5){border-radius:10px 32px 10px 32px}
 .macct-way-n{font-family:var(--display);font-size:clamp(1.9rem,1.2rem + 1.6vw,2.7rem);font-weight:800;line-height:1.2}
 .macct-way-w{font-weight:600}
 .macct-way ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:.95rem}
@@ -33,7 +38,7 @@
 .macct-side{position:sticky;top:24px;display:flex;flex-direction:column;gap:10px;padding:30px 28px;border-radius:36px 36px 36px 10px;color:var(--block-ink);min-height:440px}
 .macct-side.t-night{background:linear-gradient(160deg,var(--sky-a),var(--sky-b));color:var(--sky-ink)}
 .macct-side.t-violet{background:var(--violet);color:#fff}
-.macct-side.t-sun{background:var(--sun)} .macct-side.t-mint{background:var(--mint)}
+.macct-side.t-sun{background:var(--sun)} .macct-side.t-mint{background:var(--mint)} .macct-side.t-coral{background:var(--coral)}
 .macct-side .macct-glyph{width:110px;height:110px}
 .macct-side-k{margin:0;font-weight:700;opacity:.8}
 .macct-side-t{margin:0;font-size:clamp(2.4rem,1.4rem + 3vw,4.2rem);line-height:1.15}
@@ -125,7 +130,7 @@
 .macct-act caption{text-align:start;font-weight:600;margin-bottom:6px}
 .macct-act th,.macct-act td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}
 
-@media (max-width:1240px){.macct-join{grid-template-columns:1fr 1fr}.macct-way{min-height:320px}}
+@media (max-width:1240px){.macct-join,.macct-join.n5{grid-template-columns:1fr 1fr}.macct-way,.macct-join.n5 .macct-way{min-height:320px;grid-column:auto}.macct-join.n5 .macct-way:last-child{grid-column:1 / -1;min-height:0}}
 @media (max-width:860px){
   .macct-reg,.macct-grid{grid-template-columns:1fr}
   .macct-side{position:static;min-height:0;padding:22px}
@@ -133,7 +138,7 @@
   .macct-act{display:block;overflow-x:auto}
 }
 @media (max-width:600px){
-  .macct-join{grid-template-columns:1fr;gap:12px}
+  .macct-join,.macct-join.n5{grid-template-columns:1fr;gap:12px}
   .macct-way{min-height:0;padding:20px}
   .macct-way .macct-glyph{position:absolute;inset-inline-end:14px;top:14px;width:64px;height:64px;opacity:.85}
   .macct-way-n{padding-inline-end:70px}

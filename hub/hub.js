@@ -128,21 +128,22 @@
   /* ---------- who may open what: one table for navigation, home tiles, deep links and the assistant's tools ----------
      Audiences: 'local' = accounts are not active on this copy (everything stays on this device, as before);
      'guest' = accounts are active and nobody is signed in; 'new' = signed in, registration not finished;
-     otherwise the account's active role, plus its admin role if it has one. '*' = everyone. */
-  var PROS = ['researcher', 'student', 'specialist'], OPEN = ['local', 'guest', 'new'].concat(PROS);
+     otherwise the account's active role, plus its admin role if it has one. '*' = everyone.
+     PROS are the professional roles (one account may hold several); WORK are those with research projects. */
+  var PROS = ['researcher', 'student', 'specialist', 'teacher'], WORK = ['researcher', 'student', 'specialist'], OPEN = ['local', 'guest', 'new'].concat(PROS);
   var ACCESS = {
     home: ['*'], account: ['*'],
     role: OPEN, labs: OPEN, theories: OPEN, decide: OPEN, explore: OPEN, assistant: OPEN,
     'assistant/online': ['local'].concat(PROS),
-    projects: ['local'].concat(PROS), project: ['local'].concat(PROS), profile: ['local'].concat(PROS),
+    projects: ['local'].concat(WORK), project: ['local'].concat(WORK), profile: ['local'].concat(WORK),
     family: ['local', 'parent', 'specialist'], kids: ['local', 'parent', 'specialist'], 'kids/spec': ['local', 'specialist'],
     cases: ['local', 'specialist'], 'cases/parent': ['local', 'parent', 'specialist'],
     'explore/manage': ['local', 'owner', 'content'],
     admin: ['owner', 'supervisor', 'support', 'content'],
-    integrity: ['local'].concat(PROS),
+    integrity: ['local'].concat(WORK),
     exams: ['local', 'teacher', 'researcher', 'specialist'],
     /* a section added later without its own line here: professional accounts only, until it is listed */
-    unlisted: ['local'].concat(PROS)
+    unlisted: ['local'].concat(WORK)
   };
   function who() { return window.HubAccounts ? window.HubAccounts.who() : { mode: 'off', signedIn: false, role: '', roles: [], admin: '' }; }
   function acctOn() { return who().mode === 'on'; }
@@ -360,8 +361,7 @@
     return wannous('', 'role-wn');
   }
   function roleChoices(only) {
-    /* the teacher role has no account sign-up yet, so it is offered while accounts are off (this device only) */
-    var cards = ROLE_CARDS.filter(function (c) { return (!only || only.indexOf(c[0]) > -1) && !(c[0] === 'teacher' && acctOn()); });
+    var cards = ROLE_CARDS.filter(function (c) { return !only || only.indexOf(c[0]) > -1; });
     return '<div class="choices n' + cards.length + '">' + cards.map(function (c, i) {
       var on = S.role === c[0];
       return '<button class="choice ' + c[1] + (on ? ' on' : '') + '" type="button" data-role="' + c[0] + '" data-d="' + (i * 70) + '" aria-pressed="' + on + '"><span class="choice-no num" aria-hidden="true">' + pad2(i + 1) + '</span><span class="choice-art">' + roleArt(c[0]) + '</span><span class="choice-name">' + esc(ROLES[c[0]]) + '</span><span class="choice-say">' + esc(T('role.' + c[0] + '.say')) + '</span>' + (on ? '<span class="choice-on">' + ic('check') + esc(T('role.current')) + '</span>' : '') + '</button>';
@@ -608,7 +608,7 @@
   /* A deep link outside this account's area: say why, and what to do. The address stays, so signing in returns here. */
   V.blocked = function (key) {
     var w = who(), need = ACCESS[key] || [], hold = w.roles || [], h, act = '';
-    var proNeed = PROS.filter(function (r) { return need.indexOf(r) > -1; });
+    var proNeed = need.filter(function (r) { return PROS.indexOf(r) > -1; });   /* in the table's order: the section's main role first */
     try { sessionStorage.setItem('hub-next', location.hash); } catch (e) {}
     var lead;
     if (!w.signedIn) {

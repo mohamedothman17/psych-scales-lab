@@ -294,6 +294,20 @@ body[data-route="exams"]:not(.mexams-printing){background-image:linear-gradient(
 .mexams-privacy p{margin:2px 0 0;color:var(--rail-ink-2);font-size:.92rem;line-height:1.7}
 .mexams-privacy .btn.danger{color:#FFCAD3;border-color:#FFCAD3}
 .mexams-privacy .btn.danger:disabled{opacity:.45}
+.mexams-sync{display:flex;gap:8px;align-items:center;margin:8px 0 0;font-weight:600}
+.mexams-sync .ic{width:16px;height:16px;flex:none}
+.mexams-kohl .mexams-sync{color:var(--rail-ink);margin-top:16px}
+.mexams-privacy .mexams-sync{color:var(--rail-ink)}
+.mexams-card .mexams-sync{color:var(--ink-2)}
+.mexams-sync.s-ok .ic{color:var(--green-300)} .mexams-sync.s-error .ic{color:var(--crimson-lt)}
+.mexams-card .mexams-sync.s-ok .ic{color:var(--status)} .mexams-card .mexams-sync.s-error .ic{color:var(--bad)}
+.mexams-consent{margin-bottom:18px;padding:20px 22px;border-radius:var(--r-m);background:var(--surface-2);border-inline-start:4px solid var(--gold);line-height:1.8}
+.mexams-consent h3{display:flex;gap:10px;align-items:center;margin:0 0 8px;font-size:1.15rem}
+.mexams-consent h3 .ic{width:24px;height:24px;color:var(--gold-ink);flex:none}
+.mexams-consent p{margin:6px 0;max-width:72ch}
+.mexams-consent .check{margin:12px 0 4px}
+.mexams-card .mexams-consent{margin:6px 0 0;padding:14px 16px}
+.mexams-alldel{margin-top:10px;justify-content:flex-end}
 .mexams-gradegrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
 .mexams-gradegrid .fld{margin-top:12px}
 .mexams-objprev{font-family:var(--mono);font-size:.8rem;color:var(--ink-3);margin:4px 0 0;overflow-wrap:anywhere;line-height:1.7}
