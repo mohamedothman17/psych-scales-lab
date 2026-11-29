@@ -75,21 +75,23 @@
   var lastError = '';
   function toast(m) { if (st.hooks && st.hooks.toast) st.hooks.toast(m); }
   function TS() { return st.fb.firestore.FieldValue.serverTimestamp(); }
+  /* messages follow the interface language: Egyptian original, MSA, English */
+  function L(eg, ar, en) { var l = window.HubI18n ? window.HubI18n.lang() : 'ar'; return l === 'en' ? en : l === 'eg' ? eg : ar; }
   function msg(e) {
     var c = (e && e.code) || '';
-    if (/email-already-in-use/.test(c)) return 'الإيميل ده عليه حساب قبل كده. ادخل بيه، أو استخدم «نسيت كلمة السر».';
-    if (/invalid-email/.test(c)) return 'الإيميل مكتوب غلط.';
-    if (/weak-password/.test(c)) return 'كلمة السر ضعيفة. خليها 8 حروف وأرقام على الأقل.';
-    if (/wrong-password|user-not-found|invalid-credential|invalid-login/.test(c)) return 'الإيميل أو كلمة السر مش مظبوطين.';
-    if (/too-many-requests/.test(c)) return 'محاولات كتير ورا بعض. استنى شوية وجرّب تاني.';
-    if (/network|unavailable/.test(c)) return 'النت مش متاح دلوقتي. بياناتك محفوظة على الجهاز، وهنكمّل لما يرجع.';
-    if (/popup-closed|cancelled-popup/.test(c)) return 'اتقفلت نافذة Google قبل ما تكمّل.';
-    if (/operation-not-allowed/.test(c)) return 'الطريقة دي لسه مش متفعّلة في إعدادات المنصة.';
-    if (/unauthorized-domain/.test(c)) return 'الدخول بـ Google لسه مش متفعّل على عنوان الموقع ده.';
-    if (/requires-recent-login/.test(c)) return 'علشان الأمان، اخرج وادخل تاني وبعدين كرّر الخطوة دي.';
-    if (/permission-denied/.test(c)) return 'مفيش صلاحية للعملية دي.';
-    if (/resource-exhausted/.test(c)) return 'الحد اليومي للتخزين خلص. بياناتك على الجهاز، وهنكمّل بكرة.';
-    return 'حصل خطأ' + (c ? ' (' + c + ')' : '') + '.';
+    if (/email-already-in-use/.test(c)) return L('الإيميل ده عليه حساب قبل كده. ادخل بيه، أو استخدم «نسيت كلمة السر».', 'يوجد حساب بهذا البريد. سجّل الدخول به، أو استخدم «نسيت كلمة المرور».', 'This email already has an account. Sign in with it, or use “Forgot password”.');
+    if (/invalid-email/.test(c)) return L('الإيميل مكتوب غلط.', 'البريد الإلكتروني مكتوب بشكل غير صحيح.', 'The email is not written correctly.');
+    if (/weak-password/.test(c)) return L('كلمة السر ضعيفة. خليها 8 حروف وأرقام على الأقل.', 'كلمة المرور ضعيفة. اجعلها 8 أحرف وأرقام على الأقل.', 'The password is weak. Use at least 8 characters with letters and numbers.');
+    if (/wrong-password|user-not-found|invalid-credential|invalid-login/.test(c)) return L('الإيميل أو كلمة السر مش مظبوطين.', 'البريد الإلكتروني أو كلمة المرور غير صحيحين.', 'The email or password is not correct.');
+    if (/too-many-requests/.test(c)) return L('محاولات كتير ورا بعض. استنى شوية وجرّب تاني.', 'محاولات كثيرة متتالية. انتظر قليلًا ثم حاول مرة أخرى.', 'Too many attempts in a row. Wait a little and try again.');
+    if (/network|unavailable/.test(c)) return L('النت مش متاح دلوقتي. بياناتك محفوظة على الجهاز، وهنكمّل لما يرجع.', 'لا يوجد اتصال الآن. بياناتك محفوظة على الجهاز، وسنكمل حين يعود الاتصال.', 'You are offline. Your data is saved on this device and we will continue when the connection returns.');
+    if (/popup-closed|cancelled-popup/.test(c)) return L('اتقفلت نافذة Google قبل ما تكمّل.', 'أُغلقت نافذة Google قبل أن تكمل.', 'The Google window closed before you finished.');
+    if (/operation-not-allowed/.test(c)) return L('الطريقة دي لسه مش متفعّلة في إعدادات المنصة.', 'هذه الطريقة غير مفعّلة بعد في إعدادات المنصة.', 'This sign-in method is not switched on in the platform settings yet.');
+    if (/unauthorized-domain/.test(c)) return L('الدخول بـ Google لسه مش متفعّل على عنوان الموقع ده.', 'الدخول بحساب Google غير مفعّل بعد على عنوان هذا الموقع.', 'Google sign-in is not switched on for this site address yet.');
+    if (/requires-recent-login/.test(c)) return L('علشان الأمان، اخرج وادخل تاني وبعدين كرّر الخطوة دي.', 'للأمان، اخرج ثم ادخل مرة أخرى وكرّر هذه الخطوة.', 'For security, sign out and back in, then repeat this step.');
+    if (/permission-denied/.test(c)) return L('مفيش صلاحية للعملية دي.', 'لا توجد صلاحية لهذه العملية.', 'You do not have permission for this.');
+    if (/resource-exhausted/.test(c)) return L('الحد اليومي للتخزين خلص. بياناتك على الجهاز، وهنكمّل بكرة.', 'نفد الحد اليومي للتخزين. بياناتك على الجهاز، وسنكمل غدًا.', 'The daily storage limit is used up. Your data is on this device and we will continue tomorrow.');
+    return L('حصل خطأ', 'حدث خطأ', 'Something went wrong') + (c ? ' (' + c + ')' : '') + '.';
   }
 
   /* ---------- the signed-in account ---------- */
@@ -319,7 +321,7 @@
       }
       if (!dev) { adopt(false); return; }
       var info = { cloud: Object.keys(remote).length > 0, projects: (device.projects || []).length, kids: (device.kids || []).length, parent: isParent(), parts: Object.keys(partsOf(device, false)).length };
-      ui('migrate', info, function (choice) { adopt(choice === 'merge'); toast(choice === 'merge' ? 'اتنقلت بيانات الجهاز لحسابك' : 'فتحنا بيانات حسابك. بيانات الجهاز اتحفظت جنب'); });
+      ui('migrate', info, function (choice) { adopt(choice === 'merge'); toast(choice === 'merge' ? L('اتنقلت بيانات الجهاز لحسابك', 'نُقلت بيانات الجهاز إلى حسابك', 'This device’s data was moved to your account') : L('فتحنا بيانات حسابك. بيانات الجهاز اتحفظت جنب', 'فتحنا بيانات حسابك، وحُفظت بيانات الجهاز جانبًا', 'Your account’s data is open. This device’s data was set aside')); });
     }, function (e) { st.paused = false; st.session = null; setSync(/permission/.test((e && e.code) || '') ? 'error' : 'offline', ''); });
   }
   /* The account's data leaves the device: on sign-out after a confirmed sync, or kept aside (locked) if it is not synced. */
@@ -333,7 +335,7 @@
     try { localStorage.removeItem('hub-assistant-key'); } catch (e) {}
     st.session = null; st.me = null; st.invite = null; saveMark(); setSync('idle');
   }
-  function sessionEnded(uid) { endLocal(uid, true); toast('خرجت من حسابك. ادخل تاني علشان تكمّل.'); if (st.hooks && st.hooks.refresh) st.hooks.refresh(true); }
+  function sessionEnded(uid) { endLocal(uid, true); toast(L('خرجت من حسابك. ادخل تاني علشان تكمّل.', 'خرجت من حسابك. سجّل الدخول مرة أخرى لتكمل.', 'You were signed out. Sign in again to continue.')); if (st.hooks && st.hooks.refresh) st.hooks.refresh(true); }
 
   function ui(what, info, done) {
     if (!st.hooks || !st.hooks.loadMod) return done && done('cloud');

@@ -43,11 +43,32 @@
     function goalChart(c, g) { var s = series(c, g.id); return s.all.length ? A.phaseChart(s.A, s.B, { lo: -2, hi: 2, a: 'خط قاعدي', b: 'تدخّل', label: 'تقدّم الهدف: ' + g.t }) : '<p class="muted small">لسه مفيش تقييم للهدف ده.</p>'; }
     function change(c, g) { var a = series(c, g.id).all; return a.length > 1 ? a[a.length - 1] - a[0] : null; }
 
+    /* Before and after, per goal, from the ratings typed after each session:
+       before = mean of the baseline-phase ratings (or the first rating when no baseline was recorded),
+       after = mean of the last three intervention-phase ratings. Shown only for goals with both. */
+    if (H.i18n) H.i18n.add({
+      'cs.ba.h': ['قبل التدخّل وبعده', 'قبل التدخّل وبعده', 'Before and after the intervention'],
+      'cs.ba.before': ['قبل', '', 'Before'], 'cs.ba.after': ['بعد', '', 'After'], 'cs.ba.goal': ['الهدف', '', 'Goal'],
+      'cs.ba.how': ['«قبل» متوسط تقييمات الخط القاعدي (أو أول تقييم إن لم يُسجَّل خط قاعدي)، و«بعد» متوسط آخر ثلاثة تقييمات في مرحلة التدخّل، على مقياس بلوغ الأهداف من ‎-2 إلى ‎+2. هذا وصف لتغيّر الطفل نفسه، لا إثبات لسبب التغيّر.', '«قبل» متوسط تقييمات الخط القاعدي (أو أول تقييم لو مفيش خط قاعدي)، و«بعد» متوسط آخر 3 تقييمات في التدخّل، على مقياس بلوغ الأهداف من ‎-2 لـ‎+2. ده وصف لتغيّر الطفل نفسه، مش إثبات لسببه.', '“Before” is the mean of baseline ratings (or the first rating if no baseline was recorded); “after” is the mean of the last three intervention ratings, on the goal attainment scale from −2 to +2. It describes the child’s own change and does not prove its cause.'],
+      'cs.ba.none': ['يظهر الرسم بعد تقييم هدف واحد على الأقل في الخط القاعدي ثم في التدخّل.', 'الرسم بيظهر لما يبقى فيه تقييم لهدف في الخط القاعدي وبعدين في التدخّل.', 'The chart appears once a goal has ratings in the baseline and then in the intervention.']
+    });
+    function beforeAfter(c) {
+      if (!H.charts || !(c.goals || []).length) return '';
+      var rows = c.goals.map(function (g) {
+        var s = series(c, g.id), b = s.A.length ? s.A : s.all.slice(0, 1), a = s.B.slice(-3);
+        if (!s.B.length || !b.length || (!s.A.length && s.all.length < 2)) return null;
+        var mean = function (x) { return x.reduce(function (t, v) { return t + v; }, 0) / x.length; };
+        return { label: g.t, before: mean(b), after: mean(a), nb: b.length, na: a.length };
+      }).filter(Boolean);
+      return '<section class="mcases-sec mcases-ba"><h2>' + esc(H.t('cs.ba.h')) + '</h2>' + (rows.length ? H.charts.dumbbell({ rows: rows, min: -2, max: 2, ticks: [-2, -1, 0, 1, 2], label: H.t('cs.ba.h'), beforeWord: H.t('cs.ba.before'), afterWord: H.t('cs.ba.after'), whatWord: H.t('cs.ba.goal') }) + '<p class="small muted">' + esc(H.t('cs.ba.how')) + '</p>' : '<p class="small muted">' + esc(H.t('cs.ba.none')) + '</p>') + '</section>';
+    }
+
     var form = null;
     function tab(c) {
       var S = H.state(), ss = sorted(c), up = nextUp(c), tc = techChoices(c), w = worked(c), base = '#cases/c/' + c.id, log = kidLog(c);
       var h = A.caseHead(c, 'sess') + '<header class="mcases-th"><h2>الجلسات والتقدّم</h2><p class="lead">دقيقتين بعد كل جلسة. التقدّم بيتقاس بأهداف إنت اللي بتكتب درجاتها، مقارنةً ببداية الطفل نفسه مش بغيره.</p></header>';
       h += '<section class="mcases-nextup"><h3>الجلسة الجاية</h3>' + (up.length ? '<ul>' + up.map(function (x) { return '<li class="n-' + x[0] + '">' + esc(x[1]) + '</li>'; }).join('') + '</ul>' : '<p class="muted">مفيش حاجة معلّقة. ' + (ss.length ? '' : 'عرّف هدف واحد على الأقل وسجّل أول جلسة.') + '</p>') + '</section>';
+      h += beforeAfter(c);
       /* goals */
       h += '<section class="mcases-sec"><div class="sec"><h2>الأهداف <span class="num">' + c.goals.length + '</span></h2><button class="btn" type="button" data-act="g-new">' + H.ic('plus') + 'هدف جديد</button></div>';
       if (form === 'goal') h += '<form class="card form mcases-gf" id="mcases-gf"><div class="fld">' + H.field('g-t', 'الهدف بلغة بسيطة', '', 'هيظهر لولي الأمر زي ما هو. مثال: «يقعد يكمّل واجب 10 دقايق».') + '</div><p class="small muted">اكتب وصف يتشاف لكل درجة. المستوى 0 هو اللي متوقع يوصله في آخر المدة، و-2 غالبًا مستواه دلوقتي.</p>' + GL.map(function (l) { return '<div class="fld mcases-an"><label for="g-a' + l[0] + '"><b class="num" dir="ltr">' + (l[0] > 0 ? '+' : '') + l[0] + '</b> ' + l[1] + '</label><input type="text" id="g-a' + l[0] + '" maxlength="120"></div>'; }).join('') + '<p class="small err" role="alert" id="g-err"></p><p class="row"><button class="btn primary" type="submit">احفظ الهدف</button><button class="btn" type="button" data-act="cancel">إلغاء</button></p></form>';

@@ -1,10 +1,13 @@
-/* Hub app: hash router + local store. No dependencies. All user text is escaped through esc(). */
+/* Hub app: hash router + local store. No dependencies. All user text is escaped through esc().
+   Interface text comes from i18n.js (Hub.t); project guidance texts further down are still Arabic only. */
 (function () {
   'use strict';
-  var BRAND = 'OSMO';
+  var BRAND = 'OSOM', BRAND_AR = 'أوسوم';
+  var I = window.HubI18n || { t: function (k) { return k; }, tn: function (k, n) { return String(n); }, lang: function () { return 'ar'; }, rtl: function () { return true; }, toast: function (m) { return m; }, has: function () { return false; }, add: function () {}, set: function () {} };
+  var T = I.t, TN = I.tn;
   /* The contact number is assembled only when someone taps the button, so it never appears as text or in a link. */
   var WA_PARTS = ['2', '01', '02', '788', '60', '89'];
-  function openWhatsApp() { window.open('https://wa.me/' + WA_PARTS.join('') + '?text=' + encodeURIComponent('السلام عليكم، جاي من منصة OSOM'), '_blank', 'noopener'); }
+  function openWhatsApp() { window.open('https://wa.me/' + WA_PARTS.join('') + '?text=' + encodeURIComponent(T('wa.text')), '_blank', 'noopener'); }
   var LABS = {
     scales: 'https://scales.osom.site/',
     stats: 'https://stats.osom.site/'
@@ -18,7 +21,7 @@
   function applyTheme(force) {
     var t = force || storedTheme() || (darkMq && darkMq.matches ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', t);
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'dark' ? '#0c032c' : '#eae7fe');
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', '#0A1314');
     return t;
   }
   var theme = applyTheme();
@@ -33,7 +36,7 @@
     if (!Array.isArray(d.kids)) d.kids = [];
     return d;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); if (window.HubAccounts) window.HubAccounts.changed(); return true; } catch (e) { toast('مقدرناش نحفظ على الجهاز. المساحة ممكن تكون مليانة.'); return false; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); if (window.HubAccounts) window.HubAccounts.changed(); return true; } catch (e) { toast(T('t.nosave')); return false; } }
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
@@ -41,8 +44,11 @@
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-  var toastT;
-  function toast(msg) { var t = document.getElementById('toast'); t.innerHTML = (msg === 'اتحفظ' || msg === 'اتسجّل' ? ic('check') : '') + '<span>' + esc(msg) + '</span>'; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3200); }
+  var toastT, OK_TOASTS = ['t.saved', 't.registered'];
+  function toast(msg) {
+    var t = document.getElementById('toast'), shown = I.toast(msg), ok = OK_TOASTS.some(function (k) { return T(k) === shown; });
+    t.innerHTML = (ok ? ic('check') : '') + '<span>' + esc(shown) + '</span>'; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3200);
+  }
   function today() { return new Date().toISOString().slice(0, 10); }
   function opts(list, cur) { return list.map(function (o) { var v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join(''); }
   function field(id, label, val, hint, type) {
@@ -51,49 +57,72 @@
     return '<label for="' + id + '">' + esc(label) + h + '</label><input type="' + (type || 'text') + '" id="' + id + '" data-f="' + id + '" value="' + esc(val) + '">';
   }
   function sel(id, label, list, cur, hint) {
-    return '<label for="' + id + '">' + esc(label) + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</label><select id="' + id + '" data-f="' + id + '"><option value="">اختار…</option>' + opts(list, cur) + '</select>';
+    return '<label for="' + id + '">' + esc(label) + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</label><select id="' + id + '" data-f="' + id + '"><option value="">' + esc(T('pick')) + '</option>' + opts(list, cur) + '</select>';
   }
+  /* option list whose stored values stay Arabic while the label follows the interface language */
+  function optT(list) { return list.map(function (v) { return [v, I.has('o.' + v) ? T('o.' + v) : v]; }); }
 
   function fmtDate(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return '<bdi class="num" dir="ltr">' + (m ? m[3] + '/' + m[2] + '/' + m[1] : esc(iso)) + '</bdi>'; }
   function sr(t) { return '<span class="sr">' + t + '</span>'; }
   function plural(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? n + ' ' + few : n + ' ' + many; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function f1(n) { return Math.round(n * 10) / 10; }
+  function seeded(seed) { return function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
 
-  /* ---------- icons: small inline SVG, drawn with the current text colour ---------- */
+  /* ---------- the brand: the square-Kufic «و» and the lettering, drawn from one unit ---------- */
+  var WAW = 'M0,0L4,0L4,4L-0.6,7.07L-2.4,7.07L2.2,4L0,4ZM1,1L1,3L3,3L3,1Z';
+  function waw(cls, label) { return '<svg class="waw' + (cls ? ' ' + cls : '') + '" viewBox="-2.4 0 6.4 7.07"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : ' aria-hidden="true" focusable="false"') + '><path d="' + WAW + '"/></svg>'; }
+  /* «ونّوس»: the counter-square of the «و» stepped out to play. Faience glaze, gold rim, a face. */
+  function wannous(mood, cls) {
+    var mouth = mood === 'wow' ? '<ellipse class="wn-m-fill" cx="50" cy="67" rx="6" ry="7"/>' : mood === 'calm' ? '<path class="wn-m" d="M40 67h20"/>' : '<path class="wn-m" d="M38 63q12 11 24 0"/>';
+    return '<svg class="wannous' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 104" aria-hidden="true" focusable="false"><rect class="wn-shadow" x="12" y="18" width="84" height="84" rx="22"/><rect class="wn-body" x="8" y="10" width="84" height="84" rx="22"/><rect class="wn-rim" x="8" y="10" width="84" height="84" rx="22"/>' +
+      '<g class="wn-eyes"><ellipse class="wn-eye" cx="36" cy="44" rx="9" ry="11"/><ellipse class="wn-eye" cx="64" cy="44" rx="9" ry="11"/><circle class="wn-pupil" cx="38" cy="46" r="5"/><circle class="wn-pupil" cx="66" cy="46" r="5"/></g>' + mouth +
+      '<circle class="wn-cheek" cx="24" cy="62" r="5.5"/><circle class="wn-cheek" cx="76" cy="62" r="5.5"/></svg>';
+  }
+
+  /* ---------- icons: small inline SVG on a square grid, drawn with the current text colour ---------- */
   var ICONS = {
-    home: '<path class="fill" d="M10 1.5Q11.300 8.700 18.500 10 11.300 11.300 10 18.500 8.700 11.300 1.500 10 8.700 8.700 10 1.500Z"/>',
-    projects: '<polygon points="10,1.5 11.300,6 15,3.100 13.400,7.500 18.100,7.400 14.300,10 18.100,12.600 13.400,12.500 15,16.900 11.300,14 10,18.500 8.700,14 5,16.900 6.600,12.500 1.900,12.600 5.700,10 1.900,7.400 6.600,7.500 5,3.100 8.700,6"/>',
-    steps: '<circle cx="4.5" cy="14.5" r="1.6"/><circle cx="10" cy="5.5" r="1.6"/><circle cx="15.5" cy="12" r="1.6"/><path d="m5.4 13.1 3.7-6.2M11.2 6.7l3.3 4.1"/>',
-    profile: '<circle cx="10" cy="10" r="8"/><circle cx="9.500" cy="10.700" r="5"/><circle class="fill" cx="9" cy="11.400" r="2"/>',
-    user: '<circle cx="10" cy="7" r="3"/><path d="M4 16.5c.8-2.8 3.1-4.2 6-4.2s5.2 1.4 6 4.2"/>',
-    family: '<rect x="2.500" y="10.500" width="7" height="7" rx="1.500"/><path d="M6 2.800 9.600 9H2.400z"/><circle cx="14.300" cy="7.200" r="3.200"/><path d="M11.500 17.500a3.500 3.500 0 0 1 7 0z"/>',
+    home: '<path d="M3.5 9 10 3.5 16.5 9v7.5h-13z"/><path d="M8 16.5v-4.5h4v4.5"/>',
+    projects: '<path d="M3 4h4v4H3zM8.5 4h4v4h-4zM3 12h4v4H3zM8.5 12h4v4h-4z"/><path class="fill" d="M14 4h3v4h-3z"/><path d="M14 12h3v4h-3z"/>',
+    steps: '<path d="M3 13h3.5v3.5H3zM8.25 8.25h3.5v3.5h-3.5zM13.5 3.5H17V7h-3.5z"/><path d="M6.5 13 8.25 11.75M11.75 8.25 13.5 7"/>',
+    profile: '<path d="M7 3.5h6v6H7z"/><path d="M3.5 16.5c.6-2.9 3-4.3 6.5-4.3s5.9 1.4 6.5 4.3"/>',
+    user: '<path d="M7 3.5h6v6H7z"/><path d="M3.5 16.5c.6-2.9 3-4.3 6.5-4.3s5.9 1.4 6.5 4.3"/>',
+    family: '<path d="M3 4h5v5H3zM12.5 7h4v4h-4z"/><path d="M2.5 16.5c.4-2.4 2-3.8 3-3.8s2.6 1.4 3 3.8M11 16.5c.3-1.8 1.6-2.8 3.5-2.8s3.2 1 3.5 2.8"/>',
     labs: '<path d="M8 3.5v4.6L4.2 15a1 1 0 0 0 .9 1.5h9.8a1 1 0 0 0 .9-1.5L12 8.1V3.5M7 3.5h6M6.3 12h7.4"/>',
     measure: '<path d="M3 13.5 13.5 3l3.5 3.5L6.5 17zM6 10.5 7.5 12M8.5 8l1.5 1.5M11 5.5 12.5 7"/>',
     stats: '<path d="M2.5 15.5c3 0 3.7-11 7.5-11s4.5 11 7.5 11M10 4.5v11"/>',
-    library: '<path d="M10 5.2C8.3 4 6.2 3.7 3.5 3.9v11c2.7-.2 4.8.1 6.5 1.3 1.700-1.2 3.8-1.5 6.5-1.3v-11c-2.7-.2-4.8.1-6.5 1.3zM10 5.2v11"/>',
-    games: '<rect x="3.5" y="3.5" width="5.500" height="5.5" rx="1.2"/><circle cx="13.800" cy="6.2" r="2.8"/><path d="m6.2 11.500 3 5h-6zM11.500 11.500h5v5h-5z"/>',
+    library: '<path d="M10 5.2C8.3 4 6.2 3.7 3.5 3.9v11c2.7-.2 4.8.1 6.5 1.3 1.7-1.2 3.8-1.5 6.5-1.3v-11c-2.7-.2-4.8.1-6.5 1.3zM10 5.2v11"/>',
+    games: '<path d="M4 4h12v12H4z"/><path class="fill" d="M7 7.5h2v2.5H7zM11 7.5h2v2.5h-2z"/><path d="M7.5 12.5q2.5 2 5 0"/>',
     ops: '<path d="M3.5 16.5h13M5.5 13.5v-3M10 13.5v-7M14.5 13.5V4"/>',
-    opps: '<path d="M10 2.800 11.700 8.300 17.200 10l-5.500 1.700L10 17.200 8.300 11.700 2.800 10l5.500-1.700z"/>',
-    career: '<rect x="3" y="6.500" width="14" height="9.500" rx="1.500"/><path d="M7.500 6.500V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.500M3 11h14"/>',
-    guide: '<circle cx="10" cy="10" r="6.800"/><path d="m12.800 7.200-1.500 4.100-4.100 1.500 1.500-4.100z"/>',
-    check: '<path d="m5 10.500 3.300 3.300L15 6.800"/>',
-    plus: '<path d="M10 4.500v11M4.500 10h11"/>',
-    close: '<path d="m5.500 5.500 9 9M14.500 5.500l-9 9"/>',
+    opps: '<path d="M3.5 3.5h9v9h-9z"/><path d="m12.5 12.5 4 4"/>',
+    integrity: '<path d="M4.5 3.5h8l3 3v10h-11z"/><path d="m7.5 11 2 2 3.5-4"/>',
+    cases: '<path d="M3 5.5h5l1.5 1.5H17v9.5H3z"/><path d="M3 9.5h14"/>',
+    guide: '<path d="M7.6 3.5h6v6l-6.6 4.4H4.6l6.6-4.4H7.6z"/><path d="M9.6 5.5h2v2h-2z"/>',
+    admin: '<path d="M10 2.5 16.5 5v4.8c0 3.6-2.7 6-6.5 7.2-3.8-1.2-6.5-3.6-6.5-7.2V5z"/>',
+    check: '<path d="m5 10.5 3.3 3.3L15 6.8"/>',
+    plus: '<path d="M10 4.5v11M4.5 10h11"/>',
+    close: '<path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/>',
     fwd: '<path d="m12 5-5 5 5 5"/>',
     back: '<path d="m8 5 5 5-5 5"/>',
-    sun: '<circle cx="10" cy="10" r="3.200"/><path d="M10 2.800v1.700M10 15.500v1.700M2.800 10h1.700M15.500 10h1.700M4.900 4.900l1.200 1.200M13.900 13.900l1.200 1.200M4.900 15.100l1.200-1.200M13.900 6.100l1.200-1.200"/>',
-    moon: '<path d="M16 11.600A6.300 6.300 0 0 1 8.400 4a6.300 6.300 0 1 0 7.600 7.600z"/>',
-    more: '<circle cx="4.500" cy="10" r="1.100"/><circle cx="10" cy="10" r="1.100"/><circle cx="15.500" cy="10" r="1.100"/>',
-    print: '<path d="M6 7V3.500h8V7M6 14H4.500a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H14M6 11.500h8v5H6z"/>',
-    download: '<path d="M10 3.500v9M6.500 9.200l3.500 3.500 3.500-3.500M4 16h12"/>',
-    trash: '<path d="M4 6h12M8 6V4.200h4V6M5.500 6l.7 10h7.600l.7-10M8.500 9v4.500M11.500 9v4.500"/>',
-    clock: '<circle cx="10" cy="10" r="6.500"/><path d="M10 6.500V10l2.300 1.500"/>'
+    sun: '<path d="M7.5 7.5h5v5h-5z"/><path d="M10 2.8v1.7M10 15.5v1.7M2.8 10h1.7M15.5 10h1.7M4.9 4.9l1.2 1.2M13.9 13.9l1.2 1.2M4.9 15.1l1.2-1.2M13.9 6.1l1.2-1.2"/>',
+    moon: '<path d="M16 11.6A6.3 6.3 0 0 1 8.4 4a6.3 6.3 0 1 0 7.6 7.6z"/>',
+    more: '<path class="fill" d="M3.5 9h2v2h-2zM9 9h2v2H9zM14.5 9h2v2h-2z"/>',
+    print: '<path d="M6 7V3.5h8V7M6 14H4.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H14M6 11.5h8v5H6z"/>',
+    download: '<path d="M10 3.5v9M6.5 9.2l3.5 3.5 3.5-3.5M4 16h12"/>',
+    trash: '<path d="M4 6h12M8 6V4.2h4V6M5.5 6l.7 10h7.6l.7-10M8.5 9v4.5M11.5 9v4.5"/>',
+    clock: '<circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.3 1.5"/>',
+    lang: '<path d="M3.5 4.5h7M7 3v1.5M5 4.5c.6 3 2.4 5.3 5 6.5M9 4.5c-.7 3-2.6 5.6-5.5 7"/><path d="m10.5 16.5 3-7 3 7M11.5 14.3h4"/>'
   };
-  ICONS.theories = ICONS.library; ICONS.kids = ICONS.games; ICONS.decide = ICONS.ops; ICONS.explore = ICONS.opps; ICONS.assistant = ICONS.guide;
-  function ic(name, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 20 20" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>'; }
+  ICONS.theories = ICONS.library; ICONS.kids = ICONS.games; ICONS.decide = ICONS.ops; ICONS.explore = ICONS.opps; ICONS.assistant = ICONS.guide; ICONS.account = ICONS.user;
+  function ic(name, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + (name === 'fwd' || name === 'back' ? ' flip' : '') + '" viewBox="0 0 20 20" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>'; }
 
   /* ---------- roles & nav ---------- */
-  var ROLES = { researcher: 'باحث', specialist: 'أخصائي', parent: 'ولي أمر', student: 'طالب' };
-  var ADMIN_ROLES = { owner: 'صاحب المنصة', supervisor: 'مشرف', support: 'دعم فني', content: 'محرر محتوى' };
+  var ROLES = {}, ADMIN_ROLES = {};
+  function roleNames() {
+    ['researcher', 'specialist', 'parent', 'student'].forEach(function (r) { ROLES[r] = T('role.' + r); });
+    ['owner', 'supervisor', 'support', 'content'].forEach(function (r) { ADMIN_ROLES[r] = T('role.' + r); });
+  }
+  roleNames();
 
   /* ---------- who may open what: one table for navigation, home tiles, deep links and the assistant's tools ----------
      Audiences: 'local' = accounts are not active on this copy (everything stays on this device, as before);
@@ -136,27 +165,25 @@
     var a = audiences(); for (var i = 0; i < a.length; i++) if (list.indexOf(a[i]) > -1) return true;
     return false;
   }
-  var NAV = [
-    ['home', 'الرئيسية', null, 'الرئيسية'],
-    ['projects', 'مشاريعي البحثية', ['researcher', 'student', 'specialist'], 'مشاريعي'],
-    ['profile', 'ملفي', ['researcher', 'student', 'specialist'], 'ملفي'],
-    ['family', 'أولادي', ['parent', 'specialist'], 'أولادي'],
-    ['labs', 'المعامل', null, 'المعامل']
-  ];
+  /* [route, roles that see it (null = all)]. Titles come from the language table at draw time. */
+  var NAV = [['home', null], ['projects', ['researcher', 'student', 'specialist']], ['profile', ['researcher', 'student', 'specialist']], ['family', ['parent', 'specialist']], ['labs', null]];
   /* Sections that live in their own files (hub/mod-<name>.js + .css) and load on first visit.
-     A section file calls Hub.register(name, function (main, a, b) { ... }). Flip `ready` once the file ships. */
+     A section file calls Hub.register(name, function (main, a, b) { ... }). Flip `ready` once the file ships.
+     `i18n: true` marks a section whose own text follows the interface language; the others stay Arabic for now. */
   var MODS = {
-    theories: { title: 'مكتبة النظريات', short: 'النظريات', say: 'كل نظرية بأدلتها ونقدها وأنشطتها', roles: null, ready: true },
-    kids: { title: 'ألعاب وأنشطة الأطفال', short: 'الألعاب', say: 'ذاكرة، انتباه، استدلال، مرونة، إبداع', roles: ['parent', 'specialist'], ready: true },
-    decide: { title: 'بحوث العمليات والقرار', short: 'القرار', say: 'توزيع العينة، الميزانية مقابل القوة، مقارنة البدائل', roles: ['researcher', 'student', 'specialist'], ready: true },
-    explore: { title: 'مستكشف الأدبيات والفرص', short: 'الأدبيات', say: 'أبحاث بروابطها، وفرص متراجعة بتاريخها', roles: ['researcher', 'student', 'specialist'], ready: true },
-    integrity: { title: 'فحص قبل التسليم', short: 'الفحص', say: 'راجع ملفك ومراجعك وأرقامك قبل ما تسلّم', roles: ['researcher', 'student', 'specialist'], ready: true },
-    cases: { title: 'محاكي الأخصائي', short: 'الحالات', say: 'احكي الحالة، وخد فروض وخطة تتأكد بيها', roles: ['specialist'], ready: true },
-    assistant: { title: 'المساعد الذكي', short: 'المساعد', say: 'اسأله عن بحثك، أو خلّيه يشتغل معاك خطوة خطوة', roles: null, ready: true },
-    account: { title: 'حسابي', short: 'حسابي', say: '', roles: null, ready: true, hidden: true },
-    admin: { title: 'لوحة الإدارة', short: 'الإدارة', say: '', roles: null, ready: true, hidden: true }
+    theories: { roles: null, ready: true },
+    kids: { roles: ['parent', 'specialist'], ready: true },
+    decide: { roles: ['researcher', 'student', 'specialist'], ready: true },
+    explore: { roles: ['researcher', 'student', 'specialist'], ready: true },
+    integrity: { roles: ['researcher', 'student', 'specialist'], ready: true },
+    cases: { roles: ['specialist'], ready: true },
+    assistant: { roles: null, ready: true },
+    account: { roles: null, ready: true, hidden: true, i18n: true },
+    admin: { roles: null, ready: true, hidden: true }
   };
-  Object.keys(MODS).forEach(function (k) { if (MODS[k].ready && !MODS[k].hidden) NAV.splice(NAV.length - 1, 0, [k, MODS[k].title, MODS[k].roles, MODS[k].short]); });
+  function navTitle(k, short) { var s = 'n.' + k + (short ? '.s' : ''); return T(I.has(s) ? s : 'n.' + k); }
+  function modSay(k) { return T('n.' + k + '.d'); }
+  Object.keys(MODS).forEach(function (k) { if (MODS[k].ready && !MODS[k].hidden) NAV.splice(NAV.length - 1, 0, [k, MODS[k].roles]); });
   var MOD_VIEWS = {}, MOD_LOADING = {};
   function loadMod(name, done) {
     if (MOD_VIEWS[name]) return done(true);
@@ -167,30 +194,38 @@
     var sc = document.createElement('script'); sc.src = 'mod-' + name + '.js'; sc.onload = function () { end(true); }; sc.onerror = function () { end(false); };
     document.head.appendChild(sc);
   }
+  /* A section whose text is still Arabic only keeps Arabic direction inside the English interface. */
+  function arabicOnly(on) {
+    if (on && !I.rtl()) { main.setAttribute('lang', 'ar'); main.setAttribute('dir', 'rtl'); main.classList.add('ar-only'); }
+    else { main.removeAttribute('lang'); main.removeAttribute('dir'); main.classList.remove('ar-only'); }
+  }
+  function arNote() { return I.rtl() ? '' : '<p class="ar-note" lang="en" dir="ltr">' + esc(T('arabic.only')) + '</p>'; }
   function modView(name, a, b) {
     var m = MODS[name];
-    main.innerHTML = '<header class="head"><h1>' + esc(m.title) + '</h1><p class="lead" role="status">جارٍ التحميل…</p></header>';
+    arabicOnly(!m.i18n);
+    main.innerHTML = '<header class="head"><h1>' + esc(navTitle(name)) + '</h1><p class="lead" role="status">' + esc(T('mod.loading')) + '</p></header>';
     loadMod(name, function (ok) {
       if ((location.hash || '').slice(1).split('/')[0] !== name) return;
-      if (ok) { MOD_VIEWS[name](main, a, b); stage(name); }
-      else main.innerHTML = '<header class="head"><h1>' + esc(m.title) + '</h1><p class="lead">القسم ده لسه بنجهّزه، أو النت قطع. جرّب تاني بعد شوية.</p><p><a class="btn" href="#home">رجوع للرئيسية</a></p></header>';
+      if (ok) { MOD_VIEWS[name](main, a, b); if (!m.i18n) main.insertAdjacentHTML('afterbegin', arNote()); stage(name); }
+      else main.innerHTML = '<header class="head"><h1>' + esc(navTitle(name)) + '</h1><p class="lead">' + esc(T('mod.fail')) + '</p><p><a class="btn" href="#home">' + esc(T('back.home')) + '</a></p></header>';
     });
   }
   var TAB_MAX = 5;
   function drawNav(route) {
     var on = acctOn(), w = who();
-    var items = on ? NAV.filter(function (n) { return can(n[0]); }) : NAV.filter(function (n) { return !n[2] || !S.role || n[2].indexOf(S.role) > -1; });
-    if (on && w.admin) items = items.concat([['admin', MODS.admin.title, null, MODS.admin.short]]);
+    var items = on ? NAV.filter(function (n) { return can(n[0]); }) : NAV.filter(function (n) { return !n[1] || !S.role || n[1].indexOf(S.role) > -1; });
+    if (on && w.admin) items = items.concat([['admin', null]]);
     function link(n, short) {
       var badge = !short && n[0] === 'projects' && S.projects.length ? '<span class="count num">' + S.projects.length + '</span>' : '';
-      return '<a href="#' + n[0] + '"' + (route === n[0] ? ' aria-current="page"' : '') + '>' + ic(n[0]) + '<span>' + (short ? n[3] : n[1]) + '</span>' + badge + '</a>';
+      return '<a href="#' + n[0] + '"' + (route === n[0] ? ' aria-current="page"' : '') + '>' + ic(n[0]) + '<span>' + esc(navTitle(n[0], short)) + '</span>' + badge + '</a>';
     }
-    document.getElementById('brandName').textContent = BRAND;
-    document.getElementById('nav').innerHTML = items.map(function (n) { return link(n, false); }).join('');
-    var tabs = document.getElementById('tabs'), shown = items, rest = [];
+    var nav = document.getElementById('nav'), tabs = document.getElementById('tabs');
+    nav.innerHTML = items.map(function (n) { return link(n, false); }).join('');
+    nav.setAttribute('aria-label', T('nav.label')); tabs.setAttribute('aria-label', T('nav.label'));
+    var shown = items, rest = [];
     if (items.length > TAB_MAX) { shown = items.slice(0, TAB_MAX - 1); rest = items.slice(TAB_MAX - 1); }
     tabs.innerHTML = shown.map(function (n) { return link(n, true); }).join('') + (rest.length ?
-      '<button type="button" id="moreBtn" aria-expanded="false" aria-controls="morePop"' + (rest.some(function (n) { return n[0] === route; }) ? ' class="on"' : '') + '>' + ic('more') + '<span>المزيد</span></button>' +
+      '<button type="button" id="moreBtn" aria-expanded="false" aria-controls="morePop"' + (rest.some(function (n) { return n[0] === route; }) ? ' class="on"' : '') + '>' + ic('more') + '<span>' + esc(T('nav.more')) + '</span></button>' +
       '<div class="more-pop" id="morePop" hidden>' + rest.map(function (n) { return link(n, false); }).join('') + '</div>' : '');
     tabs.className = 'tabs n' + (shown.length + (rest.length ? 1 : 0));
     var mb = document.getElementById('moreBtn');
@@ -198,25 +233,48 @@
     drawAcct();
     var fab = $('.assist-fab'); if (fab) fab.hidden = !can('assistant');
     var fn = document.getElementById('footNote');
-    if (fn) fn.textContent = on && w.signedIn ? 'بياناتك محفوظة في حسابك وعلى الجهاز ده. إدارة المنصة تقدر تطّلع عليها للإشراف والدعم. الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.' : on ? 'من غير حساب، اللي بتعمله في المكتبة والأدوات بيتحفظ على الجهاز ده بس. الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.' : 'بياناتك هنا محفوظة على جهازك ده بس لحد ما نفعّل الحسابات. الأنشطة والنتايج مش تشخيص ولا اختبار ذكاء.';
-    document.getElementById('skipBtn').hidden = !(route === 'home' && !S.role && !introSeen());
-    drawTheme();
+    if (fn) fn.textContent = T(on && w.signedIn ? 'foot.signed' : on ? 'foot.guest' : 'foot.local');
+    var sk = document.getElementById('skipBtn'); sk.hidden = !(route === 'home' && !S.role && !introSeen()); sk.textContent = T('intro.skip');
+    drawTheme(); drawLang(); drawChrome();
   }
-  /* The account chip: role and sync state when signed in, «ادخل» for guests, the role picker in device-only mode. */
-  var SYNC_SAY = { idle: 'متزامن', ok: 'متزامن مع حسابك', pending: 'فيه تغييرات هتترفع', saving: 'بيترفع دلوقتي', offline: 'من غير نت: محفوظ على الجهاز', error: 'مقدرناش نرفع: محفوظ على الجهاز', paused: 'مستني اختيارك' };
+  /* Static shell text that lives in index.html. */
+  function drawChrome() {
+    var b = document.getElementById('brandLink'); if (b) b.setAttribute('aria-label', T('brand.home'));
+    var s = $('.skip'); if (s) s.textContent = T('skip');
+    var l1 = document.getElementById('footScales'), l2 = document.getElementById('footStats'), wl = $('.foot .wa-link span');
+    if (l1) l1.textContent = T('foot.scales'); if (l2) l2.textContent = T('foot.stats'); if (wl) wl.textContent = T('wa.link');
+    var fm = document.getElementById('footMade'); if (fm) fm.textContent = T('foot.made');
+    var wa = $('.wa-fab'); if (wa) { wa.setAttribute('aria-label', T('wa.fab')); wa.title = T('wa.fab'); }
+    var af = $('.assist-fab'); if (af) { af.setAttribute('aria-label', T('assist.open')); var sp = $('span', af); if (sp) sp.textContent = T('assist.fab'); }
+  }
+  /* The account chip: role and sync state when signed in, sign-in for guests, the role picker in device-only mode. */
   function drawAcct() {
     var b = document.getElementById('roleBtn'), w = who();
-    if (w.mode !== 'on') { b.innerHTML = ic('user') + '<span>' + (S.role ? 'أنا: ' + ROLES[S.role] : 'اختار دورك') + '</span>'; b.removeAttribute('aria-label'); b.title = ''; return; }
-    if (!w.signedIn) { b.innerHTML = ic('user') + '<span>ادخل</span>'; b.setAttribute('aria-label', 'ادخل أو اعمل حساب'); b.title = ''; return; }
-    var sy = window.HubAccounts.sync(), k = sy.online ? sy.state : 'offline', say = SYNC_SAY[k] || '';
-    b.innerHTML = ic('user') + '<span>' + (w.incomplete ? 'كمّل تسجيلك' : (w.role ? ROLES[w.role] : 'حسابي')) + '</span><i class="sync-dot s-' + k + '" aria-hidden="true"></i>';
-    b.setAttribute('aria-label', 'حسابي' + (w.role ? '، ' + ROLES[w.role] : '') + '. ' + say); b.title = say;
+    if (w.mode !== 'on') { b.innerHTML = ic('user') + '<span>' + esc(S.role ? T('chip.me', { r: ROLES[S.role] }) : T('chip.choose')) + '</span>'; b.removeAttribute('aria-label'); b.title = ''; return; }
+    if (!w.signedIn) { b.innerHTML = ic('user') + '<span>' + esc(T('chip.signin')) + '</span>'; b.setAttribute('aria-label', T('chip.signin.long')); b.title = ''; return; }
+    var sy = window.HubAccounts.sync(), k = sy.online ? sy.state : 'offline', say = I.has('sync.' + k) ? T('sync.' + k) : '';
+    b.innerHTML = ic('user') + '<span>' + esc(w.incomplete ? T('chip.finish') : (w.role ? ROLES[w.role] : T('chip.account'))) + '</span><i class="sync-dot s-' + k + '" aria-hidden="true"></i>';
+    b.setAttribute('aria-label', T('chip.account') + (w.role ? '، ' + ROLES[w.role] : '') + '. ' + say); b.title = say;
   }
   function drawTheme() {
-    var b = document.getElementById('themeBtn'), toDark = theme !== 'dark', label = toDark ? 'الوضع الداكن' : 'الوضع الفاتح';
-    b.innerHTML = ic(toDark ? 'moon' : 'sun') + '<span>' + label + '</span>';
-    b.setAttribute('aria-label', 'بدّل إلى ' + label);
+    var b = document.getElementById('themeBtn'), toDark = theme !== 'dark', label = T(toDark ? 'theme.dark' : 'theme.light');
+    b.innerHTML = ic(toDark ? 'moon' : 'sun') + '<span>' + esc(label) + '</span>';
+    b.setAttribute('aria-label', T('theme.to', { m: label }));
   }
+  /* Language: a three-way switch. On wide screens it sits open in the rail; on phones it folds behind one button. */
+  function drawLang() {
+    var box = document.getElementById('lang'); if (!box) return;
+    var cur = I.lang();
+    box.innerHTML = '<button type="button" class="chip lang-btn" id="langBtn" aria-expanded="false" aria-controls="langPop" aria-label="' + esc(T('lang.label') + ': ' + T('lang.' + cur)) + '">' + ic('lang') + '<span>' + esc(T('lang.' + cur + '.s')) + '</span></button>' +
+      '<div class="lang-pop" id="langPop" role="group" aria-label="' + esc(T('lang.label')) + '">' + I.langs.map(function (l) {
+        return '<button type="button" data-lang="' + l + '" aria-pressed="' + (l === cur) + '" lang="' + (l === 'en' ? 'en' : l === 'eg' ? 'ar-EG' : 'ar') + '"><span>' + esc(T('lang.' + l + '.s')) + '</span><span class="sr">' + esc(T('lang.' + l)) + '</span></button>';
+      }).join('') + '</div>';
+    var btn = document.getElementById('langBtn'), pop = document.getElementById('langPop');
+    btn.addEventListener('click', function () { var open = !box.classList.contains('open'); box.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); });
+    $$('[data-lang]', pop).forEach(function (b) { b.addEventListener('click', function () { box.classList.remove('open'); if (I.set(b.getAttribute('data-lang'))) { roleNames(); route(); var nb = document.getElementById('langBtn'); if (nb) nb.focus(); } }); });
+  }
+  document.addEventListener('click', function (e) { var box = document.getElementById('lang'); if (box && box.classList.contains('open') && !box.contains(e.target)) { box.classList.remove('open'); var b = document.getElementById('langBtn'); if (b) b.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; var box = document.getElementById('lang'); if (box && box.classList.contains('open')) { box.classList.remove('open'); var b = document.getElementById('langBtn'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); } } });
   function calm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   document.getElementById('roleBtn').addEventListener('click', function () {
     if (acctOn()) { location.hash = '#account'; return; }
@@ -239,133 +297,67 @@
     vt.finished.then(done, done); vt.updateCallbackDone.catch(function () {});
   });
 
-  /* ---------- drawings: star chart, girih rosette, growth rings ---------- */
-  function f1(n) { return Math.round(n * 10) / 10; }
-  function seeded(seed) { return function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-
-  /* Ten steps as a constellation. Lit = step complete; the first incomplete step carries the halo. */
-  function starChart(p, mobile) {
-    var W = mobile ? 340 : 760, H = mobile ? 236 : 300, i, h;
-    var ys = mobile ? [44, 28, 54, 30, 50, 150, 176, 146, 172, 152] : [150, 92, 176, 118, 66, 158, 204, 132, 188, 108];
-    var pts = STEPS.map(function (s, k) { return [f1(mobile ? (k < 5 ? 298 - 64 * k : 42 + 64 * (k - 5)) : W - 62 - k * (W - 124) / 9), ys[k]]; });
-    var done = STEPS.map(function (s) { return p ? stepDone(p, s[0]) : false; });
-    var nx = done.indexOf(false), n = done.filter(Boolean).length;
-    var label = p ? 'خريطة أجزاء المشروع: ' + n + ' من ' + STEPS.length + ' مكتملة' + (nx > -1 ? '، والجزء الجاي ' + STEPS[nx][1] : '') : 'خريطة أجزاء المشروع العشرة. لسه مفيش جزء مكتمل.';
-    h = '<svg class="chart ' + (mobile ? 'chart-m' : 'chart-d') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(label) + '">';
-    var cy = H * 4.1, rays = '';
-    for (i = 0; i < 5; i++) rays += 'M' + W / 2 + ' ' + cy + 'L' + f1(W * (0.04 + i * 0.23)) + ' 0';
-    h += '<g class="sky-grid"><circle cx="' + W / 2 + '" cy="' + cy + '" r="' + f1(H * 3.3) + '"/><circle cx="' + W / 2 + '" cy="' + cy + '" r="' + f1(H * 3.55) + '"/><circle cx="' + W / 2 + '" cy="' + cy + '" r="' + f1(H * 3.8) + '"/><path d="' + rays + '"/></g>';
-    var r = seeded(mobile ? 7 : 11), dots = '';
-    for (i = 0; i < (mobile ? 30 : 60); i++) dots += '<circle class="tw' + (i % 4) + '" cx="' + f1(r() * W) + '" cy="' + f1(r() * H) + '" r="' + (r() < 0.2 ? 1.1 : 0.6) + '" opacity="' + f1(0.25 + r() * 0.5) + '"/>';
-    h += '<g class="sky-field">' + dots + '</g>';
-    for (i = 0; i < pts.length - 1; i++) {
-      h += '<path class="lk ' + (done[i] && done[i + 1] ? 'link-done" pathLength="1' : (done[i] && i + 1 === nx) ? 'link-next' : 'link-todo') + '" data-d="' + (520 + i * 110) + '" d="M' + pts[i][0] + ' ' + pts[i][1] + 'L' + pts[i + 1][0] + ' ' + pts[i + 1][1] + '"/>';
-    }
-    var lit = '', run = 0;
-    for (i = 0; i < pts.length; i++) { if (done[i] && (i === 0 || done[i - 1])) { lit += (run ? 'L' : 'M') + pts[i][0] + ' ' + pts[i][1]; run++; } else if (i > 0 && !done[i]) break; }
-    if (run > 1) h += '<path class="comet" pathLength="100" d="' + lit + '"/>';
-    function wrap(k, body, state) {
-      if (!p) return body;
-      var tx = pts[k][0], ty = pts[k][1] - (mobile ? 30 : 40), tw = state.length * 7.5 + 22;
-      return '<a class="sta" href="#project/' + p.id + '/' + STEPS[k][0] + '" aria-label="' + esc(STEPS[k][1] + ': ' + state) + '">' + body +
-        '<g class="tip" aria-hidden="true"><rect x="' + f1(tx - tw / 2) + '" y="' + (ty - 15) + '" width="' + f1(tw) + '" height="22" rx="11"/><text x="' + tx + '" y="' + ty + '">' + state + '</text></g></a>';
-    }
-    STEPS.forEach(function (s, k) {
-      var x = pts[k][0], y = pts[k][1], isNext = k === nx;
-      var up = mobile ? k === 4 : (k === 0 || ys[k - 1] > y) && (k === 9 || ys[k + 1] > y) && k > 0;
-      function lab(dy) { return '<text class="t" x="' + x + '" y="' + (up ? y - dy + 12 : y + dy) + '">' + esc(s[1]) + '</text>'; }
-      var num = mobile ? '' : '<text class="n" x="' + x + '" y="' + (up ? y + (isNext ? 58 : 30) : y - (isNext ? 50 : 22)) + '">' + pad2(k + 1) + '</text>';
-      if (isNext) {
-        var a = mobile ? [38, 26, 18, 11, 18, 44] : [58, 40, 27, 16, 26, 62];
-        h += wrap(k, '<g class="st next" data-d="' + (460 + k * 110) + '"><circle cx="' + x + '" cy="' + y + '" r="' + a[0] + '" fill="url(#glow)"/><circle class="halo h3" cx="' + x + '" cy="' + y + '" r="' + a[1] + '"/><circle class="halo h2" cx="' + x + '" cy="' + y + '" r="' + a[2] + '"/><circle class="halo h1" cx="' + x + '" cy="' + y + '" r="' + a[3] + '"/>' +
-          '<use href="#star4" x="' + (x - a[4] / 2) + '" y="' + (y - a[4] / 2) + '" width="' + a[4] + '" height="' + a[4] + '"/>' + num + lab(a[5]) + '</g>', 'الخطوة الجاية');
-      } else if (done[k]) {
-        var z = mobile ? 15 : 19;
-        h += wrap(k, '<g class="st done" data-d="' + (460 + k * 110) + '"><circle cx="' + x + '" cy="' + y + '" r="' + z + '" fill="url(#glowS)"/><use href="#star4" x="' + (x - z / 2) + '" y="' + (y - z / 2) + '" width="' + z + '" height="' + z + '"/>' + num + lab(mobile ? 27 : 31) + '</g>', 'مكتمل');
-      } else {
-        h += wrap(k, '<g class="st todo" data-d="' + (460 + k * 110) + '"><circle class="hit" cx="' + x + '" cy="' + y + '" r="16"/><circle cx="' + x + '" cy="' + y + '" r="' + (mobile ? 3.6 : 4.5) + '"/>' + num + lab(mobile ? 24 : 28) + '</g>', 'ناقص');
-      }
+  /* ---------- drawings ---------- */
+  function stepName(k) { return T('s.' + k); }
+  /* Progress as the Kufic unit: ten squares in two rows of five, read in the page's direction.
+     Done = faience, the first open part = gold ("you are here"), the rest = outlines. */
+  function cellmark(p, cls) {
+    var done = STEPS.map(function (s) { return p ? stepDone(p, s[0]) : false; }), nx = done.indexOf(false), n = done.filter(Boolean).length, R = I.rtl(), h = '';
+    done.forEach(function (d, i) {
+      var col = i % 5, row = Math.floor(i / 5), x = R ? 4 * 11 - col * 11 : col * 11;
+      h += '<rect class="cm ' + (d ? 'done' : i === nx ? 'here' : 'todo') + '" x="' + (x + 0.75) + '" y="' + (row * 11 + 0.75) + '" width="8.5" height="8.5"/>' + (i === nx ? '<rect class="cm-dot" x="' + (x + 3.5) + '" y="' + (row * 11 + 3.5) + '" width="3" height="3"/>' : '');
     });
-    return h + '</svg>';
+    return '<svg class="cellmark' + (cls ? ' ' + cls : '') + '" viewBox="0 0 54 21" role="img" aria-label="' + esc(T('p.count', { n: n, t: STEPS.length })) + '">' + h + '</svg>';
   }
-
-  /* Ten-fold girih rosette: one petal per step, filled when the step is complete; the next step is the accent petal. */
-  function rosette(p, big) {
-    var R = 100, r1 = 44, r0 = 25, u2 = 73, rad = Math.PI / 180, u1 = r1 * Math.cos(18 * rad), w = r1 * Math.sin(18 * rad), i, a, b;
-    function loc(ang, u, v) { var c = Math.cos(ang * rad), s = Math.sin(ang * rad); return f1(u * c - v * s) + ',' + f1(u * s + v * c); }
-    function ax(k) { return -90 - 36 * k; }
-    var done = STEPS.map(function (s) { return p ? stepDone(p, s[0]) : false; });
-    var nx = p ? done.indexOf(false) : -1, n = done.filter(Boolean).length, frame = [], star = [];
-    for (i = 0; i < 10; i++) { frame.push(loc(ax(i), R, 0)); star.push(loc(ax(i), r0, 0)); star.push(loc(ax(i) - 18, r1, 0)); }
-    var h = '<svg class="ros' + (big ? ' big' : '') + '" viewBox="-104 -104 208 208" role="img" aria-label="' + n + ' من ' + STEPS.length + ' أجزاء مكتملة"><polygon class="g-frame" points="' + frame.join(' ') + '"/>';
-    for (i = 0; i < 10; i++) {
-      a = ax(i); b = ax(i + 1);
-      h += '<polygon class="g-gap' + (done[i] && done[(i + 1) % 10] ? ' on' : '') + '" data-d="' + (700 + i * 70) + '" points="' + [loc(a - 18, r1, 0), loc(a, u2, -w), loc(a, R, 0), loc(b, R, 0), loc(b, u2, w)].join(' ') + '"/>';
-    }
-    for (i = 0; i < 10; i++) {
-      a = ax(i);
-      var cls = done[i] ? 'done' : i === nx ? 'next' : 'todo';
-      h += '<polygon class="g-petal ' + cls + '" data-d="' + (300 + i * 70) + '" points="' + [loc(a, r0, 0), loc(a, u1, w), loc(a, u2, w), loc(a, R, 0), loc(a, u2, -w), loc(a, u1, -w)].join(' ') + '"/>';
-      if (big) { var t = loc(a, 61, 0).split(','); h += '<text class="g-num ' + cls + '" x="' + t[0] + '" y="' + f1(+t[1] + 4.5) + '">' + (i + 1) + '</text>'; }
-    }
-    h += '<polygon class="g-star" points="' + star.join(' ') + '"/><text class="g-big" data-count="' + n + '" x="0" y="' + (big ? 6 : 10) + '">' + n + '</text>' + (big ? '<text class="g-of" x="0" y="18">من ' + STEPS.length + '</text>' : '');
-    return h + '</svg>';
+  /* The ten parts as labelled cells with "you are here", linked to each part. */
+  function stageCells(p, compact) {
+    if (!window.HubCharts) return '';
+    var n = p ? progress(p) : 0;
+    return window.HubCharts.cells({
+      items: STEPS.map(function (s) { return { label: stepName(s[0]), done: p ? stepDone(p, s[0]) : false, href: p ? '#project/' + p.id + '/' + s[0] : '' }; }),
+      label: T('p.count', { n: n, t: STEPS.length }), doneWord: T('pj.done'), hereWord: T('p.here'), todoWord: T('pj.todo'), compact: compact
+    });
   }
-
-  /* Growth rings: 1 to 3 rings for a self-reported level, drawn off-centre like a cut trunk. */
+  /* What happened when: the project's start, each part's completion date (recorded from now on), the last edit. */
+  function projectTimeline(p) {
+    if (!window.HubCharts) return '';
+    var ev = [];
+    if (p.created) ev.push({ d: p.created, label: T('p.started'), kind: 'start' });
+    STEPS.forEach(function (s) { var at = (p.at || {})[s[0]]; if (at && stepDone(p, s[0])) ev.push({ d: at, label: stepName(s[0]), kind: 'done' }); });
+    if (p.updated && p.updated !== p.created) ev.push({ d: p.updated, label: T('p.updated'), kind: 'here' });
+    if (ev.length < 2) return '';
+    return '<div class="proj-time"><h3 class="mini-h">' + esc(T('p.timeline')) + '</h3>' + window.HubCharts.timeline({ events: ev, label: T('p.timeline'), what: T('pj.parts') }) + '</div>';
+  }
+  /* Growth rings for self-rated levels: 1 to 3 rings, off-centre like a cut trunk. */
   var LEVELS = { 'مبتدئ': 1, 'متوسط': 2, 'متقدم': 3 };
   function rings(level, cls) {
     var h = '<svg class="rings' + (cls ? ' ' + cls : '') + '" viewBox="0 0 120 120" aria-hidden="true" focusable="false">';
-    for (var k = 3; k >= 1; k--) h += '<circle class="rg r' + k + (k <= level ? ' on' : '') + '" data-d="' + (700 + k * 160) + '" cx="' + (60 - (3 - k) * 3) + '" cy="' + (60 + (3 - k) * 4) + '" r="' + (k * 18 - 2) + '"/>';
+    for (var k = 3; k >= 1; k--) h += '<circle class="rg r' + k + (k <= level ? ' on' : '') + '" data-d="' + (500 + k * 140) + '" cx="' + (60 - (3 - k) * 3) + '" cy="' + (60 + (3 - k) * 4) + '" r="' + (k * 18 - 2) + '"/>';
     return h + '</svg>';
   }
-  /* Girih geometry at scale k around 0,0: frame, ten petals, the gaps between them, the central star. */
-  function girih(k) {
-    var R = 100 * k, r1 = 44 * k, r0 = 25 * k, u2 = 73 * k, rad = Math.PI / 180, u1 = r1 * Math.cos(18 * rad), w = r1 * Math.sin(18 * rad), o = { frame: [], star: [], gaps: [], petals: [], tips: [] }, i, a, b;
-    function loc(ang, u, v) { var c = Math.cos(ang * rad), s = Math.sin(ang * rad); return f1(u * c - v * s) + ',' + f1(u * s + v * c); }
-    for (i = 0; i < 10; i++) {
-      a = -90 - 36 * i; b = a - 36;
-      o.frame.push(loc(a, R, 0)); o.star.push(loc(a, r0, 0)); o.star.push(loc(a - 18, r1, 0));
-      o.gaps.push([loc(a - 18, r1, 0), loc(a, u2, -w), loc(a, R, 0), loc(b, R, 0), loc(b, u2, w)].join(' '));
-      o.petals.push([loc(a, r0, 0), loc(a, u1, w), loc(a, u2, w), loc(a, R, 0), loc(a, u2, -w), loc(a, u1, -w)].join(' '));
-      o.tips.push(loc(a, R, 0));
-    }
+  /* The item characteristic curve: used only where something is measured (the welcome's five questions, the scales lab). */
+  function icc(w, h, pts) {
+    var R = I.rtl(), d = '', i, o = { path: '', pts: [] };
+    function X(u) { return f1(R ? w - 8 - u * (w - 16) : 8 + u * (w - 16)); }
+    function Y(u) { var s = 1 / (1 + Math.exp(-9 * (u - 0.5))); return f1(h - 10 - s * (h - 24)); }
+    for (i = 0; i <= 48; i++) { var u = i / 48; d += (i ? 'L' : 'M') + X(u) + ' ' + Y(u); }
+    o.path = d; (pts || []).forEach(function (u) { o.pts.push([+X(u), +Y(u)]); });
     return o;
-  }
-  /* A quiet ground of interlocking rosettes, used as texture behind colour blocks. */
-  function tessellation(cls) {
-    var W = 640, H = 420, D = 200 * Math.cos(18 * Math.PI / 180), e2 = [D * Math.cos(72 * Math.PI / 180), -D * Math.sin(72 * Math.PI / 180)], g = girih(1), d = '', i, j;
-    function add(pts, x, y) { d += 'M' + pts.map(function (p) { var q = p.split(','); return f1(+q[0] + x) + ' ' + f1(+q[1] + y); }).join('L') + 'Z'; }
-    for (i = -3; i <= 5; i++) for (j = -3; j <= 5; j++) {
-      var x = i * D + j * e2[0], y = 60 + j * e2[1];
-      if (x < -110 || x > W + 110 || y < -110 || y > H + 110) continue;
-      add(g.star, x, y); add(g.frame, x, y); g.petals.forEach(function (p) { add(p.split(' '), x, y); });
-    }
-    return '<svg class="tess' + (cls ? ' ' + cls : '') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>';
-  }
-  var TOYS = '<svg class="toys" viewBox="0 0 200 220" aria-hidden="true" focusable="false"><g class="toy t1"><rect class="toy-w" x="20" y="14" width="40" height="40" rx="10" transform="rotate(-14 40 34)"/></g><g class="toy t2"><path class="toy-b" d="M112 206a44 44 0 0 1 88 0z"/></g><g class="toy t3"><circle class="toy-d" cx="150" cy="118" r="30"/><circle class="toy-e" cx="150" cy="118" r="12"/></g><g class="toy t4"><rect class="toy-a" x="28" y="128" width="78" height="78" rx="14"/><g class="toy-eyes"><circle class="toy-w" cx="54" cy="158" r="5"/><circle class="toy-w" cx="82" cy="158" r="5"/></g><path class="toy-smile" d="M54 176c8 9 20 9 28 0"/></g><g class="toy t5"><path class="toy-c" d="M34 128 70 62l36 66z"/></g></svg>';
-  /* The three motifs as large glyphs: stars (discover), rosette (connect), rings (grow). */
-  function motif(name) {
-    if (name === 'star') return '<svg class="motif" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false"><path class="mo-line" d="M-38-20 2 6 34-30M2 6-14 40"/><use href="#star4" x="-52" y="-34" width="28" height="28"/><use href="#star4" x="-17" y="-13" width="38" height="38"/><use href="#star4" x="24" y="-40" width="20" height="20"/><use href="#star4" x="-23" y="31" width="18" height="18"/></svg>';
-    if (name === 'rosette') { var g = girih(0.5); return '<svg class="motif" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false"><polygon class="mo-frame" points="' + g.frame.join(' ') + '"/>' + g.petals.map(function (p, i) { return '<polygon class="mo-petal' + (i % 2 ? ' alt' : '') + '" points="' + p + '"/>'; }).join('') + '<polygon class="mo-core" points="' + g.star.join(' ') + '"/></svg>'; }
-    if (name === 'rings') return '<svg class="motif" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="mo-r r3" cx="60" cy="60" r="52"/><circle class="mo-r r2" cx="57" cy="64" r="35"/><circle class="mo-r r1" cx="54" cy="68" r="17"/></svg>';
-    return TOYS;
   }
 
   /* ---------- views ---------- */
   var V = {};
-
-  var ROLE_CARDS = [
-    ['researcher', 'باحث', 'ماجستير أو دكتوراه أو باحث مستقل. عاوز تمشي بمشروعك من السؤال للتحليل.', 'night', 'star'],
-    ['student', 'طالب', 'بتدرس علم نفس وعاوز تتعلم القياس والإحصاء وتجرّب مشروع صغير.', 'violet', 'rosette'],
-    ['specialist', 'أخصائي', 'بتتابع حالات أو أطفال، وعاوز أنشطة وخطط متابعة مبنية على أساس علمي.', 'sun', 'rings'],
-    ['parent', 'ولي أمر', 'عاوز أنشطة تنمّي قدرات ابنك أو بنتك (من أولى لسادسة ابتدائي) وتتابع تقدّمه.', 'mint', 'toys']
-  ];
+  var ROLE_CARDS = [['researcher', 'r-lab'], ['student', 'r-grid'], ['specialist', 'r-care'], ['parent', 'r-play']];
+  function roleArt(k) {
+    if (k === 'researcher') { var c = icc(120, 64, [0.18, 0.5, 0.82]); return '<svg class="role-art" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><path class="ra-base" d="M8 54h104"/><path class="ra-curve" d="' + c.path + '"/>' + c.pts.map(function (q) { return '<rect class="ra-pt" x="' + (q[0] - 4) + '" y="' + (q[1] - 4) + '" width="8" height="8"/>'; }).join('') + '</svg>'; }
+    if (k === 'student') { var g = ''; for (var i = 0; i < 10; i++) g += '<rect class="ra-cell' + (i < 4 ? ' on' : i === 4 ? ' here' : '') + '" x="' + (110 - (i % 5) * 22 - 18) + '" y="' + (Math.floor(i / 5) * 22 + 10) + '" width="18" height="18"/>'; return '<svg class="role-art" viewBox="0 0 120 64" aria-hidden="true" focusable="false">' + g + '</svg>'; }
+    if (k === 'specialist') return '<svg class="role-art" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><path class="ra-base" d="M8 54h104"/><path class="ra-line" d="M112 46 90 40 68 42 46 30 24 22 8 14"/>' + [[112, 46], [90, 40], [68, 42], [46, 30], [24, 22], [8, 14]].map(function (q, i) { return '<rect class="ra-pt' + (i < 2 ? ' base' : '') + '" x="' + (q[0] - 4) + '" y="' + (q[1] - 4) + '" width="8" height="8"/>'; }).join('') + '</svg>';
+    return wannous('', 'role-wn');
+  }
   function roleChoices(only) {
     return '<div class="choices">' + ROLE_CARDS.filter(function (c) { return !only || only.indexOf(c[0]) > -1; }).map(function (c, i) {
       var on = S.role === c[0];
-      return '<button class="choice c-' + c[3] + (on ? ' on' : '') + '" type="button" data-role="' + c[0] + '" data-d="' + (i * 80) + '" aria-pressed="' + on + '"><span class="choice-art">' + motif(c[4]) + '</span><span class="choice-name">' + c[1] + '</span><span class="choice-say">' + c[2] + '</span>' + (on ? '<span class="choice-on">' + ic('check') + 'اختيارك الحالي</span>' : '') + '</button>';
+      return '<button class="choice ' + c[1] + (on ? ' on' : '') + '" type="button" data-role="' + c[0] + '" data-d="' + (i * 70) + '" aria-pressed="' + on + '"><span class="choice-no num" aria-hidden="true">' + pad2(i + 1) + '</span><span class="choice-art">' + roleArt(c[0]) + '</span><span class="choice-name">' + esc(ROLES[c[0]]) + '</span><span class="choice-say">' + esc(T('role.' + c[0] + '.say')) + '</span>' + (on ? '<span class="choice-on">' + ic('check') + esc(T('role.current')) + '</span>' : '') + '</button>';
     }).join('') + '</div>';
   }
   function bindRoles() {
@@ -391,11 +383,11 @@
     var w = who();
     if (w.mode === 'on' && w.signedIn && !w.incomplete) {
       var add = w.roles.indexOf('parent') > -1 ? [] : PROS.filter(function (r) { return w.roles.indexOf(r) < 0; });
-      main.innerHTML = '<header class="head"><h1 class="mega" data-reveal="words">بدّل دورك</h1><p class="lead">الأدوار اللي في حسابك بس. كل دور بيفتح الأقسام بتاعته.</p></header>' + roleChoices(w.roles) +
-        (add.length ? '<p class="row role-add">' + add.map(function (r) { return '<a class="btn" href="#account/add/' + r + '">' + ic('plus') + 'ضيف دور ' + ROLES[r] + '</a>'; }).join('') + '</p>' : '');
+      main.innerHTML = '<header class="head"><h1 class="mega">' + esc(T('role.switch.h')) + '</h1><p class="lead">' + esc(T('role.switch.lead')) + '</p></header>' + roleChoices(w.roles) +
+        (add.length ? '<p class="row role-add">' + add.map(function (r) { return '<a class="btn" href="#account/add/' + r + '">' + ic('plus') + esc(T('role.add', { r: ROLES[r] })) + '</a>'; }).join('') + '</p>' : '');
       bindRoles(); return;
     }
-    main.innerHTML = '<header class="head"><h1 class="mega" data-reveal="words">إنت مين؟</h1><p class="lead">' + (w.mode === 'on' ? 'لكل دور تسجيل خاص بيه، وكل حساب بيشوف الأقسام بتاعته بس.' : 'اختيارك بيحدد الأقسام اللي تظهر لك. تقدر تغيّره في أي وقت.') + '</p></header>' + roleChoices();
+    main.innerHTML = '<header class="head"><h1 class="mega">' + esc(T('role.h')) + '</h1><p class="lead">' + esc(T(w.mode === 'on' ? 'role.lead.acct' : 'role.lead.local')) + '</p></header>' + roleChoices();
     bindRoles();
   };
 
@@ -405,29 +397,35 @@
     return S.projects.slice().sort(function (a, b) { var x = String(a.updated || ''), y = String(b.updated || ''); return x < y ? 1 : x > y ? -1 : 0; })[0];
   }
   function newProject() {
-    var p = { id: uid(), title: '', design: '', paired: '', d: {}, vars: [], created: today(), updated: today() };
+    var p = { id: uid(), title: '', design: '', paired: '', d: {}, vars: [], at: {}, created: today(), updated: today() };
     S.projects.unshift(p); save(); location.hash = '#project/' + p.id;
   }
   function stepHint(k) {
+    if (k === 'variables') return I.lang() === 'en' ? 'Add at least one independent and one dependent variable.' : I.lang() === 'eg' ? 'اكتب متغير مستقل ومتغير تابع على الأقل.' : 'اكتب متغيرًا مستقلًا ومتغيرًا تابعًا على الأقل.';
+    if (k === 'design') return I.lang() === 'en' ? 'Set the research design, and whether groups are independent or related.' : I.lang() === 'eg' ? 'حدد تصميم البحث، والمجموعات مستقلة ولا مرتبطة.' : 'حدّد تصميم البحث، وهل المجموعات مستقلة أم مرتبطة.';
+    var f = TEXT[k][0][0]; return T('f.' + f) + ': ' + T('f.' + f + '.h');
+  }
+  /* Arabic hint used inside drafted text (the drafts themselves are Arabic). */
+  function stepHintAr(k) {
     if (k === 'variables') return 'اكتب متغير مستقل ومتغير تابع على الأقل.';
     if (k === 'design') return 'حدد تصميم البحث، والمجموعات مستقلة ولا مرتبطة.';
     return TEXT[k][0][1] + ': ' + TEXT[k][0][2];
   }
-  function skyTile(p) {
-    var h = '<section class="tile sky" aria-labelledby="sky-t" data-d="0" data-glow><div class="sky-ring" aria-hidden="true"></div><div class="sky-ros">' + rosette(p, false) + '</div><div class="sky-in">';
-    if (p) {
-      var n = progress(p), nx = null;
-      STEPS.some(function (s) { if (!stepDone(p, s[0])) { nx = s; return true; } return false; });
-      h += '<div class="sky-head"><p class="sky-kicker">آخر مشروع اشتغلت عليه · ' + fmtDate(p.updated) + '</p><h2 id="sky-t">' + esc(p.title || 'مشروع من غير عنوان') + '</h2><p class="sky-count num"><span data-count="' + n + '">' + n + '</span> من ' + STEPS.length + ' أجزاء مكتملة</p></div>' +
-        starChart(p, false) + starChart(p, true) +
-        '<div class="sky-foot"><p class="sky-next">' + (nx ? '<span class="sky-label">الخطوة الجاية</span><strong>' + nx[1] + '</strong><span class="sky-hint">' + esc(stepHint(nx[0])) + '</span>' : '<span class="sky-label">اكتملت</span><span class="sky-hint">كل الأجزاء العشرة مكتوبة. راجعها مع مشرفك واطبع نسخة.</span>') + '</p>' +
-        '<div class="row"><a class="btn onsky" href="#project/' + p.id + '">افتح المشروع</a>' + (nx ? '<a class="btn primary mag" href="#project/' + p.id + '/' + nx[0] + '">كمّل: ' + nx[1] + '</a>' : '') + '</div></div>';
-    } else {
-      h += '<div class="sky-head"><h2 id="sky-t">مشروعك البحثي بيبدأ من سؤال</h2><p class="sky-lead">عشر محطات من السؤال لحد ملاحظات المشرف. كل جزء تكمّله بينوّر نجمة، والمرشد بيقولك إيه الناقص.</p></div>' +
-        starChart(null, false) + starChart(null, true) +
-        '<div class="sky-foot"><p class="sky-next"><span class="sky-hint">لسه مفيش مشاريع على الجهاز ده.</span></p><div class="row"><button class="btn primary mag" type="button" id="homeNew">ابدأ أول مشروع</button></div></div>';
-    }
-    return h + '</div></section>';
+  function nextOf(p) { var nx = null; STEPS.some(function (s) { if (!stepDone(p, s[0])) { nx = s; return true; } return false; }); return nx; }
+  function projTile(p) {
+    if (!p) return '<section class="tile proj empty" aria-labelledby="proj-t" data-d="0"><div class="proj-in"><h2 id="proj-t" class="proj-title">' + esc(T('p.none.t')) + '</h2><p class="proj-lead">' + esc(T('p.none.lead')) + '</p>' + stageCells(null) +
+      '<p class="proj-foot"><span class="muted">' + esc(T('p.none.hint')) + '</span><button class="btn primary big" type="button" id="homeNew">' + esc(T('p.start')) + '</button></p></div></section>';
+    var n = progress(p);
+    return '<section class="tile proj" aria-labelledby="proj-t" data-d="0"><div class="proj-in"><p class="kicker">' + esc(T('p.latest')) + ' — ' + fmtDate(p.updated) + '</p><h2 id="proj-t" class="proj-title">' + esc(p.title || T('p.untitled')) + '</h2>' +
+      '<p class="proj-count"><span class="num big-n" data-count="' + n + '">' + n + '</span><span>' + esc(T('p.countof', { t: STEPS.length })) + '</span></p>' + stageCells(p) + projectTimeline(p) +
+      '<p class="proj-foot"><a class="btn" href="#project/' + p.id + '">' + esc(T('p.open')) + '</a></p></div></section>';
+  }
+  function nextTile(p) {
+    var nx = p ? nextOf(p) : null, i = nx ? STEPS.indexOf(nx) : -1;
+    if (!p) return '';
+    return '<section class="tile nextstep" data-d="80">' + waw('ns-waw') + '<p class="ns-k"><span>' + esc(T(nx ? 'p.next' : 'p.complete')) + '</span>' + (nx ? '<span class="num">' + pad2(i + 1) + '/' + STEPS.length + '</span>' : '') + '</p>' +
+      (nx ? '<p class="ns-name">' + esc(stepName(nx[0])) + '</p><p class="ns-hint">' + esc(stepHint(nx[0])) + '</p><p class="ns-act"><a class="btn primary big mag" href="#project/' + p.id + '/' + nx[0] + '">' + esc(T('p.continue', { s: stepName(nx[0]) })) + ic('fwd') + '</a></p>'
+        : '<p class="ns-hint">' + esc(T('p.complete.hint')) + '</p><p class="ns-act"><a class="btn primary big" href="#project/' + p.id + '">' + esc(T('p.open')) + '</a></p>') + '</section>';
   }
   /* A small schematic of the comparison the guide is recommending. Illustrative shape only, not data. */
   function schema(p) {
@@ -436,10 +434,10 @@
     if (!d || !x) return '';
     var h = '<svg class="schema" viewBox="0 0 220 84" aria-hidden="true" focusable="false">', r = seeded(5), i, k, y;
     if (d.level === 'nominal') {
-      for (i = 0; i < 2; i++) for (k = 0; k < 2; k++) h += '<rect class="sc-cell c' + ((i + k) % 2) + '" x="' + (68 + k * 44) + '" y="' + (6 + i * 37) + '" width="40" height="33" rx="6"/>';
+      for (i = 0; i < 2; i++) for (k = 0; k < 2; k++) h += '<rect class="sc-cell c' + ((i + k) % 2) + '" x="' + (68 + k * 44) + '" y="' + (6 + i * 37) + '" width="40" height="33"/>';
     } else if (x.level === 'scale') {
       h += '<path class="sc-line" d="M24 70 196 14"/>';
-      for (i = 0; i < 12; i++) { var cx = 30 + i * 14.5; h += '<circle class="sc-dot" cx="' + f1(cx) + '" cy="' + f1(68 - (cx - 24) * 0.325 + (r() - 0.5) * 22) + '" r="3.6"/>'; }
+      for (i = 0; i < 12; i++) { var cx = 30 + i * 14.5; h += '<rect class="sc-dot" x="' + f1(cx - 3.2) + '" y="' + f1(68 - (cx - 24) * 0.325 + (r() - 0.5) * 22 - 3.2) + '" width="6.4" height="6.4"/>'; }
     } else {
       var g = Math.min(Math.max(parseInt(x.groups, 10) || 2, 2), 4), col = function (j) { return f1(220 - (j + 0.5) * 220 / g); };
       if (p.paired === 'rel') {
@@ -447,99 +445,101 @@
           var ysub = [], pth = '';
           for (k = 0; k < g; k++) { ysub.push(f1(16 + i * 17 - k * 5 + (r() - 0.5) * 8)); pth += (k ? 'L' : 'M') + col(k) + ' ' + ysub[k]; }
           h += '<path class="sc-line" d="' + pth + '"/>';
-          for (k = 0; k < g; k++) h += '<circle class="sc-dot' + (k ? '' : ' open') + '" cx="' + col(k) + '" cy="' + ysub[k] + '" r="4.2"/>';
+          for (k = 0; k < g; k++) h += '<rect class="sc-dot' + (k ? '' : ' open') + '" x="' + f1(col(k) - 4) + '" y="' + f1(ysub[k] - 4) + '" width="8" height="8"/>';
         }
       } else {
         for (k = 0; k < g; k++) {
           y = 54 - k * (28 / (g - 1));
           h += '<path class="sc-line" d="M' + f1(+col(k) - 22) + ' ' + f1(y) + 'h44"/>';
-          for (i = 0; i < 6; i++) h += '<circle class="sc-dot" cx="' + f1(+col(k) - 17 + i * 6.8) + '" cy="' + f1(y + (r() - 0.5) * 30) + '" r="3.4"/>';
+          for (i = 0; i < 6; i++) h += '<rect class="sc-dot" x="' + f1(+col(k) - 20 + i * 6.8) + '" y="' + f1(y + (r() - 0.5) * 30 - 3) + '" width="6" height="6"/>';
         }
       }
     }
     return h + '</svg>';
   }
-  var READS = '<ul class="reads"><li><span class="num">01</span>دور كل متغير: مستقل ولا تابع</li><li><span class="num">02</span>مستوى القياس: اسمي، ترتيبي، كمّي</li><li><span class="num">03</span>عدد المجموعات، ومستقلة ولا مرتبطة</li></ul>';
+  function reads() { return '<ol class="reads"><li>' + esc(T('g.r1')) + '</li><li>' + esc(T('g.r2')) + '</li><li>' + esc(T('g.r3')) + '</li></ol>'; }
   function guideTile(p) {
-    var h = '<section class="tile block sun guide" data-d="90"><h2 class="block-label">مرشد الاختبار الإحصائي</h2>';
-    if (!p) return h + '<p class="guide-ask">بيقرا متغيرات مشروعك ويقترح الاختبار المناسب ويقولك ليه.</p>' + READS + '</section>';
+    var h = '<section class="tile guide" data-d="140"><h2 class="tile-label">' + ic('stats') + esc(T('g.title')) + '</h2>';
+    if (!p) return h + '<p class="guide-ask">' + esc(T('g.empty')) + '</p>' + reads() + '</section>';
     var r = recommend(p);
-    if (!r) h += '<p class="guide-ask">ناقص متغير مستقل ومتغير تابع</p><p>اكتبهم في جزء المتغيرات، وهنقترح الاختبار المناسب.</p>' + READS + '<p class="tile-end"><a class="btn inked" href="#project/' + p.id + '/variables">اكتب المتغيرات</a></p>';
-    else if (r.need) h += '<p class="guide-ask">' + esc(r.need) + '</p>' + READS + '<p class="tile-end"><a class="btn inked" href="#project/' + p.id + '/' + (r.need.indexOf('التصميم') > -1 ? 'design' : 'variables') + '">كمّل الناقص</a></p>';
-    else if (!r.recs.length) h += '<p class="guide-ask">مفيش اقتراح جاهز للتركيبة دي من المتغيرات.</p><p>راجع مستوى القياس في جزء المتغيرات.</p><p class="tile-end"><a class="btn inked" href="#project/' + p.id + '/variables">افتح المتغيرات</a></p>';
+    if (!r) h += '<p class="guide-ask">' + esc(T('g.novars')) + '</p><p>' + esc(T('g.novars.lead')) + '</p>' + reads() + '<p class="tile-end"><a class="btn" href="#project/' + p.id + '/variables">' + esc(T('g.write')) + '</a></p>';
+    else if (r.need) h += '<p class="guide-ask" lang="ar">' + esc(r.need) + '</p>' + reads() + '<p class="tile-end"><a class="btn" href="#project/' + p.id + '/' + (r.need.indexOf('التصميم') > -1 ? 'design' : 'variables') + '">' + esc(T('g.fill')) + '</a></p>';
+    else if (!r.recs.length) h += '<p class="guide-ask">' + esc(T('g.norec')) + '</p><p>' + esc(T('g.norec.lead')) + '</p><p class="tile-end"><a class="btn" href="#project/' + p.id + '/variables">' + esc(T('g.openvars')) + '</a></p>';
     else {
       var x = r.recs[0];
-      h += '<p class="guide-test">' + esc(x.test) + '</p><p class="guide-why">' + esc(x.why) + '</p>' + schema(p) + '<p class="guide-sub">افحص قبل ما تحلل</p><ul class="checks">' + x.check.slice(0, 2).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
-        '<p class="tile-end"><a class="btn inked" href="#project/' + p.id + '/analysis">افتح المرشد</a></p>';
+      h += '<div class="guide-body"><div><p class="guide-test" lang="ar">' + esc(x.test) + '</p><p class="guide-why" lang="ar">' + esc(x.why) + '</p></div>' + schema(p) + '</div><p class="guide-sub">' + esc(T('g.check')) + '</p><ul class="checks" lang="ar">' + x.check.slice(0, 2).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
+        '<p class="tile-end"><a class="btn" href="#project/' + p.id + '/analysis">' + esc(T('g.open')) + '</a></p>';
     }
     return h + '</section>';
   }
   function skillsTile() {
-    var sk = [['stats', 'الإحصاء'], ['psychometrics', 'القياس النفسي']], any = sk.some(function (k) { return LEVELS[S.profile[k[0]]]; }), d = profileDone();
-    return '<section class="tile block violet skills" data-d="180">' + tessellation() + '<div class="skills-in"><h2 class="block-title">ملكاتك</h2><p class="skills-note">' + (any ? 'من كلامك إنت في ملفك. مفيش قياس من عندنا.' : 'حدد مستواك في ملفك، والحلقات تتملى على أساسه.') + '</p><div class="skill-row">' + sk.map(function (k) {
+    var sk = [['stats', T('sk.stats')], ['psychometrics', T('sk.psy')]], any = sk.some(function (k) { return LEVELS[S.profile[k[0]]]; }), d = profileDone();
+    return '<section class="tile skills" data-d="200"><h2 class="tile-label">' + esc(T('sk.title')) + '</h2><p class="skills-note">' + esc(T(any ? 'sk.note.any' : 'sk.note.none')) + '</p><div class="skill-row">' + sk.map(function (k) {
       var v = S.profile[k[0]], lv = LEVELS[v] || 0;
-      return '<div class="skill">' + rings(lv) + '<p class="skill-name">' + k[1] + '</p><p class="skill-lv' + (lv ? '' : ' none') + '">' + (lv ? esc(v) : 'لسه ما حددتش') + '</p></div>';
-    }).join('') + '</div><p class="tile-end"><a class="btn onblock" href="#profile">' + (d ? 'عدّل ملفك' : 'كمّل ملفك') + '</a><span class="num">' + d + ' من ' + PF.length + ' حقل مكتمل</span></p></div></section>';
+      return '<div class="skill">' + rings(lv) + '<p class="skill-name">' + esc(k[1]) + '</p><p class="skill-lv' + (lv ? '' : ' none') + '">' + esc(lv ? T('o.' + v) : T('sk.unset')) + '</p></div>';
+    }).join('') + '</div><p class="tile-end"><a class="btn" href="#profile">' + esc(T(d ? 'sk.edit' : 'sk.fill')) + '</a><span class="num muted">' + esc(T('sk.done', { n: d, t: PF.length })) + '</span></p></section>';
+  }
+  /* The children's tile: «ونّوس», the child, and the growth rings drawn from real play sessions on this device. */
+  var ACT_KEYS = ['stars', 'gng', 'flip', 'pattern', 'tower'];
+  I.add({
+    'act.stars': ['النجوم المضيئة', 'النجوم المنوّرة', 'Shining stars'], 'act.gng': ['قطة أم كلب؟', 'قطّة ولا كلب؟', 'Cat or dog?'], 'act.flip': ['غيّر القاعدة', '', 'Switch the rule'],
+    'act.pattern': ['أكمل النمط', 'كمّل النمط', 'Finish the pattern'], 'act.tower': ['برج الحلقات', '', 'Ring tower'],
+    'gr.label': ['حلقات النمو: كل حلقة أسبوع، وكل قطعة فيها جلسة لعب', 'حلقات النمو: كل حلقة أسبوع، وكل حتة فيها جلسة لعب', 'Growth rings: each ring is a week, each piece a play session'],
+    'gr.week': ['الأسبوع', '', 'Week'], 'gr.order': ['الحلقة الداخلية أقدم أسبوع، والخارجية أحدثها', 'الحلقة اللي جوه أقدم أسبوع، واللي برّه أحدثهم', 'Innermost ring is the earliest week, outermost the latest'], 'gr.from': ['أسبوع {d}', '', 'Week of {d}'],
+    'gr.note': ['تعرض الحلقات عدد الجلسات وتنوّع الألعاب أسبوعًا بأسبوع، ولا تقيس قدرة ولا تقارن بأطفال آخرين.', 'الحلقات بتعرض عدد الجلسات وتنوّع الألعاب أسبوع بأسبوع. مش بتقيس قدرة ولا بتقارن بأطفال تانيين.', 'The rings show how many sessions and which games, week by week. They do not measure ability or compare with other children.']
+  });
+  function kidLog(id) { try { var l = ((S.mods || {}).kids || {}).log; l = l ? l[id] : null; return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function growth(kid) {
+    var lg = kidLog(kid.id).filter(function (s) { return s && s.d; });
+    if (!lg.length || !window.HubCharts) return '';
+    var C = window.HubCharts, ws = lg.map(function (s) { return C.weekOf(s.d); }).filter(function (w) { return !isNaN(w); }), w0 = Math.min.apply(null, ws), w1 = Math.max.apply(null, ws.concat([C.weekOf(today())]));
+    if (w1 - w0 > 25) w0 = w1 - 25;
+    var weeks = [];
+    for (var w = w0; w <= w1; w++) weeks.push({ label: T('gr.from', { d: C.fmt(C.weekStart(w)) }), sessions: [] });
+    var used = {};
+    lg.forEach(function (s) { var w = C.weekOf(s.d); if (w < w0) return; var k = ACT_KEYS.indexOf(s.a) + 1 || 1; used[k] = 1; weeks[w - w0].sessions.push({ k: k, title: T('act.' + (ACT_KEYS[k - 1] || 'stars')) + ' — ' + C.fmt(s.d) }); });
+    return C.rings({ weeks: weeks, label: T('gr.label'), caption: T('gr.order'), weekWord: T('gr.week'), keys: ACT_KEYS.map(function (a, i) { return { k: i + 1, label: T('act.' + a), used: !!used[i + 1] }; }) });
   }
   function kidsTile(r) {
-    var k = S.kids[0], more = S.kids.length - 1, title = r === 'specialist' ? 'الأطفال اللي بتابعهم' : 'أولادي';
-    return '<section class="tile block mint kid' + (k ? '' : ' empty') + '" data-d="260"><div class="kid-txt"><h2 class="block-label">' + title + '</h2>' +
-      (k ? '<p class="kid-name">' + esc(k.child) + '</p><p class="kid-grade">' + esc(k.grade) + (more > 0 ? ' · و' + plural(more, 'طفل كمان', 'طفلين كمان', 'أطفال كمان', 'طفل كمان') : '') + '</p><a class="btn inked" href="#kids">افتح الأنشطة</a>'
-        : '<p class="kid-name small-name">سجّل طفلك</p><p class="kid-grade">من أولى لسادسة ابتدائي، بموافقة ولي الأمر.</p><a class="btn inked" href="#family">ابدأ التسجيل</a>') +
-      '</div>' + TOYS + '</section>';
+    var k = S.kids[0], more = S.kids.length - 1, title = T(r === 'specialist' ? 'k.title.s' : 'k.title.p');
+    if (!k) return '<section class="tile kid empty" data-d="260"><div class="kid-txt"><h2 class="tile-label">' + esc(title) + '</h2><p class="kid-name small-name">' + esc(T('k.reg')) + '</p><p class="kid-grade">' + esc(T('k.reg.lead')) + '</p><p><a class="btn primary" href="#family">' + esc(T('k.reg.go')) + '</a></p></div>' + wannous('', 'kid-wn') + '</section>';
+    var n = kidLog(k.id).length, g = growth(k);
+    return '<section class="tile kid' + (g ? ' has-rings' : '') + '" data-d="260"><div class="kid-txt"><h2 class="tile-label">' + esc(title) + '</h2><p class="kid-name">' + esc(k.child) + '</p><p class="kid-grade">' + esc(I.has('gr.' + k.grade) ? T('gr.' + k.grade) : k.grade) + (more > 0 ? ' — ' + esc(T('k.more', { k: TN('pl.childmore', more) })) : '') + '</p>' +
+      (n ? '<p class="kid-n"><span class="num">' + n + '</span> ' + esc(T('k.sessions')) + '</p>' : '') + '<p><a class="btn primary" href="#kids">' + esc(T('k.open')) + '</a></p>' + (g ? '<p class="small muted kid-note">' + esc(T('gr.note')) + '</p>' : '') + '</div>' +
+      (g ? '<div class="kid-rings">' + g + '</div>' : wannous('', 'kid-wn')) + '</section>';
   }
   var LAB_ART = {
-    measure: '<svg class="lab-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect x="10" y="34" width="76" height="28" rx="5" transform="rotate(-24 48 48)"/><path d="M24.500 47.800l3.700 8.200M34.500 43.300l5.300 12M44.600 38.800l3.700 8.200M54.600 34.300l5.300 12M64.700 29.800l3.700 8.200"/></svg>',
-    stats: '<svg class="lab-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><path d="M6 76c18 0 22-56 42-56s24 56 42 56"/><path d="M48 20v56M6 76h84"/><circle cx="48" cy="20" r="4.500"/></svg>'
+    measure: function () { var c = icc(120, 60, [0.5]); return '<svg class="lab-art" viewBox="0 0 120 60" aria-hidden="true" focusable="false"><path class="la-base" d="M8 50h104"/><path class="la-glow" d="' + c.path + '"/><path class="la-curve" d="' + c.path + '"/><rect class="la-pt" x="' + (c.pts[0][0] - 4.5) + '" y="' + (c.pts[0][1] - 4.5) + '" width="9" height="9"/></svg>'; },
+    stats: function () { return '<svg class="lab-art" viewBox="0 0 120 60" aria-hidden="true" focusable="false"><path class="la-base" d="M8 50h104"/><path class="la-fill" d="M10 50C30 50 32 14 50 14s22 36 40 36z"/><path class="la-curve" d="M30 50c20 0 22-36 40-36s20 36 40 36"/></svg>'; }
   };
-  function labsTile() {
-    return '<div class="labs" data-d="340"><a class="tile block coral lab" href="' + LABS.scales + '">' + LAB_ART.measure + '<span class="lab-name">معمل القياس النفسي</span><span class="lab-say">ثبات، صدق، وتحليل بنود</span></a>' +
-      '<a class="tile block lilac lab" href="' + LABS.stats + '">' + LAB_ART.stats + '<span class="lab-name">معمل الإحصاء النفسي</span><span class="lab-say">اختبارات، حجم أثر، وقوة</span></a></div>';
+  function labCard(k, big) {
+    var scales = k === 'scales';
+    return '<a class="lab' + (big ? ' big' : '') + '" href="' + LABS[k] + '"><span class="lab-ic">' + ic(scales ? 'measure' : 'stats') + '</span><span class="lab-txt"><span class="lab-name">' + esc(T('lab.' + k)) + '</span><span class="lab-say">' + esc(T(big ? 'lab.' + k + '.l' : 'lab.' + k + '.s')) + '</span>' + (big ? '<span class="go">' + esc(T('lab.open')) + ic('fwd') + '</span>' : '') + '</span>' + LAB_ART[scales ? 'measure' : 'stats']() + '</a>';
   }
+  function labsTile() { return '<div class="labs" data-d="320">' + labCard('scales') + labCard('stats') + '</div>'; }
   function soonTile() {
-    var later = Object.keys(MODS).filter(function (k) { return !MODS[k].ready; }).map(function (k) { return [MODS[k].title, MODS[k].say]; });
-    later.push(['التوجيه المهني والبورتفوليو', 'ميولك، مساراتك، وملف إنجازاتك']);
+    var later = [[T('n.careers'), T('n.careers.d')]];
     var open = Object.keys(MODS).filter(function (k) { var m = MODS[k]; return m.ready && !m.hidden && (acctOn() ? can(k) && (k !== 'assistant' || who().role !== 'parent') : (!m.roles || !S.role || m.roles.indexOf(S.role) > -1)); });
-    var look = { theories: ['violet', 'rosette'], kids: ['mint', 'toys'], decide: ['coral', 'rings'], explore: ['night', 'star'], assistant: ['sun', 'star'] };
-    return (open.length ? '<section class="mods" data-d="380"><h2>أقسام المنصة</h2><ul>' + open.map(function (k, i) { var lk = look[k] || [['lilac', 'sun', 'coral', 'violet'][i % 4], ['star', 'rosette', 'rings'][i % 3]]; return '<li><a class="mod m-' + lk[0] + '" href="#' + k + '" data-glow><span class="mod-art">' + motif(lk[1]) + '</span><strong>' + MODS[k].title + '</strong><small>' + MODS[k].say + '</small></a></li>'; }).join('') + '</ul></section>' : '') +
-      '<section class="soon" data-d="420"><h2>قريباً</h2><ul>' + later.map(function (c) { return '<li><strong>' + c[0] + '</strong><small>' + c[1] + '</small></li>'; }).join('') + '</ul></section>';
+    return (open.length ? '<section class="mods" data-d="380"><h2 class="sec-t">' + esc(T('mods.h')) + '</h2><ul class="dir">' + open.map(function (k) { return '<li><a class="mod" href="#' + k + '"><span class="mod-ic">' + ic(k) + '</span><span class="mod-txt"><strong>' + esc(navTitle(k)) + '</strong><small>' + esc(modSay(k)) + '</small></span>' + ic('fwd', 'mod-go') + '</a></li>'; }).join('') + '</ul></section>' : '') +
+      '<section class="soon" data-d="420"><h2>' + esc(T('soon.h')) + '</h2><ul>' + later.map(function (c) { return '<li><strong>' + esc(c[0]) + '</strong><small>' + esc(c[1]) + '</small></li>'; }).join('') + '</ul></section>';
   }
 
-  /* The welcome: five scroll scenes for a first visit. Static and complete as markup; motion.js brings it to life. */
-  var QUESTIONS = ['أنا أقدر أبقى إيه؟', 'عندي إيه دلوقتي من قدرات ومهارات؟', 'أطوّر إيه بعد كده، وأثبت إزاي إني اتحسنت؟', 'أشتغل على أنهي بحث أو مشكلة حقيقية؟', 'إنجازاتي تفتح لي أنهي فرص؟'];
-  function morphStage() {
-    var g = girih(1.5), r = seeded(23), i, h = '<svg class="morph" id="morph" viewBox="-230 -230 460 460" aria-hidden="true" focusable="false">';
-    h += '<g class="m-rings">' + [[206, 0, 0, 'a'], [158, -6, 8, 'b'], [112, -12, 16, 'c'], [70, -18, 24, 'd']].map(function (c) { return '<circle class="m-ring ' + c[3] + '" cx="' + c[1] + '" cy="' + c[2] + '" r="' + c[0] + '"/>'; }).join('') + '</g>';
-    h += '<g class="m-ripples">' + [0, 1, 2].map(function (k) { return '<circle class="m-ripple" cx="0" cy="0" r="' + (150 + k * 30) + '"/>'; }).join('') + '</g>';
-    h += '<g class="m-ros"><polygon class="m-frame" pathLength="1" points="' + g.frame.join(' ') + '"/>' + g.petals.map(function (p) { return '<polygon class="m-out" pathLength="1" points="' + p + '"/>'; }).join('') + g.gaps.map(function (p) { return '<polygon class="m-gap" points="' + p + '"/>'; }).join('') + g.petals.map(function (p, k) { return '<polygon class="m-petal c' + (k % 5) + '" points="' + p + '"/>'; }).join('') + '<polygon class="m-core" points="' + g.star.join(' ') + '"/></g>';
-    var scatter = [], line = '';
-    var sx = [176, 118, 150, 60, 22, -40, -96, -70, -150, -190], sy = [-150, -60, 70, -120, 30, 150, -20, -170, 110, -70];
-    for (i = 0; i < 10; i++) scatter.push([f1(sx[i] + (r() - 0.5) * 24), f1(sy[i] + (r() - 0.5) * 24)]);
-    scatter.forEach(function (q, n) { line += (n ? 'L' : 'M') + q[0] + ' ' + q[1]; });
-    h += '<path class="m-line" pathLength="1" d="' + line + '"/><g class="m-stars">';
-    for (i = 0; i < 10; i++) {
-      var s = 16 + Math.round(r() * 18), ring = [206, 158, 112, 70][i % 4], oa = (i * 97 + 30) * Math.PI / 180, off = [0, 0, -6, 8, -12, 16, -18, 24];
-      h += '<g class="m-star" data-p0="' + scatter[i].join(',') + '" data-p1="' + g.tips[i] + '" data-p2="' + f1(off[(i % 4) * 2] + Math.cos(oa) * ring) + ',' + f1(off[(i % 4) * 2 + 1] + Math.sin(oa) * ring) + '"><use href="#star4" x="' + (-s / 2) + '" y="' + (-s / 2) + '" width="' + s + '" height="' + s + '"/></g>';
-    }
-    return h + '</g></svg>';
-  }
-  function marquee(rev) {
-    var one = QUESTIONS.map(function (t) { return '<span class="mq-i">' + t + '</span><svg class="mq-s" viewBox="-10 -10 20 20"><use href="#star4" x="-10" y="-10" width="20" height="20"/></svg>'; }).join('');
-    return '<div class="marquee' + (rev ? ' rev' : '') + '" aria-hidden="true"><div class="marquee-in">' + one + one + '</div></div>';
-  }
+  /* The welcome: three scenes for a first visit. Static and complete as markup; motion.js adds the entrance. */
   function welcome() {
-    var ch = [
-      ['نجوم', 'بتكتشف اللي عندك', [0, 1], 'star'],
-      ['زخرفة', 'بتربطه في بناء واحد', [2, 3], 'rosette'],
-      ['حلقات', 'وبيكبر بالممارسة', [4], 'rings']
-    ];
-    return '<div class="intro" id="intro"><canvas class="aurora intro-aurora" data-aurora aria-hidden="true"></canvas><canvas class="intro-sky" id="introSky" aria-hidden="true"></canvas>' +
-      '<section class="scene s1"><h1 class="s1-title"><span class="s1-brand">' + esc(BRAND) + '</span><span class="s1-line">من القدرة</span> <span class="s1-line">للإنجاز</span></h1>' +
-      '<p class="s1-lead">منصة واحدة للباحث والأخصائي وولي الأمر. بتمشي معاك من أول سؤال لحد نتيجة تقدر تثبتها.</p><p class="s1-cue" aria-hidden="true"><span>انزل</span><i></i></p></section>' +
-      marquee(false) + '<div class="story"><div class="stage">' + morphStage() + '</div>' + ch.map(function (c, i) {
-        return '<section class="scene ch ch' + (i + 1) + '"><div class="ch-in"><div class="ch-glyph rv">' + motif(c[3]) + '</div><p class="ch-no num rv">' + pad2(i + 1) + '</p><h2 class="ch-word rv"><span class="wm"><span>' + c[0] + '</span></span></h2><p class="ch-say rv">' + c[1] + '</p><ol class="ch-q">' + c[2].map(function (q) { return '<li class="rv"><span class="num">' + pad2(q + 1) + '</span>' + QUESTIONS[q] + '</li>'; }).join('') + '</ol></div></section>';
-      }).join('') + '</div>' + marquee(true) +
-      '<section class="scene s5" id="choose"><h2 class="s5-title">إنت مين؟</h2><p class="s5-lead">' + (acctOn() ? 'لكل دور تسجيل خاص بيه. اختار دورك وابدأ حسابك.' : 'اختيارك بيحدد الأقسام اللي تظهر لك. تقدر تغيّره في أي وقت.') + '</p>' + roleChoices() + '</section></div>';
+    var qs = [1, 2, 3, 4, 5], c = icc(1000, 150, [0.02, 0.27, 0.5, 0.73, 0.98]);
+    var curve = '<svg class="w-icc" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="w-icc-line" pathLength="1" d="' + c.path + '"/>' +
+      c.pts.map(function (q, i) { return '<path class="w-icc-drop" d="M' + q[0] + ' ' + (q[1] + 8) + 'V150"/>'; }).join('') + '</svg>' +
+      c.pts.map(function (q, i) { return '<i class="w-icc-pt" data-i="' + i + '" data-x="' + f1(q[0] / 10) + '" data-y="' + f1(q[1] / 1.5) + '"></i>'; }).join('');
+    var mods = ['theories', 'kids', 'cases', 'integrity', 'explore', 'decide', 'assistant'];
+    return '<div class="intro" id="intro">' +
+      '<section class="scene s1"><div class="s1-art" aria-hidden="true"><picture class="s1-dark"><source type="image/avif" srcset="img/osom-hero-900.avif 900w, img/osom-hero-1600.avif 1600w" sizes="(max-width:860px) 100vw, 60vw"><img src="img/osom-hero-1600.webp" srcset="img/osom-hero-900.webp 900w, img/osom-hero-1600.webp 1600w" sizes="(max-width:860px) 100vw, 60vw" alt="" width="1600" height="1000" decoding="async" fetchpriority="high"></picture><img class="s1-light" src="img/osom-hero-light.webp" alt="" width="663" height="804" decoding="async"></div>' +
+      '<div class="s1-in"><h1 class="s1-title"><span class="s1-a">' + esc(T('in.h1a')) + '</span><span class="s1-b">' + esc(T('in.h1b')) + '</span></h1>' +
+      '<p class="s1-lead">' + esc(T('in.lead')) + '</p><p class="row s1-cta"><a class="btn primary big" href="#choose" id="toChoose">' + esc(T('in.cta')) + ic('fwd') + '</a><a class="btn big ghost" href="#inside" id="toInside">' + esc(T('in.more')) + '</a></p></div>' +
+      '<div class="s1-q"><p class="sr">' + esc(T('in.q.label')) + '</p><div class="w-curve">' + curve + '</div><ol class="w-qs">' + qs.map(function (i) { return '<li><span class="num">' + pad2(i) + '</span><strong>' + esc(T('in.q' + i)) + '</strong><small>' + esc(T('in.q' + i + 's')) + '</small></li>'; }).join('') + '</ol></div>' +
+      '<p class="s1-foot"><span>' + esc(T('in.scroll')) + '</span><span class="num" dir="ltr">' + esc(T('in.made')) + '</span></p></section>' +
+      '<section class="scene s2" id="inside" aria-labelledby="s2-t"><div class="s2-head"><h2 id="s2-t" class="s2-title">' + esc(T('in.s2')) + '</h2><p class="s2-lead">' + esc(T('in.s2.lead')) + '</p></div>' +
+      '<div class="s2-grid"><div class="s2-labs">' + labCard('scales', true) + labCard('stats', true) + '</div><ul class="dir s2-dir">' + mods.map(function (k) { return '<li><a class="mod" href="#' + k + '"><span class="mod-ic">' + ic(k) + '</span><span class="mod-txt"><strong>' + esc(navTitle(k)) + '</strong><small>' + esc(modSay(k)) + '</small></span>' + ic('fwd', 'mod-go') + '</a></li>'; }).join('') + '</ul></div></section>' +
+      '<section class="scene s3" id="choose" aria-labelledby="s3-t"><h2 class="s3-title" id="s3-t">' + esc(T('in.s3')) + '</h2><p class="s3-lead">' + esc(T(acctOn() ? 'in.s3.acct' : 'in.s3.local')) + '</p>' + roleChoices() + '</section></div>';
   }
   function introSeen() { try { return localStorage.getItem(INTRO_KEY) === '1'; } catch (e) { return introSeen.mem; } }
   function setIntro(v) { introSeen.mem = v; try { if (v) localStorage.setItem(INTRO_KEY, '1'); else localStorage.removeItem(INTRO_KEY); } catch (e) {} }
@@ -553,22 +553,23 @@
       main.innerHTML = welcome();
       document.body.classList.add('is-intro');
       bindRoles();
+      $$('.w-icc-pt', main).forEach(function (pt) { pt.style.left = pt.getAttribute('data-x') + '%'; pt.style.top = pt.getAttribute('data-y') + '%'; });
+      $$('#toChoose, #toInside', main).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); var t = document.getElementById(a.id === 'toChoose' ? 'choose' : 'inside'); if (t) t.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }); });
       if (window.HubMotion) window.HubMotion.intro($('#intro'));
       return;
     }
     var t, lead = '';
-    if (!r) {
-      t = 'من القدرة <em>للإنجاز</em>'; lead = 'لسه ما اخترتش دورك. اختاره علشان نرتّب لك الأقسام اللي تهمك.';
-    } else if (r === 'parent') {
-      t = S.kids.length ? 'متابعة <em>' + (S.kids.length === 1 ? esc(S.kids[0].child) : 'أولادك') + '</em>' : 'سجّل طفلك <em>علشان تبدأ</em>';
-      lead = S.kids.length ? 'مسجّل عندك ' + plural(S.kids.length, 'طفل واحد', 'طفلين', 'أطفال', 'طفل') + '. افتح الأنشطة وابدأ جلسة قصيرة.' : 'التسجيل بياخد دقيقة، وبموافقة ولي الأمر.';
+    if (!r) { t = T('h.guest.t'); lead = T('h.guest.lead'); }
+    else if (r === 'parent') {
+      t = S.kids.length ? T('h.parent.t1', { c: S.kids.length === 1 ? esc(S.kids[0].child) : esc(T('h.parent.kids')) }) : T('h.parent.t0');
+      lead = S.kids.length ? T('h.parent.lead1', { k: TN('pl.child', S.kids.length) }) : T('h.parent.lead0');
     } else if (p) {
       var left = STEPS.length - progress(p);
-      t = left ? 'فاضل لك <em class="num">' + plural(left, 'جزء واحد', 'جزئين', 'أجزاء', 'جزء') + '</em> وتكمّل خطة بحثك' : 'خطة بحثك <em>اكتملت</em>';
-      lead = 'عندك ' + plural(S.projects.length, 'مشروع واحد', 'مشروعين', 'مشاريع', 'مشروع') + (on ? ' في حسابك.' : ' على الجهاز ده.');
-    } else { t = 'ابدأ مشروعك <em>البحثي الأول</em>'; lead = 'هنمشي معاك خطوة خطوة، من السؤال لخطة التحليل.'; }
-    h += '<header class="head dash-head"><canvas class="aurora" data-aurora aria-hidden="true"></canvas><h1 class="mega" data-reveal="words">' + t + '</h1><p class="lead">' + lead + '</p>' + (r ? '' : '<p class="row dash-cta"><a class="btn primary big mag" href="#role">ابدأ: اختار دورك</a><button class="btn" type="button" id="replayIntro">شوف المقدمة</button></p>') + '</header>';
-    h += '<div class="bento b-' + (r || 'guest') + '">' + (works ? skyTile(p) + guideTile(p) + skillsTile() : '') + (kids ? kidsTile(r) : '') + (on && r === 'parent' ? '' : labsTile()) + soonTile() + '</div>';
+      t = left ? T('h.left', { k: esc(TN('pl.part', left)) }) : T('h.done');
+      lead = T('h.have', { k: TN('pl.project', S.projects.length), w: T(on ? 'h.have.acct' : 'h.have.local') });
+    } else { t = T('h.first.t'); lead = T('h.first.lead'); }
+    h += '<header class="head dash-head"><h1 class="mega" data-reveal="words">' + t + '</h1><p class="lead">' + esc(lead) + '</p>' + (r ? '' : '<p class="row dash-cta"><a class="btn primary big mag" href="#role">' + esc(T('in.cta')) + '</a><button class="btn big" type="button" id="replayIntro">' + esc(T('h.replay')) + '</button></p>') + '</header>';
+    h += '<div class="bento b-' + (r || 'guest') + (p ? ' has-p' : '') + '">' + (works ? projTile(p) + nextTile(p) + guideTile(p) + skillsTile() : '') + (kids ? kidsTile(r) : '') + (on && r === 'parent' ? '' : labsTile()) + soonTile() + '</div>';
     main.innerHTML = h;
     var nb = $('#homeNew'); if (nb) nb.addEventListener('click', newProject);
     var rp = $('#replayIntro'); if (rp) rp.addEventListener('click', function () { setIntro(false); go(); });
@@ -576,10 +577,9 @@
 
   /* Home for visitors without an account (accounts active): public areas, and one way in per role. */
   function guestHome(w) {
-    var h = '<header class="head dash-head"><canvas class="aurora" data-aurora aria-hidden="true"></canvas><h1 class="mega" data-reveal="words">' + (w.signedIn ? 'كمّل <em>تسجيلك</em>' : 'من القدرة <em>للإنجاز</em>') + '</h1><p class="lead">' +
-      (w.signedIn ? 'اختار دورك وكمّل بياناتك، وبعدها هتلاقي أقسامك هنا.' : 'المكتبة وأدوات القرار والأدبيات مفتوحة من غير حساب. مشروعك وأولادك وحالاتك محتاجين حساب على مقاس دورك.') + '</p>' +
-      '<p class="row dash-cta">' + (w.signedIn ? '<a class="btn primary big mag" href="#account">كمّل التسجيل</a>' : '<a class="btn primary big mag" href="#account/join">اعمل حسابك</a><a class="btn" href="#account/signin">عندي حساب</a>') + (w.signedIn ? '' : '<button class="btn" type="button" id="replayIntro">شوف المقدمة</button>') + '</p></header>';
-    h += '<section class="guest-roles" data-d="60"><h2 class="sec-t">كل دور ليه تسجيل وأقسام</h2>' + roleChoices() + '</section>';
+    var h = '<header class="head dash-head"><h1 class="mega" data-reveal="words">' + (w.signedIn ? T('h.signup.t') : T('h.guest.t')) + '</h1><p class="lead">' + esc(T(w.signedIn ? 'h.signup.lead' : 'h.visitor.lead')) + '</p>' +
+      '<p class="row dash-cta">' + (w.signedIn ? '<a class="btn primary big mag" href="#account">' + esc(T('h.finish')) + '</a>' : '<a class="btn primary big mag" href="#account/join">' + esc(T('h.join')) + '</a><a class="btn big" href="#account/signin">' + esc(T('h.have.acc')) + '</a>') + (w.signedIn ? '' : '<button class="btn big ghost" type="button" id="replayIntro">' + esc(T('h.replay')) + '</button>') + '</p></header>';
+    h += '<section class="guest-roles" data-d="60"><h2 class="sec-t">' + esc(T('h.roles')) + '</h2>' + roleChoices() + '</section>';
     h += '<div class="bento b-visitor">' + labsTile() + soonTile() + '</div>';
     main.innerHTML = h; bindRoles();
     var rp = $('#replayIntro'); if (rp) rp.addEventListener('click', function () { setIntro(false); go(); });
@@ -593,59 +593,58 @@
     var lead;
     if (!w.signedIn) {
       var sug = need.indexOf('parent') > -1 && proNeed.length === 1 ? 'parent' : proNeed[0] || '';
-      lead = 'الصفحة دي شخصية، ومحتاجة حساب علشان بياناتها تبقى ليك إنت بس.';
-      act = '<a class="btn primary" href="#account/signin">ادخل</a><a class="btn" href="#account/join' + (sug ? '/' + sug : '') + '">اعمل حساب</a>';
-    } else if (w.incomplete) { lead = 'كمّل تسجيلك الأول، وبعدها الصفحة هتفتح لو تخص دورك.'; act = '<a class="btn primary" href="#account">كمّل التسجيل</a>'; }
-    else if (key === 'admin' || key === 'explore/manage') { lead = 'الصفحة دي لإدارة المنصة بس.'; act = '<a class="btn primary" href="#home">رجوع للرئيسية</a>'; }
+      lead = T('bl.guest');
+      act = '<a class="btn primary" href="#account/signin">' + esc(T('bl.signin')) + '</a><a class="btn" href="#account/join' + (sug ? '/' + sug : '') + '">' + esc(T('bl.join')) + '</a>';
+    } else if (w.incomplete) { lead = T('bl.incomplete'); act = '<a class="btn primary" href="#account">' + esc(T('h.finish')) + '</a>'; }
+    else if (key === 'admin' || key === 'explore/manage') { lead = T('bl.admin'); act = '<a class="btn primary" href="#home">' + esc(T('back.home')) + '</a>'; }
     else if (w.role === 'parent') {
-      lead = 'حسابك حساب ولي أمر، ومخصص لمتابعة أولادك: أولادي، أنشطتهم، والكلام مع الأخصائي. لو بتشتغل كمان كباحث أو أخصائي أو طالب، اعمل حساب تاني بإيميل مختلف.';
-      act = '<a class="btn primary" href="#home">رجوع للرئيسية</a><a class="btn" href="#family">أولادي</a>';
+      lead = T('bl.parent');
+      act = '<a class="btn primary" href="#home">' + esc(T('back.home')) + '</a><a class="btn" href="#family">' + esc(T('n.family')) + '</a>';
     } else {
       var have = proNeed.filter(function (r) { return hold.indexOf(r) > -1; });
-      if (have.length) { lead = 'الصفحة دي لدور ' + ROLES[have[0]] + '، وده موجود في حسابك. بدّل له وكمّل.'; act = '<button class="btn primary" type="button" data-switch="' + have[0] + '">بدّل لدور ' + ROLES[have[0]] + '</button>'; }
-      else if (proNeed.length) { lead = 'الصفحة دي لدور ' + proNeed.map(function (r) { return ROLES[r]; }).join(' أو ') + '. تقدر تضيف الدور ده لحسابك بتسجيل قصير.'; act = '<a class="btn primary" href="#account/add/' + proNeed[0] + '">ضيف دور ' + ROLES[proNeed[0]] + '</a>'; }
-      else { lead = 'الصفحة دي لولي الأمر. حساب ولي الأمر منفصل وبإيميل خاص بيه.'; act = ''; }
-      act += '<a class="btn" href="#home">رجوع للرئيسية</a>';
+      if (have.length) { lead = T('bl.have', { r: ROLES[have[0]] }); act = '<button class="btn primary" type="button" data-switch="' + have[0] + '">' + esc(T('bl.switch', { r: ROLES[have[0]] })) + '</button>'; }
+      else if (proNeed.length) { lead = T('bl.need', { r: proNeed.map(function (r) { return ROLES[r]; }).join(T('bl.or')) }); act = '<a class="btn primary" href="#account/add/' + proNeed[0] + '">' + esc(T('role.add', { r: ROLES[proNeed[0]] })) + '</a>'; }
+      else { lead = T('bl.parentonly'); act = ''; }
+      act += '<a class="btn" href="#home">' + esc(T('back.home')) + '</a>';
     }
-    h = '<section class="blocked"><svg class="blocked-art" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false"><circle class="bl-ring" r="52"/><circle class="bl-ring b2" r="36"/><use href="#star4" x="-14" y="-14" width="28" height="28"/></svg><div><h1>الصفحة دي مش ضمن حسابك</h1><p class="lead">' + lead + '</p><p class="row">' + act + '</p></div></section>';
+    h = '<section class="blocked">' + waw('blocked-art') + '<div><h1>' + esc(T('bl.h')) + '</h1><p class="lead">' + esc(lead) + '</p><p class="row">' + act + '</p></div></section>';
     main.innerHTML = h;
     $$('[data-switch]', main).forEach(function (b) { b.addEventListener('click', function () { window.HubAccounts.switchRole(b.getAttribute('data-switch')); route(); }); });
   };
 
   V.labs = function () {
-    main.innerHTML = '<header class="head"><h1 class="mega" data-reveal="words">المعامل</h1><p class="lead">الموقعين الأصليين شغالين زي ما هم. افتح المعمل اللي محتاجه.</p></header><div class="lab-grid">' +
-      '<a class="tile block coral lab big" data-d="0" href="' + LABS.scales + '">' + LAB_ART.measure + '<span class="lab-name">معمل القياس النفسي</span><span class="lab-say">بناء المقاييس، الثبات والصدق، تحليل البنود، بنك المقاييس، ووضع الامتحان.</span><span class="go">افتح المعمل</span></a>' +
-      '<a class="tile block lilac lab big" data-d="90" href="' + LABS.stats + '">' + LAB_ART.stats + '<span class="lab-name">معمل الإحصاء النفسي</span><span class="lab-say">الاختبارات الإحصائية، حجم العينة والقوة، قراءة مخرجات SPSS، وكتابة النتايج.</span><span class="go">افتح المعمل</span></a></div>';
+    main.innerHTML = '<header class="head"><h1 class="mega" data-reveal="words">' + esc(T('n.labs')) + '</h1><p class="lead">' + esc(T('labs.lead')) + '</p></header><div class="lab-grid">' + labCard('scales', true) + labCard('stats', true) + '</div>';
   };
 
   /* ---------- researcher profile ---------- */
   var PF = [
-    ['level', 'المرحلة الدراسية', ['ليسانس/بكالوريوس', 'دبلوم', 'ماجستير', 'دكتوراه', 'بعد الدكتوراه', 'ممارس من غير دراسة حالية']],
-    ['field', 'التخصص', null, 'مثال: علم نفس تربوي، إكلينيكي، قياس وتقويم'],
-    ['stage', 'إنت فين في بحثك؟', ['لسه بدوّر على موضوع', 'عندي موضوع وبكتب الخطة', 'بجمع بيانات', 'بحلّل', 'بكتب', 'خلّصت وبنشر']],
-    ['interests', 'اهتماماتك البحثية', null, 'افصل بينهم بفاصلة'],
-    ['stats', 'مستواك في الإحصاء', ['مبتدئ', 'متوسط', 'متقدم']],
-    ['psychometrics', 'مستواك في القياس النفسي', ['مبتدئ', 'متوسط', 'متقدم']],
-    ['software', 'برامج بتستخدمها', null, 'SPSS، R، JASP، Excel…'],
-    ['hours', 'ساعات متاحة في الأسبوع', null, null, 'number'],
-    ['months', 'المدة المتاحة للبحث (بالشهور)', null, null, 'number'],
-    ['sample', 'تقدر توصل لأنهي عينة؟', null, 'مثال: طلبة جامعة، تلاميذ ابتدائي، مرضى عيادة'],
-    ['supervisor', 'عندك مشرف؟', ['آه', 'لأ', 'لسه']],
-    ['goal', 'هدفك الجاي', null, 'مثال: أخلّص الخطة قبل شهر 3']
+    ['level', 'pf.level', ['ليسانس/بكالوريوس', 'دبلوم', 'ماجستير', 'دكتوراه', 'بعد الدكتوراه', 'ممارس من غير دراسة حالية']],
+    ['field', 'pf.field', null, 'pf.field.h'],
+    ['stage', 'pf.stage', ['لسه بدوّر على موضوع', 'عندي موضوع وبكتب الخطة', 'بجمع بيانات', 'بحلّل', 'بكتب', 'خلّصت وبنشر']],
+    ['interests', 'pf.interests', null, 'pf.interests.h'],
+    ['stats', 'pf.stats', ['مبتدئ', 'متوسط', 'متقدم']],
+    ['psychometrics', 'pf.psy', ['مبتدئ', 'متوسط', 'متقدم']],
+    ['software', 'pf.software', null, null, null, 'SPSS، R، JASP، Excel…'],
+    ['hours', 'pf.hours', null, null, 'number'],
+    ['months', 'pf.months', null, null, 'number'],
+    ['sample', 'pf.sample', null, 'pf.sample.h'],
+    ['supervisor', 'pf.supervisor', ['آه', 'لأ', 'لسه']],
+    ['goal', 'pf.goal', null, 'pf.goal.h']
   ];
   function profileDone() { return PF.filter(function (f) { return String(S.profile[f[0]] || '').trim(); }).length; }
   V.profile = function () {
     var p = S.profile;
-    main.innerHTML = '<header class="head"><h1>ملفي كباحث</h1><p class="lead">كل اللي هنا من كلامك إنت، وتقدر تعدّله أو تمسحه في أي وقت. إحنا مش بنستنتج عنك حاجة من نفسنا.</p></header>' +
+    main.innerHTML = '<header class="head"><h1>' + esc(T('pf.h')) + '</h1><p class="lead">' + esc(T('pf.lead')) + '</p></header>' +
       '<form class="card form" id="pf"><div class="two">' + PF.map(function (f) {
-        return '<div class="fld">' + (f[2] ? sel('pf-' + f[0], f[1], f[2], p[f[0]] || '', f[3]) : field('pf-' + f[0], f[1], p[f[0]] || '', f[3], f[4])) + '</div>';
-      }).join('') + '</div><div class="row form-end"><button class="btn primary" type="submit">احفظ</button><button class="btn danger" type="button" id="pfClear">امسح الملف</button></div></form>';
+        var hint = f[3] ? T(f[3]) : f[5] || '';
+        return '<div class="fld">' + (f[2] ? sel('pf-' + f[0], T(f[1]), optT(f[2]), p[f[0]] || '', hint) : field('pf-' + f[0], T(f[1]), p[f[0]] || '', hint, f[4])) + '</div>';
+      }).join('') + '</div><div class="row form-end"><button class="btn primary" type="submit">' + esc(T('pf.save')) + '</button><button class="btn danger" type="button" id="pfClear">' + esc(T('pf.clear')) + '</button></div></form>';
     $('#pf').addEventListener('submit', function (e) {
       e.preventDefault();
       PF.forEach(function (f) { S.profile[f[0]] = $('#pf-' + f[0]).value.trim(); });
-      if (save()) toast('اتحفظ');
+      if (save()) toast(T('t.saved'));
     });
-    $('#pfClear').addEventListener('click', function () { if (confirm('تمسح ملفك كله؟')) { S.profile = {}; save(); V.profile(); toast('اتمسح'); } });
+    $('#pfClear').addEventListener('click', function () { if (confirm(T('pf.confirm'))) { S.profile = {}; save(); V.profile(); toast(T('t.deleted')); } });
   };
 
   /* ---------- projects ---------- */
@@ -653,6 +652,7 @@
     ['question', 'السؤال'], ['background', 'الخلفية'], ['variables', 'المتغيرات'], ['hypotheses', 'الفروض'], ['design', 'التصميم'],
     ['instruments', 'الأدوات'], ['sample', 'العينة'], ['analysis', 'التحليل'], ['ethics', 'الأخلاقيات'], ['notes', 'ملاحظات المشرف']
   ];
+  /* Field key, Arabic label and hint (used inside drafted Arabic text), field type. Shown labels come from i18n.js (f.<key>). */
   var TEXT = {
     question: [['problem', 'مشكلة البحث', 'إيه المشكلة اللي شايفها، وليه مهمة؟', 'area'], ['q', 'أسئلة البحث', 'سؤال في كل سطر', 'area']],
     background: [['theory', 'الإطار النظري', 'النظرية أو النموذج اللي بتبني عليه', 'area'], ['lit', 'أهم الدراسات السابقة', 'اكتب المرجع والرابط أو DOI لكل دراسة. متكتبش مرجع مش قريته.', 'area'], ['gap', 'الفجوة اللي بتسدّها', 'دي «فجوة محتملة» لحد ما تراجع الأدبيات مراجعة منظمة.', 'area']],
@@ -666,6 +666,26 @@
   var DESIGNS = ['وصفي ارتباطي', 'وصفي مقارن', 'تجريبي (مجموعتين مستقلتين)', 'تجريبي (قياس قبلي وبعدي لنفس المجموعة)', 'شبه تجريبي', 'تصميم الحالة الواحدة (AB / ABAB / خطوط قاعدية متعددة)', 'طولي', 'بناء وتقنين مقياس', 'نوعي', 'مختلط'];
   var ROLE_V = [['iv', 'مستقل'], ['dv', 'تابع'], ['med', 'وسيط'], ['mod', 'معدِّل'], ['cov', 'ضابط']];
   var LEVEL_V = [['nominal', 'اسمي (فئات)'], ['ordinal', 'ترتيبي'], ['scale', 'كمّي (فتري/نسبي)']];
+  I.add({
+    'o.وصفي ارتباطي': ['وصفي ارتباطي', '', 'Descriptive, correlational'], 'o.وصفي مقارن': ['وصفي مقارن', '', 'Descriptive, comparative'],
+    'o.تجريبي (مجموعتين مستقلتين)': ['تجريبي (مجموعتان مستقلتان)', '', 'Experimental (two independent groups)'], 'o.تجريبي (قياس قبلي وبعدي لنفس المجموعة)': ['تجريبي (قياس قبلي وبعدي للمجموعة نفسها)', '', 'Experimental (pre and post test, same group)'],
+    'o.شبه تجريبي': ['شبه تجريبي', '', 'Quasi-experimental'], 'o.تصميم الحالة الواحدة (AB / ABAB / خطوط قاعدية متعددة)': ['تصميم الحالة الواحدة (AB / ABAB / خطوط قاعدية متعددة)', '', 'Single case (AB / ABAB / multiple baseline)'],
+    'o.طولي': ['طولي', '', 'Longitudinal'], 'o.بناء وتقنين مقياس': ['بناء مقياس وتقنينه', 'بناء وتقنين مقياس', 'Scale construction and norming'], 'o.نوعي': ['نوعي', '', 'Qualitative'], 'o.مختلط': ['مختلط', '', 'Mixed methods'],
+    'v.iv': ['مستقل', '', 'Independent'], 'v.dv': ['تابع', '', 'Dependent'], 'v.med': ['وسيط', '', 'Mediator'], 'v.mod': ['معدِّل', '', 'Moderator'], 'v.cov': ['ضابط', '', 'Covariate'],
+    'v.nominal': ['اسمي (فئات)', '', 'Nominal (categories)'], 'v.ordinal': ['ترتيبي', '', 'Ordinal'], 'v.scale': ['كمّي (فتري/نسبي)', '', 'Scale (interval/ratio)'],
+    'v.h': ['متغيرات البحث', '', 'Research variables'], 'v.lead': ['اكتبها مرة واحدة هنا، ومرشد الاختبار الإحصائي يقرأ منها.', 'اكتبهم مرة واحدة هنا. مرشد الاختبار الإحصائي بيقرا منهم.', 'Write them once here; the test guide reads from them.'],
+    'v.name': ['اسم المتغير', '', 'Variable name'], 'v.role': ['دوره', '', 'Role'], 'v.level': ['مستوى القياس', '', 'Level of measurement'], 'v.groups': ['عدد المجموعات', '', 'Number of groups'], 'v.tool': ['أداة قياسه', 'بيتقاس بإيه', 'Measured with'],
+    'v.del': ['احذف المتغير', 'امسح المتغير', 'Delete variable'], 'v.delh': ['حذف', 'مسح', 'Delete'], 'v.none': ['لا توجد متغيرات بعد.', 'لسه مفيش متغيرات.', 'No variables yet.'], 'v.add': ['أضف متغيرًا', 'ضيف متغير', 'Add a variable'], 'v.explain': ['اشرح لي:', '', 'Explain:'],
+    'd.design': ['تصميم البحث', '', 'Research design'], 'd.paired': ['هل القياسات على الأفراد أنفسهم أم على أفراد مختلفين؟', 'القياسات على نفس الأفراد ولا أفراد مختلفين؟', 'Are measurements on the same people or different people?'],
+    'd.paired.h': ['هذا يحدد نوع الاختبار الإحصائي', 'ده بيحدد نوع الاختبار الإحصائي', 'This decides the kind of statistical test'],
+    'd.ind': ['مجموعات مستقلة (أفراد مختلفون)', 'مجموعات مستقلة (أفراد مختلفين)', 'Independent groups (different people)'], 'd.rel': ['قياسات مرتبطة (الأفراد أنفسهم أو أزواج متناظرة)', 'قياسات مرتبطة (نفس الأفراد أو أزواج متناظرة)', 'Related measures (same people or matched pairs)'],
+    'd.note': ['ملاحظات على التصميم', '', 'Notes on the design'], 'd.note.h': ['الضبط، والتوزيع العشوائي، ومصادر التهديد للصدق الداخلي', 'الضبط، التوزيع العشوائي، مصادر التهديد للصدق الداخلي', 'Control, random assignment, threats to internal validity'],
+    'x.explain': ['اشرح لي', '', 'Explain'], 'x.suggest': ['اقترح لي', '', 'Suggest'], 'x.draft': ['مسودة مقترحة', '', 'Suggested draft'],
+    'x.draft.h': ['مسودة مقترحة: راجعها مع مشرفك', '', 'Suggested draft: review it with your supervisor'], 'x.has': ['في هذه الخانة نص مكتوب. سيُضاف الاقتراح تحته دون حذف شيء.', 'عندك نص مكتوب في الخانة دي. الاقتراح هيتضاف تحته، ومش هيمسح حاجة.', 'This field already has text. The suggestion will be added below it; nothing is deleted.'],
+    'x.use': ['استخدم الاقتراح', '', 'Use the suggestion'], 'x.skip': ['تجاهل', '', 'Dismiss'], 'x.ok': ['حسنًا', 'تمام', 'OK'],
+    'x.added': ['أُضيف الاقتراح تحت ما كتبته', 'الاقتراح اتضاف تحت اللي كتبته', 'Suggestion added below your text'], 'x.placed': ['وُضع الاقتراح في الخانة، فعدّله كما تشاء', 'الاقتراح اتحط في الخانة. عدّله براحتك', 'Suggestion placed in the field. Edit it as you like']
+  });
+  function optV(list) { return list.map(function (o) { return [o[0], T('v.' + o[0])]; }); }
 
   function proj(id) { for (var i = 0; i < S.projects.length; i++) if (S.projects[i].id === id) return S.projects[i]; return null; }
   function stepDone(p, k) {
@@ -676,27 +696,27 @@
   function progress(p) { return STEPS.filter(function (s) { return stepDone(p, s[0]); }).length; }
 
   V.projects = function () {
-    var h = '<div class="sec"><h1>مشاريعي البحثية</h1><button class="btn primary" id="newP" type="button">' + ic('plus') + 'مشروع جديد</button></div>';
-    if (!S.projects.length) h += '<div class="card empty"><div class="empty-art">' + rosette(null, false) + '</div><p class="empty-t">لسه مفيش مشاريع.</p><p>المشروع بيجمع سؤالك ومتغيراتك وتصميمك وخطة تحليلك، وبيقولك إيه الناقص.</p></div>';
-    else h += '<div class="plist">' + S.projects.map(function (p) {
-      var n = progress(p), nx = null;
-      STEPS.some(function (s) { if (!stepDone(p, s[0])) { nx = s; return true; } return false; });
-      return '<a class="pcard" data-d="' + (S.projects.indexOf(p) * 70) + '" href="#project/' + p.id + '"><span class="pcard-ros">' + rosette(p, false) + '</span><span class="pcard-body"><h2>' + esc(p.title || 'مشروع من غير عنوان') + '</h2><span class="pcard-meta num">' + n + ' من ' + STEPS.length + ' أجزاء مكتملة</span>' +
-        '<span class="pcard-sub">' + (nx ? 'الجاي: ' + nx[1] : 'كل الأجزاء مكتملة') + ' · آخر تعديل ' + fmtDate(p.updated) + '</span></span></a>';
+    var h = '<div class="sec"><h1>' + esc(T('pj.h')) + '</h1><button class="btn primary" id="newP" type="button">' + ic('plus') + esc(T('pj.new')) + '</button></div>';
+    if (!S.projects.length) h += '<div class="card empty"><div class="empty-art">' + cellmark(null, 'big') + '</div><p class="empty-t">' + esc(T('pj.none')) + '</p><p>' + esc(T('pj.none.lead')) + '</p><p><button class="btn primary" type="button" id="newP2">' + esc(T('p.start')) + '</button></p></div>';
+    else h += '<div class="plist">' + S.projects.map(function (p, i) {
+      var n = progress(p), nx = nextOf(p);
+      return '<a class="pcard" data-d="' + (i * 60) + '" href="#project/' + p.id + '"><span class="pcard-body"><h2>' + esc(p.title || T('p.untitled')) + '</h2><span class="pcard-meta">' + esc(nx ? T('pj.next', { s: stepName(nx[0]) }) : T('pj.all')) + '</span>' +
+        '<span class="pcard-sub">' + T('pj.edited', { d: fmtDate(p.updated) }) + '</span></span><span class="pcard-prog">' + cellmark(p) + '<span class="pcard-n num"><b>' + n + '</b>/' + STEPS.length + '</span></span></a>';
     }).join('') + '</div>';
     main.innerHTML = h;
     $('#newP').addEventListener('click', newProject);
-    $$('.pcard', main).forEach(function (c) { c.addEventListener('click', function () { var r1 = $('.pcard-ros', c), t1 = $('h2', c); if (r1) r1.style.viewTransitionName = 'pros'; if (t1) t1.style.viewTransitionName = 'ptitle'; }); });
+    var n2 = $('#newP2'); if (n2) n2.addEventListener('click', newProject);
   };
 
   V.project = function (id, step) {
     var p = proj(id);
-    if (!p) { main.innerHTML = '<div class="card empty"><p class="empty-t">المشروع ده مش موجود على الجهاز ده.</p><p><a class="btn" href="#projects">رجوع للمشاريع</a></p></div>'; return; }
+    if (p && !p.at) { p.at = {}; STEPS.forEach(function (s) { if (stepDone(p, s[0])) p.at[s[0]] = ''; }); }
+    if (!p) { main.innerHTML = '<div class="card empty"><p class="empty-t">' + esc(T('pj.missing')) + '</p><p><a class="btn" href="#projects">' + esc(T('pj.back')) + '</a></p></div>'; return; }
     step = step || 'overview';
-    var h = '<p class="crumb"><a href="#projects">' + ic('back') + 'كل المشاريع</a></p>' +
-      '<div class="ptitle"><span class="pros" id="pros">' + rosette(p, false) + '</span><div class="ptitle-f"><label for="ptitle">عنوان المشروع</label><textarea id="ptitle" rows="1" placeholder="اكتب عنوان مبدئي">' + esc(p.title) + '</textarea></div></div>' +
-      '<div class="steps" role="tablist" aria-label="أجزاء المشروع"><button type="button" role="tab" data-step="overview" class="ov" aria-selected="' + (step === 'overview') + '"><span class="dot">' + ic('steps') + '</span><span class="lbl">نظرة عامة</span></button>' +
-      STEPS.map(function (s, i) { var ok = stepDone(p, s[0]); return '<button type="button" role="tab" data-step="' + s[0] + '" class="' + (ok ? 'done' : '') + '" aria-selected="' + (step === s[0]) + '"><span class="dot num">' + (ok ? ic('check') : i + 1) + '</span><span class="lbl">' + s[1] + '</span>' + (ok ? sr('مكتمل') : '') + '</button>'; }).join('') + '</div><div id="pane"></div>';
+    var h = '<p class="crumb"><a href="#projects">' + ic('back') + esc(T('pj.all.link')) + '</a></p>' +
+      '<div class="ptitle"><span class="pros" id="pros">' + cellmark(p) + '</span><div class="ptitle-f"><label for="ptitle">' + esc(T('pj.title')) + '</label><textarea id="ptitle" rows="1" placeholder="' + esc(T('pj.title.ph')) + '">' + esc(p.title) + '</textarea></div></div>' +
+      '<div class="steps" role="tablist" aria-label="' + esc(T('pj.parts')) + '"><button type="button" role="tab" data-step="overview" class="ov" aria-selected="' + (step === 'overview') + '"><span class="dot">' + ic('steps') + '</span><span class="lbl">' + esc(T('pj.overview')) + '</span></button>' +
+      STEPS.map(function (s, i) { var ok = stepDone(p, s[0]); return '<button type="button" role="tab" data-step="' + s[0] + '" class="' + (ok ? 'done' : '') + '" aria-selected="' + (step === s[0]) + '"><span class="dot num">' + (ok ? ic('check') : i + 1) + '</span><span class="lbl">' + esc(stepName(s[0])) + '</span>' + (ok ? sr(T('pj.done')) : '') + '</button>'; }).join('') + '</div><div id="pane"></div>';
     main.innerHTML = h;
     var strip = $('.steps', main), cur = $('[aria-selected="true"]', strip);
     if (cur) strip.scrollLeft = cur.offsetLeft - (strip.clientWidth - cur.offsetWidth) / 2;
@@ -725,35 +745,42 @@
         changed = true;
         var b = $('.steps [data-step="' + STEPS[i][0] + '"]');
         if (b) { b.classList.toggle('done', ok); $('.dot', b).innerHTML = ok ? ic('check') : String(i + 1); }
-        if (ok) { gained.push(b); names.push(STEPS[i][1]); }
+        if (ok) { gained.push(b); names.push(stepName(STEPS[i][0])); }
       });
       was = now;
       if (!changed) return;
-      var em = $('#pros'); em.innerHTML = rosette(p, false);
-      $$('[data-d]', em).forEach(function (el) { el.style.animationDelay = '0ms'; });
+      var em = $('#pros'); em.innerHTML = cellmark(p);
       if (!gained.length) return;
       var all = now.every(Boolean), M = window.HubMotion;
-      if (M && !calm()) { M.turn(em); gained.forEach(function (b) { if (b) M.burst($('.dot', b), 12); }); if (all) M.celebrate(); }
-      toast(all ? 'كمّلت الأجزاء العشرة' : 'جزء «' + names[0] + '» اكتمل');
+      if (M && !calm()) { M.turn(em); gained.forEach(function (b) { if (b) M.burst($('.dot', b), 10); }); if (all) M.celebrate(); }
+      toast(all ? T('t.allsteps') : T('t.step', { s: names[0] }));
     };
   };
-  function touch(p) { p.updated = today(); save(); if (touch.after) touch.after(p); }
+  /* Saving a project also records the day each part first became complete, so the timeline is built from real dates. */
+  function touch(p) {
+    p.updated = today(); p.at = p.at || {};
+    STEPS.forEach(function (s) { if (stepDone(p, s[0])) { if (p.at[s[0]] == null) p.at[s[0]] = p.updated; } else if (p.at[s[0]] != null) delete p.at[s[0]]; });
+    save(); if (touch.after) touch.after(p);
+  }
   function tick() { var s = $('#saved'); if (!s) return; s.classList.remove('tick'); void s.offsetWidth; s.classList.add('tick'); }
 
   function overview(p, pane) {
-    var n = progress(p);
-    pane.innerHTML = '<div class="card over"><div class="over-ros">' + rosette(p, true) + '</div><div class="over-body"><h2>إيه الناقص في مشروعك؟</h2><p class="muted small num">' + n + ' من ' + STEPS.length + ' أجزاء مكتملة</p><ul class="todo">' +
-      STEPS.map(function (s, i) { var ok = stepDone(p, s[0]); return '<li><a href="#project/' + p.id + '/' + s[0] + '"><span class="mk ' + (ok ? 'ok' : 'no') + ' num" aria-hidden="true">' + (ok ? ic('check') : i + 1) + '</span><span>' + s[1] + '</span>' + (ok ? '' : '<span class="muted small miss">(ناقص)</span>') + '</a></li>'; }).join('') + '</ul></div></div>' +
+    var n = progress(p), left = STEPS.filter(function (s) { return !stepDone(p, s[0]); });
+    pane.innerHTML = '<div class="card over"><div class="over-head"><h2>' + esc(T('pj.what')) + '</h2><p class="proj-count"><span class="num big-n">' + n + '</span><span>' + esc(T('p.countof', { t: STEPS.length })) + '</span></p></div>' + stageCells(p) + projectTimeline(p) +
+      (left.length ? '<h3 class="mini-h">' + esc(T('p.left.list')) + '</h3><ul class="todo">' + left.map(function (s) { var i = STEPS.indexOf(s); return '<li><a href="#project/' + p.id + '/' + s[0] + '"><span class="mk no num" aria-hidden="true">' + (i + 1) + '</span><span>' + esc(stepName(s[0])) + '</span><span class="muted small">' + esc(stepHint(s[0])) + '</span></a></li>'; }).join('') + '</ul>' : '') + '</div>' +
       advise(p) +
-      '<div class="card tools" id="ptools"><h2>أدوات</h2><div class="row"><a class="btn" href="' + LABS.stats + '">' + ic('stats') + 'افتح معمل الإحصاء</a><a class="btn" href="' + LABS.scales + '">' + ic('measure') + 'افتح معمل القياس</a><button class="btn" type="button" id="pPrint">' + ic('print') + 'اطبع / PDF</button><button class="btn" type="button" id="pExport">' + ic('download') + 'نزّل نسخة (JSON)</button><button class="btn danger" type="button" id="pDel">' + ic('trash') + 'امسح المشروع</button></div></div>';
+      '<div class="card tools" id="ptools"><h2>' + esc(T('pj.tools')) + '</h2><div class="row"><a class="btn" href="' + LABS.stats + '">' + ic('stats') + esc(T('lab.stats')) + '</a><a class="btn" href="' + LABS.scales + '">' + ic('measure') + esc(T('lab.scales')) + '</a><button class="btn" type="button" id="pPrint">' + ic('print') + esc(T('pj.print')) + '</button><button class="btn" type="button" id="pExport">' + ic('download') + esc(T('pj.export')) + '</button><button class="btn danger" type="button" id="pDel">' + ic('trash') + esc(T('pj.delete')) + '</button></div></div>';
     $('#pPrint').addEventListener('click', function () { printable(p); });
     $('#pExport').addEventListener('click', function () {
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }));
       a.download = 'project-' + p.id + '.json'; document.body.appendChild(a); a.click(); a.remove();
     });
-    $('#pDel').addEventListener('click', function () { if (confirm('تمسح المشروع ده نهائي؟')) { S.projects = S.projects.filter(function (x) { return x.id !== p.id; }); save(); location.hash = '#projects'; } });
+    $('#pDel').addEventListener('click', function () { if (confirm(T('pj.delete.q'))) { S.projects = S.projects.filter(function (x) { return x.id !== p.id; }); save(); location.hash = '#projects'; } });
   }
+
+  /* Guidance text that is still Arabic only keeps Arabic direction inside the English interface. */
+  function arAttr() { return I.rtl() ? '' : ' lang="ar" dir="rtl"'; }
 
   /* ---------- «اشرح لي» and «اقترح لي»: rule-based help inside the project workspace ---------- */
   /* Each entry: what it means, why it matters, a short example, a common mistake. Plain text, no citations. */
@@ -952,15 +979,15 @@
       var nx = null;
       STEPS.some(function (s) { if (s[0] !== 'notes' && !stepDone(p, s[0])) { nx = s; return true; } return false; });
       if (!nx) return { text: 'كل الأجزاء مكتوبة. اطبع نسخة من «نظرة عامة» وراجعها مع مشرفك، وحدد ميعاد المقابلة: [التاريخ].' };
-      return { text: 'أكمّل جزء «' + nx[1] + '» (' + stepHint(nx[0]) + ') قبل [اكتب الميعاد].' };
+      return { text: 'أكمّل جزء «' + nx[1] + '» (' + stepHintAr(nx[0]) + ') قبل [اكتب الميعاد].' };
     }
   };
   /* A field with its help row. Markup only; helpWire() attaches behaviour. */
   function helpRow(key) {
     var h = '<div class="helprow">';
-    if (EXPLAIN[key]) h += '<button class="chipbtn" type="button" data-explain="' + key + '" aria-expanded="false" aria-controls="xp-' + key + '">اشرح لي</button>';
-    if (SUGGEST[key]) h += '<button class="chipbtn sug" type="button" data-suggest="' + key + '" aria-expanded="false" aria-controls="sg-' + key + '">اقترح لي</button>';
-    return h + '</div>' + (EXPLAIN[key] ? '<div class="xpanel" id="xp-' + key + '" hidden></div>' : '') + (SUGGEST[key] ? '<div class="spanel" id="sg-' + key + '" role="region" aria-label="مسودة مقترحة" hidden></div>' : '');
+    if (EXPLAIN[key]) h += '<button class="chipbtn" type="button" data-explain="' + key + '" aria-expanded="false" aria-controls="xp-' + key + '">' + esc(T('x.explain')) + '</button>';
+    if (SUGGEST[key]) h += '<button class="chipbtn sug" type="button" data-suggest="' + key + '" aria-expanded="false" aria-controls="sg-' + key + '">' + esc(T('x.suggest')) + '</button>';
+    return h + '</div>' + (EXPLAIN[key] ? '<div class="xpanel" id="xp-' + key + '"' + arAttr() + ' hidden></div>' : '') + (SUGGEST[key] ? '<div class="spanel" id="sg-' + key + '" role="region" aria-label="' + esc(T('x.draft')) + '" hidden></div>' : '');
   }
   function helpWire(p, root) {
     $$('[data-explain]', root).forEach(function (b) {
@@ -976,10 +1003,10 @@
         var key = b.getAttribute('data-suggest'), box = document.getElementById('sg-' + key), el = document.getElementById('f-' + key);
         if (!box.hidden) { box.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
         var r = SUGGEST[key](p);
-        if (r.need) box.innerHTML = '<p class="sg-need">' + esc(r.need) + '</p><p class="row"><button class="btn" type="button" data-skip="' + key + '">تمام</button></p>';
-        else box.innerHTML = '<p class="sg-label">مسودة مقترحة: راجعها مع مشرفك</p><p class="sg-text">' + esc(r.text).replace(/\n/g, '<br>') + '</p>' +
-          (el.value.trim() ? '<p class="sg-note">عندك نص مكتوب في الخانة دي. الاقتراح هيتضاف تحته، ومش هيمسح حاجة.</p>' : '') +
-          '<p class="row"><button class="btn primary" type="button" data-use="' + key + '">استخدم الاقتراح</button><button class="btn" type="button" data-skip="' + key + '">تجاهل</button></p>';
+        if (r.need) box.innerHTML = '<p class="sg-need">' + esc(r.need) + '</p><p class="row"><button class="btn" type="button" data-skip="' + key + '">' + esc(T('x.ok')) + '</button></p>';
+        else box.innerHTML = '<p class="sg-label">' + esc(T('x.draft.h')) + '</p><p class="sg-text"' + arAttr() + '>' + esc(r.text).replace(/\n/g, '<br>') + '</p>' +
+          (el.value.trim() ? '<p class="sg-note">' + esc(T('x.has')) + '</p>' : '') +
+          '<p class="row"><button class="btn primary" type="button" data-use="' + key + '">' + esc(T('x.use')) + '</button><button class="btn" type="button" data-skip="' + key + '">' + esc(T('x.skip')) + '</button></p>';
         box.hidden = false; b.setAttribute('aria-expanded', 'true');
         var skip = $('[data-skip]', box), use = $('[data-use]', box);
         skip.addEventListener('click', function () { box.hidden = true; b.setAttribute('aria-expanded', 'false'); b.focus(); });
@@ -988,7 +1015,7 @@
           el.value = (cur ? cur + '\n\n' : '') + r.text;
           el.dispatchEvent(new Event('input', { bubbles: true }));
           box.hidden = true; b.setAttribute('aria-expanded', 'false'); el.focus();
-          toast(cur ? 'الاقتراح اتضاف تحت اللي كتبته' : 'الاقتراح اتحط في الخانة. عدّله براحتك');
+          toast(T(cur ? 'x.added' : 'x.placed'));
         });
       });
     });
@@ -996,8 +1023,8 @@
 
   function textPane(p, step, pane) {
     p.d = p.d || {};
-    pane.innerHTML = '<form class="card form">' + TEXT[step].map(function (f) { return '<div class="hf">' + field('f-' + f[0], f[1], p.d[f[0]] || '', f[2], f[3]) + helpRow(f[0]) + '</div>'; }).join('') +
-      '<p class="muted small autosave" id="saved" aria-live="polite">' + ic('check') + 'بيتحفظ لوحده وإنت بتكتب.</p></form>' + nextBtn(p, step);
+    pane.innerHTML = '<form class="card form">' + TEXT[step].map(function (f) { return '<div class="hf">' + field('f-' + f[0], T('f.' + f[0]), p.d[f[0]] || '', T('f.' + f[0] + '.h'), f[3]) + helpRow(f[0]) + '</div>'; }).join('') +
+      '<p class="muted small autosave" id="saved" aria-live="polite">' + ic('check') + esc(T('pj.autosave')) + '</p></form>' + nextBtn(p, step);
     $$('[data-f]', pane).forEach(function (el) {
       el.addEventListener('input', function () { p.d[el.id.slice(2)] = el.value; touch(p); tick(); });
     });
@@ -1005,13 +1032,13 @@
   }
   function nextBtn(p, step) {
     var i = STEPS.map(function (s) { return s[0]; }).indexOf(step), n = STEPS[i + 1];
-    return '<p class="row step-end"><a class="btn" href="#project/' + p.id + '/overview">نظرة عامة</a>' + (n ? '<a class="btn primary" href="#project/' + p.id + '/' + n[0] + '">التالي: ' + n[1] + '</a>' : '') + '</p>';
+    return '<p class="row step-end"><a class="btn" href="#project/' + p.id + '/overview">' + esc(T('pj.overview')) + '</a>' + (n ? '<a class="btn primary" href="#project/' + p.id + '/' + n[0] + '">' + esc(T('pj.nextstep', { s: stepName(n[0]) })) + ic('fwd') + '</a>' : '') + '</p>';
   }
 
   function designPane(p, pane) {
-    pane.innerHTML = '<form class="card form"><div class="hf">' + sel('f-design', 'تصميم البحث', DESIGNS, p.design) + helpRow('design') + '</div>' +
-      '<div class="hf">' + sel('f-paired', 'القياسات على نفس الأفراد ولا أفراد مختلفين؟', [['ind', 'مجموعات مستقلة (أفراد مختلفين)'], ['rel', 'قياسات مرتبطة (نفس الأفراد أو أزواج متناظرة)']], p.paired, 'ده بيحدد نوع الاختبار الإحصائي') + helpRow('paired') + '</div>' +
-      '<div class="hf">' + field('f-dnote', 'ملاحظات على التصميم', (p.d || {}).dnote || '', 'الضبط، التوزيع العشوائي، مصادر التهديد للصدق الداخلي', 'area') + helpRow('dnote') + '</div></form>' + nextBtn(p, 'design');
+    pane.innerHTML = '<form class="card form"><div class="hf">' + sel('f-design', T('d.design'), optT(DESIGNS), p.design) + helpRow('design') + '</div>' +
+      '<div class="hf">' + sel('f-paired', T('d.paired'), [['ind', T('d.ind')], ['rel', T('d.rel')]], p.paired, T('d.paired.h')) + helpRow('paired') + '</div>' +
+      '<div class="hf">' + field('f-dnote', T('d.note'), (p.d || {}).dnote || '', T('d.note.h'), 'area') + helpRow('dnote') + '</div></form>' + nextBtn(p, 'design');
     helpWire(p, pane);
     $('#f-design').addEventListener('change', function () { p.design = this.value; touch(p); });
     $('#f-paired').addEventListener('change', function () { p.paired = this.value; touch(p); });
@@ -1021,13 +1048,13 @@
   function varsPane(p, pane) {
     p.vars = p.vars || [];
     function draw() {
-      pane.innerHTML = '<div class="card vars"><h2>متغيرات البحث</h2><p class="muted small">اكتبهم مرة واحدة هنا. مرشد الاختبار الإحصائي بيقرا منهم.</p><div class="tablewrap"><table><thead><tr><th>اسم المتغير</th><th>دوره</th><th>مستوى القياس</th><th>عدد المجموعات</th><th>بيتقاس بإيه</th><th>' + sr('مسح') + '</th></tr></thead><tbody>' +
+      pane.innerHTML = '<div class="card vars"><h2>' + esc(T('v.h')) + '</h2><p class="muted small">' + esc(T('v.lead')) + '</p><div class="tablewrap"><table><thead><tr><th>' + esc(T('v.name')) + '</th><th>' + esc(T('v.role')) + '</th><th>' + esc(T('v.level')) + '</th><th>' + esc(T('v.groups')) + '</th><th>' + esc(T('v.tool')) + '</th><th>' + sr(esc(T('v.delh'))) + '</th></tr></thead><tbody>' +
         (p.vars.length ? p.vars.map(function (v, i) {
-          return '<tr data-i="' + i + '"><td><input type="text" data-k="name" aria-label="اسم المتغير" value="' + esc(v.name) + '"></td><td><select data-k="role" aria-label="دوره">' + opts(ROLE_V, v.role) + '</select></td><td><select data-k="level" aria-label="مستوى القياس">' + opts(LEVEL_V, v.level) + '</select></td><td><input type="number" min="2" data-k="groups" aria-label="عدد المجموعات" value="' + esc(v.groups || '') + '"' + (v.level === 'scale' ? ' disabled' : '') + '></td><td><input type="text" data-k="tool" aria-label="بيتقاس بإيه" value="' + esc(v.tool || '') + '"></td><td><button class="btn ghost icon" type="button" data-del aria-label="امسح المتغير">' + ic('close') + '</button></td></tr>';
-        }).join('') : '<tr class="none"><td colspan="6" class="muted">لسه مفيش متغيرات.</td></tr>') +
-        '</tbody></table></div><p class="vars-end"><button class="btn" type="button" id="addV">' + ic('plus') + 'ضيف متغير</button></p>' +
-        '<div class="helprow cols"><span class="helprow-t">اشرح لي:</span>' + [['v-name', 'اسم المتغير'], ['v-role', 'دوره'], ['v-level', 'مستوى القياس'], ['v-groups', 'عدد المجموعات'], ['v-tool', 'بيتقاس بإيه']].map(function (c) { return '<button class="chipbtn" type="button" data-shared data-explain="' + c[0] + '" aria-expanded="false" aria-controls="xp-' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
-        ['v-name', 'v-role', 'v-level', 'v-groups', 'v-tool'].map(function (k) { return '<div class="xpanel" id="xp-' + k + '" hidden></div>'; }).join('') + '</div>' + advise(p) + nextBtn(p, 'variables');
+          return '<tr data-i="' + i + '"><td><input type="text" data-k="name" aria-label="' + esc(T('v.name')) + '" value="' + esc(v.name) + '"></td><td><select data-k="role" aria-label="' + esc(T('v.role')) + '">' + opts(optV(ROLE_V), v.role) + '</select></td><td><select data-k="level" aria-label="' + esc(T('v.level')) + '">' + opts(optV(LEVEL_V), v.level) + '</select></td><td><input type="number" min="2" data-k="groups" aria-label="' + esc(T('v.groups')) + '" value="' + esc(v.groups || '') + '"' + (v.level === 'scale' ? ' disabled' : '') + '></td><td><input type="text" data-k="tool" aria-label="' + esc(T('v.tool')) + '" value="' + esc(v.tool || '') + '"></td><td><button class="btn ghost icon" type="button" data-del aria-label="' + esc(T('v.del')) + '">' + ic('close') + '</button></td></tr>';
+        }).join('') : '<tr class="none"><td colspan="6" class="muted">' + esc(T('v.none')) + '</td></tr>') +
+        '</tbody></table></div><p class="vars-end"><button class="btn" type="button" id="addV">' + ic('plus') + esc(T('v.add')) + '</button></p>' +
+        '<div class="helprow cols"><span class="helprow-t">' + esc(T('v.explain')) + '</span>' + [['v-name', T('v.name')], ['v-role', T('v.role')], ['v-level', T('v.level')], ['v-groups', T('v.groups')], ['v-tool', T('v.tool')]].map(function (c) { return '<button class="chipbtn" type="button" data-shared data-explain="' + c[0] + '" aria-expanded="false" aria-controls="xp-' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+        ['v-name', 'v-role', 'v-level', 'v-groups', 'v-tool'].map(function (k) { return '<div class="xpanel" id="xp-' + k + '"' + arAttr() + ' hidden></div>'; }).join('') + '</div>' + advise(p) + nextBtn(p, 'variables');
       helpWire(p, pane);
       $('#addV').addEventListener('click', function () {
         p.vars.push({ name: '', role: p.vars.length ? 'dv' : 'iv', level: 'scale', groups: '', tool: '' }); touch(p); draw();
@@ -1092,46 +1119,48 @@
   }
   function advise(p) {
     var r = recommend(p), head = '<div class="advice-head"><span class="tile-ic">' + ic('guide') + '</span><h3>مرشد الاختبار الإحصائي</h3></div>';
-    if (!r) return '<div class="advice warn">' + head + '<p>اكتب متغير مستقل ومتغير تابع على الأقل في جزء <a href="#project/' + p.id + '/variables">المتغيرات</a>، وهنقترح الاختبار المناسب.</p></div>';
-    if (r.need) return '<div class="advice warn">' + head + '<p>' + esc(r.need) + '</p></div>';
-    return '<div class="advice">' + head + r.recs.map(function (x) {
+    if (!r) return '<div class="advice warn"' + arAttr() + '>' + head + '<p>اكتب متغير مستقل ومتغير تابع على الأقل في جزء <a href="#project/' + p.id + '/variables">المتغيرات</a>، وهنقترح الاختبار المناسب.</p></div>';
+    if (r.need) return '<div class="advice warn"' + arAttr() + '>' + head + '<p>' + esc(r.need) + '</p></div>';
+    return '<div class="advice"' + arAttr() + '>' + head + r.recs.map(function (x) {
       return '<div class="rec"><div class="rec-main"><p class="rec-test"><strong>' + esc(x.test) + '</strong></p><p class="small">ليه: ' + esc(x.why) + '</p>' + (x.alt ? '<p class="small">لو الافتراضات مش متحققة: ' + esc(x.alt) + '</p>' : '') + '</div><div class="rec-checks"><p class="small rec-sub">افحص قبل ما تحلل:</p><ul class="small checks">' + x.check.map(function (c) { return '<li>' + ic('clock') + '<span>' + esc(c) + '</span></li>'; }).join('') + '</ul></div></div>';
     }).join('') + r.extra.map(function (e) { return '<p class="small extra">' + esc(e) + '</p>'; }).join('') +
       '<p class="small muted advice-note">الاقتراح ده مبني على أول متغير تابع وأول متغير مستقل ومستوى قياسهم زي ما كتبتهم. راجعه مع مشرفك، واكتب حجم الأثر وفترة الثقة مع أي نتيجة.</p><p><a class="btn" href="' + LABS.stats + '">' + ic('stats') + 'نفّذه في معمل الإحصاء</a></p></div>';
   }
 
   function printable(p) {
-    var h = '<h1>' + esc(p.title || 'مشروع بحثي') + '</h1><p class="muted small">آخر تعديل ' + fmtDate(p.updated) + '</p>';
+    var h = '<h1>' + esc(p.title || T('p.untitled')) + '</h1><p class="muted small">' + T('pj.edited', { d: fmtDate(p.updated) }) + '</p>';
     h += '<div class="card"><h2>التصميم</h2><p>' + esc(p.design || '—') + '</p><p>' + esc((p.d || {}).dnote || '') + '</p></div>';
     h += '<div class="card"><h2>المتغيرات</h2><ul>' + (p.vars || []).map(function (v) { return '<li>' + esc(v.name) + ' — ' + esc(label(ROLE_V, v.role)) + '، ' + esc(label(LEVEL_V, v.level)) + (v.tool ? '، بيتقاس بـ' + esc(v.tool) : '') + '</li>'; }).join('') + '</ul></div>';
-    STEPS.forEach(function (s) { if (!TEXT[s[0]]) return; h += '<div class="card"><h2>' + s[1] + '</h2>' + TEXT[s[0]].map(function (f) { return '<h3>' + esc(f[1]) + '</h3><p>' + esc((p.d || {})[f[0]] || '—').replace(/\n/g, '<br>') + '</p>'; }).join('') + '</div>'; });
-    main.innerHTML = '<p class="row"><a class="btn" href="#project/' + p.id + '">رجوع</a></p><div class="printout">' + h + advise(p) + '</div>';
+    STEPS.forEach(function (s) { if (!TEXT[s[0]]) return; h += '<div class="card"><h2>' + esc(stepName(s[0])) + '</h2>' + TEXT[s[0]].map(function (f) { return '<h3>' + esc(T('f.' + f[0])) + '</h3><p>' + esc((p.d || {})[f[0]] || '—').replace(/\n/g, '<br>') + '</p>'; }).join('') + '</div>'; });
+    main.innerHTML = '<p class="row"><a class="btn" href="#project/' + p.id + '">' + esc(T('pj.back.print')) + '</a></p><div class="printout">' + h + advise(p) + '</div>';
     setTimeout(function () { window.print(); }, 150);
   }
   function label(list, v) { for (var i = 0; i < list.length; i++) if (list[i][0] === v) return list[i][1]; return ''; }
-
   /* ---------- family: guardian consent + children ---------- */
   var GRADES = ['أولى ابتدائي', 'تانية ابتدائي', 'تالتة ابتدائي', 'رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'];
+  function gradeName(g) { return I.has('gr.' + g) ? T('gr.' + g) : g; }
   V.family = function () {
-    var h = '<header class="head"><h1>' + (S.role === 'specialist' ? 'الأطفال اللي بتابعهم' : 'أولادي') + '</h1></header>';
+    var h = '<header class="head"><h1>' + esc(T(S.role === 'specialist' ? 'k.title.s' : 'k.title.p')) + '</h1></header>';
     if (S.kids.length) h += '<div class="kids">' + S.kids.map(function (k) {
-      return '<div class="kid-card"><span class="kid-av" aria-hidden="true">' + esc(String(k.child || '').trim().charAt(0)) + '</span><div><h2>' + esc(k.child) + '</h2><p class="kid-meta"><span class="num">' + esc(k.age) + '</span> سنين · ' + esc(k.grade) + '</p><p class="small kid-consent">موافقة ولي الأمر: ' + esc(k.guardian) + ' · ' + fmtDate(k.date) + '</p><a class="btn" href="#kids">افتح الأنشطة</a><a class="btn" href="#cases/parent/' + esc(k.id) + '">احكي للأخصائي عن ' + esc(k.child) + '</a></div></div>';
+      var g = growth(k);
+      return '<article class="kid-card' + (g ? ' has-rings' : '') + '">' + wannous('', 'kid-av') + '<div class="kid-card-b"><h2>' + esc(k.child) + '</h2><p class="kid-meta"><span class="num">' + esc(k.age) + '</span> ' + esc(T('fam.years')) + ' — ' + esc(gradeName(k.grade)) + '</p><p class="small kid-consent">' + T('fam.consent', { g: esc(k.guardian), d: fmtDate(k.date) }) + '</p>' +
+        '<p class="row"><a class="btn primary" href="#kids">' + esc(T('k.open')) + '</a><a class="btn" href="#cases/parent/' + esc(k.id) + '">' + esc(T('fam.tell', { c: k.child })) + '</a></p></div>' + (g ? '<div class="kid-card-rings"><h3 class="mini-h">' + esc(T('fam.growth')) + '</h3>' + g + '<p class="small muted">' + esc(T('gr.note')) + '</p></div>' : '') + '</article>';
     }).join('') + '</div>';
-    h += '<div class="sec"><h2>تسجيل طفل</h2></div><form class="card form" id="kf" novalidate>' +
-      '<p class="notice">الأنشطة هنا للتنمية والمتابعة. مش اختبار ذكاء ولا تشخيص، ونتايجها مينفعش يتبني عليها قرار مصيري عن الطفل.</p><div class="two">' +
-      '<div class="fld">' + field('k-guardian', 'اسم ولي الأمر', '') + '</div><div class="fld">' + field('k-child', 'اسم الابن أو البنت', '') + '</div>' +
-      '<div class="fld">' + field('k-age', 'السن', '', 'من 5 لـ13 سنة', 'number') + '</div><div class="fld">' + sel('k-grade', 'الصف الدراسي', GRADES, '') + '</div></div>' +
-      '<label class="check" for="k-ok"><input type="checkbox" id="k-ok"><span>أنا ولي أمر الطفل، وموافق إنه يستخدم أنشطة المنصة وإن نتايج الأنشطة تتسجل لمتابعة تقدّمه.</span></label>' +
-      '<p id="k-err" class="small err" role="alert"></p><p class="form-end"><button class="btn primary" type="submit">سجّل</button></p></form>';
+    h += '<div class="sec"><h2>' + esc(T('fam.reg')) + '</h2></div><form class="card form" id="kf" novalidate>' +
+      '<p class="notice">' + esc(T('fam.notice')) + '</p><div class="two">' +
+      '<div class="fld">' + field('k-guardian', T('fam.guardian'), '') + '</div><div class="fld">' + field('k-child', T('fam.child'), '') + '</div>' +
+      '<div class="fld">' + field('k-age', T('fam.age'), '', T('fam.age.h'), 'number') + '</div><div class="fld">' + sel('k-grade', T('fam.grade'), GRADES.map(function (g) { return [g, gradeName(g)]; }), '') + '</div></div>' +
+      '<label class="check" for="k-ok"><input type="checkbox" id="k-ok"><span>' + esc(T('fam.ok')) + '</span></label>' +
+      '<p id="k-err" class="small err" role="alert"></p><p class="form-end"><button class="btn primary" type="submit">' + esc(T('fam.submit')) + '</button></p></form>';
     main.innerHTML = h;
     var err = $('#k-err');
     $('#kf').addEventListener('submit', function (e) {
       e.preventDefault();
       var g = $('#k-guardian').value.trim(), c = $('#k-child').value.trim(), a = parseInt($('#k-age').value, 10), gr = $('#k-grade').value, ok = $('#k-ok').checked;
-      var m = !g ? 'اكتب اسم ولي الأمر.' : !c ? 'اكتب اسم الابن أو البنت.' : !(a >= 5 && a <= 13) ? 'السن لازم يكون من 5 لـ13 سنة.' : !gr ? 'اختار الصف الدراسي.' : !ok ? 'لازم موافقة ولي الأمر علشان نسجّل الطفل.' : '';
+      var m = !g ? T('fam.e.guardian') : !c ? T('fam.e.child') : !(a >= 5 && a <= 13) ? T('fam.e.age') : !gr ? T('fam.e.grade') : !ok ? T('fam.e.ok') : '';
       if (m) { err.textContent = m; return; }
       S.kids.push({ id: uid(), guardian: g, child: c, age: a, grade: gr, date: today(), consent: 'v1' });
-      save(); V.family(); toast('اتسجّل');
+      save(); V.family(); toast(T('t.registered'));
     });
     var w = who();
     if (w.mode === 'on' && w.signedIn && (w.role === 'parent' || w.role === 'specialist')) loadMod('account', function (ok) { if (ok && window.HubAccountUI && (location.hash || '').slice(1).split('/')[0] === 'family') window.HubAccountUI.family(main); });
@@ -1146,10 +1175,12 @@
     document.body.classList.remove('is-intro');
     document.body.classList.toggle('on-assistant', r === 'assistant' || r === 'kids' || r === 'account' || r === 'admin');
     document.body.classList.toggle('on-kids', r === 'kids');
+    document.body.setAttribute('data-route', r);
+    arabicOnly(false);
     if (!can(location.hash || '#home')) V.blocked(accessKey(location.hash));
     else if (MODS[r]) modView(r, parts[1], parts[2]); else V[r](parts[1], parts[2]);
     drawNav(r === 'project' ? 'projects' : r);
-    document.title = BRAND + ' — منصة البحث وتنمية القدرات';
+    document.title = T('doc.title');
     if (route.ready) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     route.ready = true;
     stage(r);
@@ -1157,12 +1188,6 @@
   /* After a render: hand each marked element its place in the entrance sequence, and count numbers up. */
   function stage(r) {
     $$('[data-d]', main).forEach(function (el) { el.style.animationDelay = el.getAttribute('data-d') + 'ms'; });
-    if (!calm()) $$('text[data-count]', main).forEach(function (el) {
-      var to = +el.getAttribute('data-count'), t0 = 0;
-      if (!(to > 0)) return;
-      function step(t) { if (!t0) { t0 = t + 500; el.textContent = '0'; } var k = Math.min(1, Math.max(0, (t - t0) / 800)); el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = String(to); }
-      requestAnimationFrame(step);
-    });
     if (window.HubMotion) window.HubMotion.after(main, r);
   }
   /* Route changes cross-fade through the View Transitions API where it exists; otherwise they are instant. */
@@ -1180,7 +1205,11 @@
     data: function (name) { if (!S.mods || typeof S.mods !== 'object') S.mods = {}; if (!S.mods[name]) S.mods[name] = {}; return S.mods[name]; },
     state: function () { return S; }, save: save, esc: esc, $: $, $$: $$, toast: toast, ic: ic, field: field, sel: sel, opts: opts,
     loadMod: loadMod, uid: uid, today: today, plural: plural, calm: calm, labs: LABS, go: function (hash) { location.hash = hash; },
-    can: can, who: who, roles: ROLES, adminRoles: ADMIN_ROLES, fmtDate: fmtDate, ACCESS: ACCESS
+    can: can, who: who, roles: ROLES, adminRoles: ADMIN_ROLES, fmtDate: fmtDate, ACCESS: ACCESS,
+    /* language: t(key, vars), tn(key, n), lang() = 'ar' | 'eg' | 'en', rtl() */
+    t: T, tn: TN, lang: I.lang, rtl: I.rtl, i18n: I,
+    /* brand drawings and shared charts (hub/charts.js) */
+    waw: waw, wannous: wannous, charts: window.HubCharts, growth: growth, brand: { latin: BRAND, arabic: BRAND_AR }
   };
   /* Accounts (hub/accounts.js): sign-in state, cloud copy, links. Absent or inactive, the hub runs on this device only. */
   var lastWho = '';
@@ -1193,11 +1222,11 @@
     sync: function () { drawAcct(); }
   });
   lastWho = whoKey();
-  /* Floating launcher: opens the assistant as a panel over the current page. */
+  /* Floating launcher: opens the assistant as a panel over the current page. Its mark is the «و». */
   (function () {
     var fab = document.createElement('button');
-    fab.type = 'button'; fab.className = 'assist-fab'; fab.setAttribute('aria-label', 'افتح المساعد');
-    fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3-6.3-2.2 6.3-2.2z" fill="currentColor"/><circle cx="19" cy="5" r="1.6" fill="currentColor"/></svg><span>المساعد</span>';
+    fab.type = 'button'; fab.className = 'assist-fab'; fab.setAttribute('aria-label', T('assist.open'));
+    fab.innerHTML = waw('fab-waw') + '<span>' + esc(T('assist.fab')) + '</span>';
     fab.addEventListener('click', function () {
       loadMod('assistant', function (ok) {
         if (ok && window.HubAssistant && window.HubAssistant.open) window.HubAssistant.open({ context: { label: document.title, route: (location.hash || '#home').slice(1) } });
@@ -1207,13 +1236,14 @@
     document.body.appendChild(fab);
   })();
   /* Contact the owner on WhatsApp. Hidden on the intro and on the children's screens. */
+  var WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4a9.6 9.6 0 0 0-8.2 14.6L2.4 21.6l4.8-1.3A9.6 9.6 0 1 0 12 2.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.7 7.3c.3-.5.6-.6.9-.6h.6c.2 0 .5.1.6.4l.9 2.1c.1.3 0 .5-.1.7l-.6.7c-.2.2-.2.4-.1.6.5.9 1.2 1.7 2 2.3.5.4 1.1.7 1.6.9.2.1.4.1.6-.1l.8-.9c.2-.2.4-.3.7-.2l2 .9c.3.1.5.4.4.7-.1.9-.5 1.6-1.3 2-.7.3-1.6.4-3-.1-1.7-.6-3.3-1.9-4.4-3.4-.8-1.1-1.4-2.4-1.4-3.6 0-.7.3-1.3.7-1.8z" fill="currentColor"/></svg>';
   (function () {
     var wa = document.createElement('button');
-    wa.type = 'button'; wa.className = 'wa-fab'; wa.setAttribute('aria-label', 'كلّمنا على واتساب'); wa.title = 'كلّمنا على واتساب';
+    wa.type = 'button'; wa.className = 'wa-fab'; wa.setAttribute('aria-label', T('wa.fab')); wa.title = T('wa.fab');
     wa.addEventListener('click', openWhatsApp);
-    wa.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4a9.6 9.6 0 0 0-8.2 14.6L2.4 21.6l4.8-1.3A9.6 9.6 0 1 0 12 2.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.7 7.3c.3-.5.6-.6.9-.6h.6c.2 0 .5.1.6.4l.9 2.1c.1.3 0 .5-.1.7l-.6.7c-.2.2-.2.4-.1.6.5.9 1.2 1.7 2 2.3.5.4 1.1.7 1.6.9.2.1.4.1.6-.1l.8-.9c.2-.2.4-.3.7-.2l2 .9c.3.1.5.4.4.7-.1.9-.5 1.6-1.3 2-.7.3-1.6.4-3-.1-1.7-.6-3.3-1.9-4.4-3.4-.8-1.1-1.4-2.4-1.4-3.6 0-.7.3-1.3.7-1.8z" fill="currentColor"/></svg>';
+    wa.innerHTML = WA_ICON;
     document.body.appendChild(wa);
-    Array.prototype.forEach.call(document.querySelectorAll('[data-wa]'), function (b) { b.addEventListener('click', openWhatsApp); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wa]'), function (b) { b.insertAdjacentHTML('afterbegin', WA_ICON); b.addEventListener('click', openWhatsApp); });
   })();
   window.addEventListener('hashchange', go);
   route();

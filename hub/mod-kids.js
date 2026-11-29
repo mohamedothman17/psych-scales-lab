@@ -668,9 +668,23 @@
       grown(kid);
   }
 
+  /* The parent's summary: growth rings (one ring a week, one piece a session) and sessions per week, from this device's log. */
+  if (H.i18n) H.i18n.add({
+    'kp.h': ['ملخص الأسابيع الأخيرة', 'ملخص آخر الأسابيع', 'The last few weeks'],
+    'kp.bars': ['جلسات اللعب في كل أسبوع', '', 'Play sessions per week'], 'kp.week': ['الأسبوع', '', 'Week'], 'kp.n': ['الجلسات', '', 'Sessions'],
+    'kp.note': ['عدد الجلسات وتنوّع الألعاب فقط، من هذا الجهاز. ليس قياسًا لقدرة ولا مقارنة بأطفال آخرين.', 'عدد الجلسات وتنوّع الألعاب بس، من الجهاز ده. مش قياس لقدرة ولا مقارنة بأطفال تانيين.', 'Only how many sessions and which games, from this device. Not a measure of ability and no comparison with other children.']
+  });
+  function summary(kid) {
+    var lg = logOf(kid.id), C = H.charts;
+    if (!lg.length || !C || !H.growth) return '';
+    var now = C.weekOf(H.today()), w0 = now - 7, bars = [];
+    for (var w = w0; w <= now; w++) { var n = lg.filter(function (s) { return C.weekOf(s.d) === w; }).length; bars.push({ label: H.t('gr.from', { d: C.fmt(C.weekStart(w)) }), tick: C.fmt(C.weekStart(w)).slice(0, 5), n: n, hi: w === now }); }
+    return '<section class="mkids-sum tile"><h2>' + esc(H.t('kp.h')) + '</h2><div class="mkids-sum-in"><div class="mkids-sum-rings">' + H.growth(kid) + '</div><div class="mkids-sum-bars"><h3>' + esc(H.t('kp.bars')) + '</h3>' +
+      C.bars({ bars: bars, label: H.t('kp.bars'), whatWord: H.t('kp.week'), valueWord: H.t('kp.n') }) + '<p class="small muted">' + esc(H.t('kp.note')) + '</p></div></div></section>';
+  }
   function vParent(main, kid) {
     var lg = logOf(kid.id), acts = ORDER.filter(function (a) { return ofAct(kid.id, a).length; }).sort(function (a, b) { var x = ofAct(kid.id, a), y = ofAct(kid.id, b); return lg.indexOf(y[y.length - 1]) - lg.indexOf(x[x.length - 1]); });
-    var h = DEFS + crumb(kid, 'متابعة ولي الأمر') + '<header class="head"><h1 class="mega">' + esc(kid.child) + ' <em>عمل إيه</em>؟</h1><p class="lead">وصف بسيط للي حصل في اللعب، ومقارنة بجلسات ' + esc(kid.child) + ' نفسه بس. مفيش مستويات ولا مقارنة بأطفال تانيين.</p></header>' + grown(kid, 'parent');
+    var h = DEFS + crumb(kid, 'متابعة ولي الأمر') + '<header class="head"><h1 class="mega">' + esc(kid.child) + ' <em>عمل إيه</em>؟</h1><p class="lead">وصف بسيط للي حصل في اللعب، ومقارنة بجلسات ' + esc(kid.child) + ' نفسه بس. مفيش مستويات ولا مقارنة بأطفال تانيين.</p></header>' + grown(kid, 'parent') + summary(kid);
     if (!lg.length) h += '<section class="mkids-none tile"><h2>لسه مفيش جلسات</h2><p>أول ما ' + esc(kid.child) + ' يلعب أول لعبة، هتلاقي هنا وصف للي حصل.</p><p><a class="btn primary" href="#kids/' + esc(kid.id) + '">افتح الرحلة</a></p></section>';
     else {
       var last = lg[lg.length - 1], C = CONS[ACTS[last.a].cons], tip = C.home[(ofAct(kid.id, last.a).length - 1) % C.home.length];

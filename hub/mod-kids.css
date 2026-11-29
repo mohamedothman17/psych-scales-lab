@@ -383,3 +383,10 @@
 @keyframes mkids-hop{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-16%) scale(.96,1.05)}60%{transform:translateY(0) scale(1.05,.94)}100%{transform:none}}
 @keyframes mkids-nod{0%,100%{transform:rotate(0)}35%{transform:rotate(-5deg)}70%{transform:rotate(4deg)}}
 @media (max-width:600px){.mkids-budsec.tile{flex-direction:column}.mkids-bud-prev{flex:none;width:100%}.mkids-bud-prev .mkids-toon{width:150px}.mkids-me-go{display:none}.mkids-th{min-height:170px}.mkids-ch{width:66px;height:66px}#mkids-bud{width:58px}}
+
+/* parent's summary: growth rings and sessions per week */
+.mkids-sum{margin:0 0 26px;padding:26px 28px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.mkids-sum h2{font-size:1.15rem;margin-bottom:14px}
+.mkids-sum h3{font-family:var(--text);font-size:.9rem;font-weight:600;color:var(--ink-3);margin:0 0 10px}
+.mkids-sum-in{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px 40px;align-items:start}
+@media (max-width:860px){.mkids-sum{padding:20px 16px}.mkids-sum-in{grid-template-columns:1fr}}
