@@ -241,7 +241,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--focus);box-shadow:0 0
 .mo text{font-family:var(--text)}
 html[dir="rtl"] .mo text[text-anchor="middle"]{direction:rtl}
 html[dir="rtl"] .mo text.t-num{direction:ltr} /* numbers and formulas (−2, b = 0.2) keep their order */
-.mo .t-mono{font-family:var(--mono);font-size:11px;fill:var(--s-ink-2)}
+.mo .t-mono{font-family:var(--mono);font-size:15px;fill:var(--s-ink-2)}
 .icc{fill:none;stroke:var(--s-deep);stroke-width:2.5}
 .icc.alt{stroke:var(--s-ink-2);stroke-width:1.2;opacity:.6}
 .icc-ax{stroke:var(--s-ink-2);stroke-width:1;opacity:.5}
@@ -347,7 +347,7 @@ html[dir="rtl"] .mo text.t-num{direction:ltr} /* numbers and formulas (−2, b =
 .rw-card .src{font-size:.78rem;color:#9AA8A4;direction:ltr;text-align:left}
 .rw-card button{justify-self:start;margin-top:6px;background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;min-height:40px;padding:0 16px;font-weight:600}
 .rw-card :focus-visible{outline-color:var(--accent)}
-.rw-sv{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;color:var(--ink-2);background:var(--surface)}
+.rw-sv{display:block;width:100%;max-width:720px;height:auto;border:1px solid var(--line);border-radius:8px;color:var(--ink-2);background:var(--surface)}
 .rw-leg{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;color:var(--ink-2)}
 .rw-leg i{display:inline-block;width:12px;height:12px;margin-inline-end:6px;vertical-align:-1px}
 .rw-leg b{font-family:var(--mono);font-weight:500;color:var(--ink)}
@@ -373,3 +373,4 @@ body .kn-opt:hover,body .kn-opt:focus-visible,body .ts-opt:hover,body .ts-opt:fo
 /* the formulas library (laws.js): its run button is the page's gold action; seen items are done, in faience */
 body .lw-run button{background:var(--accent);border-color:var(--accent);color:var(--on-accent);border-radius:8px}
 body .lw-item.seen .lw-n{background:var(--brand);color:var(--on-brand)}
+#rwT:empty,#rwR:empty{display:none}

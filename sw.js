@@ -1,7 +1,7 @@
 /* Offline support: network first, cached copy when offline. Only same-origin GET requests are cached.
    The app shell (CORE) is precached at install. Lazy chunks (lessons, laws, tools, images) are not:
    they are cached the first time they are fetched and stay available offline afterwards. */
-const CACHE = 'psych-scales-lab-1357aa88';
+const CACHE = 'psych-scales-lab-1cdba2a0';
 const RUNTIME = 'psych-scales-lab-runtime';
 const CORE = [
  "./",
@@ -16,8 +16,8 @@ const CORE = [
  "vendor/anim/lenis.min.js",
  "privacy.js?v=da51f9c9",
  "visits.js?v=e2a383fb",
- "app.js?v=2037d872",
- "osom.css?v=f7b1acbccc",
+ "app.js?v=ad682bca",
+ "osom.css?v=550ce01c32",
  "style.css?v=b073339481"
 ];
 const SHELL = new Set(CORE.map(u => new URL(u, self.location).href));

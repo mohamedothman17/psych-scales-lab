@@ -2098,7 +2098,7 @@ const AI = (() => {
 /* ===== Boot ===== */
 VIEWS.account = el => ACCT.renderPanel(el);
 /* Route-specific chunks: the stub loads the files (in order), then the chunk replaces VIEWS[name] with the real view. */
-const CHUNK_SRC = { clib: 'clib.js?v=e169db60', build: 'build.js?v=4725a8bc', exam: 'exam.js?v=960abdfd', neuro: 'neuro.js?v=667f4ec7', know: 'know.js?v=4716d777' };
+const CHUNK_SRC = { clib: 'clib.js?v=e169db60', build: 'build.js?v=4725a8bc', exam: 'exam.js?v=9b6aa991', neuro: 'neuro.js?v=667f4ec7', know: 'know.js?v=4716d777' };
 const needChunks = names => Promise.all(names.map(n => loadChunk(CHUNK_SRC[n])));
 const LAZY_VIEWS = { build: ['clib', 'build'], respond: ['clib', 'build'], qbuild: ['clib', 'build'], take: ['clib', 'build'], exam: ['exam'], bank: ['exam'], schedules: ['exam'], neuro: ['clib', 'build', 'neuro'], know: ['clib', 'know'] };
 Object.keys(LAZY_VIEWS).forEach(name => {
