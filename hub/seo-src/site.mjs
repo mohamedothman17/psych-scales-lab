@@ -165,7 +165,7 @@ export const SECTIONS = [
         ['الجلسات والتقدّم والتدريب', 'سجّل الجلسات وأهدافها، وشاهد قبل وبعد لكل هدف، وتمرّن على حالات تدريبية مكتوبة للتعلّم.']
       ],
       who: 'للأخصائي النفسي والاجتماعي المؤهل الذي يتابع أطفالًا، وللطلبة المتدربين تحت إشراف.',
-      note: 'المحاكي لا يشخّص ولا يحكم على طفل. بيانات الحالات تبقى على جهازك، ولا قياس للزيارات في هذه الصفحة.',
+      note: 'المحاكي لا يشخّص ولا يحكم على طفل. دون حساب تبقى بيانات الحالات على جهازك، ومع حساب تُحفظ في حسابك على خوادم المنصة (Google Firebase)، ويمكن لإدارة المنصة الاطلاع عليها للإشراف والدعم، ويُسجَّل كل اطلاع. ولا قياس للزيارات في هذه الصفحة.',
       cta: 'افتح محاكي الأخصائي',
       img: { l1: 'محاكي الأخصائي', l2: 'فكّر قبل أن تحكم', words: ['فرضيات متعددة', 'خطط تأكد', 'الجلسات والتقدّم', 'لا تشخيص'] },
       alt: 'بطاقة أوسوم: محاكي الأخصائي، فرضيات متعددة وخطط للتأكد ومتابعة الجلسات، دون تشخيص.'
@@ -184,7 +184,7 @@ export const SECTIONS = [
         ['Sessions, progress and practice', 'Record sessions and goals, see before and after for each goal, and practise on written training cases.']
       ],
       who: 'Qualified psychologists and social workers who follow children, and trainees under supervision.',
-      note: 'The workbench does not diagnose or judge a child. Case data stays on your device, and this page has no visit measurement.',
+      note: 'The workbench does not diagnose or judge a child. Without an account, case data stays on your device; with an account it is saved in your account on the platform’s servers (Google Firebase), platform administrators can view it for supervision and support, and every view is logged. This page has no visit measurement.',
       cta: 'Open the case workbench',
       img: { l1: 'Case workbench:', l2: 'think before you judge', words: ['Several hypotheses', 'Plans to check', 'Sessions and progress', 'Not a diagnosis'] },
       alt: 'OSOM card: the specialist case workbench, with several hypotheses, plans to check them and session follow-up, without diagnosis.'
@@ -206,7 +206,7 @@ export const SECTIONS = [
         ['عوالم يختارها الطفل', 'حيوانات، وفضاء، وسيارات، وبحر، وديناصورات، وروبوتات، وحكايات، وطعام.']
       ],
       who: 'لأولياء أمور أطفال المرحلة الابتدائية، وللأخصائيين الذين يتابعون أطفالًا.',
-      note: 'أنشطة نمو وملاحظة، وليست اختبارات مقننة ولا تشخيصًا ولا مقياس ذكاء، ولا تعطي الطفل لقبًا ولا رقمًا. بيانات الطفل تبقى على جهازك، ولا قياس للزيارات في هذه الصفحة.',
+      note: 'أنشطة نمو وملاحظة، وليست اختبارات مقننة ولا تشخيصًا ولا مقياس ذكاء، ولا تعطي الطفل لقبًا ولا رقمًا. دون حساب تبقى بيانات الطفل على جهازك، ومع حساب تُحفظ في حساب ولي الأمر على خوادم المنصة (Google Firebase)، ويمكن لإدارة المنصة الاطلاع عليها، ويُسجَّل كل اطلاع، ولا يراها أخصائي إلا برمز ربط من ولي الأمر. ولا قياس للزيارات في هذه الصفحة.',
       cta: 'افتح ألعاب الأطفال',
       img: { l1: 'ألعاب تفكير قصيرة', l2: 'تلعبها مع طفلك', words: ['خمس ألعاب', 'الصف الأول إلى السادس', 'تتكيّف مع الطفل', 'ليست اختبار ذكاء'] },
       alt: 'بطاقة أوسوم: خمس ألعاب تفكير قصيرة للأطفال من الصف الأول إلى السادس، تتكيف مع الطفل، وليست اختبار ذكاء.'
@@ -225,7 +225,7 @@ export const SECTIONS = [
         ['Worlds the child chooses', 'Animals, space, cars, the sea, dinosaurs, robots, tales and food.']
       ],
       who: 'Parents of primary-school children, and specialists who follow children.',
-      note: 'These are development and observation activities, not standardized tests, not a diagnosis and not an IQ measure; they never give a child a label or a number. The child’s data stays on your device, and this page has no visit measurement.',
+      note: 'These are development and observation activities, not standardized tests, not a diagnosis and not an IQ measure; they never give a child a label or a number. Without an account, the child’s data stays on your device; with an account it is saved in the parent’s account on the platform’s servers (Google Firebase), platform administrators can view it, every view is logged, and no specialist sees it without a link code from the parent. This page has no visit measurement.',
       cta: 'Open the children’s games',
       img: { l1: 'Short thinking games', l2: 'to play with your child', words: ['Five short games', 'Grades 1 to 6', 'Adapts to the child', 'Not an IQ test'] },
       alt: 'OSOM card: five short thinking games for children in grades 1 to 6 that adapt to the child and are not an IQ test.'
@@ -283,7 +283,7 @@ export const SECTIONS = [
       lead: 'ابحث عن الدراسات في فهرس علمي مفتوح، واقرأ بياناتها كما وردت فيه، واحفظ ما تحتاجه لبحثك.',
       points: [
         ['بحث في OpenAlex', 'نتائج بعناوينها ومؤلفيها وسنة نشرها ومصدرها وعدد الاستشهادات بها، مع رابط DOI وبيان الإتاحة المفتوحة.'],
-        ['قائمتك وأفكارك', 'احفظ الدراسات التي تهمك، ودوّن أفكارك البحثية بجانبها على جهازك.'],
+        ['قائمتك وأفكارك', 'احفظ الدراسات التي تهمك، ودوّن أفكارك البحثية بجانبها، على جهازك أو في حسابك إن سجّلت الدخول.'],
         ['لوحة فرص موثّقة', 'منح دراسية، وزمالات، ومؤتمرات، ودعوات لتقديم أوراق. لا تظهر الفرصة إلا إذا رُوجع موعدها في صفحتها الرسمية خلال آخر 30 يومًا ولم يفت موعدها.'],
         ['فرصك أنت', 'سجّل الفرص التي تجدها بنفسك في قائمة خاصة بك.']
       ],
@@ -302,7 +302,7 @@ export const SECTIONS = [
       lead: 'Search for studies in an open scholarly index, read their details as the index gives them, and keep what you need for your research.',
       points: [
         ['Search OpenAlex', 'Results with title, authors, year, source and citation count, a DOI link and open-access status.'],
-        ['Your list and your ideas', 'Save the studies that matter to you and note your research ideas beside them, on your device.'],
+        ['Your list and your ideas', 'Save the studies that matter to you and note your research ideas beside them, on your device or in your account when you sign in.'],
         ['A checked opportunities board', 'Scholarships, fellowships, conferences and calls for papers. An entry appears only if its deadline was checked on the official page within the last 30 days and has not passed.'],
         ['Your own opportunities', 'Record opportunities you find yourself in a list of your own.']
       ],

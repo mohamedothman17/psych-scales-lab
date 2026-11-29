@@ -381,13 +381,18 @@
     var ref = exCol(uid).doc(job.ex.id), parts = ref.collection('parts'), at = job.m.at, ts = TS(), meta = job.ex.meta || {};
     var cx = chunked(exJSON(job.ex)), cs = chunked(JSON.stringify(job.s || {})), old = job.m.n || {};
     if (cx.length > MAX_CHUNKS || cs.length > MAX_CHUNKS) return Promise.reject({ code: 'too-big' });
-    var b = st.db.batch();
-    b.set(ref, { v: 1, title: cut(meta.title, 200), course: cut(meta.course, 200), code: cut(meta.code, 60), section: cut(meta.section, 60), term: cut(meta.term, 60), items: Math.min((job.ex.items || []).length, 5000), students: Math.min(((job.s || {}).recs || []).length, 100000), at: at, n: cx.length + cs.length, updatedAt: ts });
-    cx.forEach(function (c, i) { b.set(parts.doc(i ? 'exam.' + i : 'exam'), { v: 1, at: at, n: cx.length, i: i, data: c, updatedAt: ts }); });
-    cs.forEach(function (c, i) { b.set(parts.doc(i ? 'students.' + i : 'students'), { v: 1, at: at, n: cs.length, i: i, data: c, updatedAt: ts }); });
-    for (var k = cx.length; k < (old.exam || 0); k++) b.delete(parts.doc('exam.' + k));
-    for (k = cs.length; k < (old.students || 0); k++) b.delete(parts.doc('students.' + k));
-    return b.commit().then(function () {
+    /* the header first, then the chunks; a large exam goes in several batches (a request stays far below 10 MiB),
+       and a reader that meets a half-written exam sees chunks whose time does not match the header and waits */
+    var ops = [[ref, { v: 1, title: cut(meta.title, 200), course: cut(meta.course, 200), code: cut(meta.code, 60), section: cut(meta.section, 60), term: cut(meta.term, 60), items: Math.min((job.ex.items || []).length, 5000), students: Math.min(((job.s || {}).recs || []).length, 100000), at: at, n: cx.length + cs.length, updatedAt: ts }]];
+    cx.forEach(function (c, i) { ops.push([parts.doc(i ? 'exam.' + i : 'exam'), { v: 1, at: at, n: cx.length, i: i, data: c, updatedAt: ts }]); });
+    cs.forEach(function (c, i) { ops.push([parts.doc(i ? 'students.' + i : 'students'), { v: 1, at: at, n: cs.length, i: i, data: c, updatedAt: ts }]); });
+    for (var k = cx.length; k < (old.exam || 0); k++) ops.push([parts.doc('exam.' + k), null]);
+    for (k = cs.length; k < (old.students || 0); k++) ops.push([parts.doc('students.' + k), null]);
+    var chain = Promise.resolve();
+    for (var g = 0; g < ops.length; g += 8) (function (grp) {
+      chain = chain.then(function () { var b = st.db.batch(); grp.forEach(function (o) { if (o[1]) b.set(o[0], o[1]); else b.delete(o[0]); }); return b.commit(); });
+    })(ops.slice(g, g + 8));
+    return chain.then(function () {
       var M2 = exMeta(uid), cur = M2.ex[job.ex.id];
       job.m.n = { exam: cx.length, students: cs.length };
       if (!cur || cur.h === job.m.h) { job.m.ok = true; M2.ex[job.ex.id] = job.m; writeJSON(K_EXS, M2); }
@@ -610,7 +615,7 @@
       writeJSON(K_STU, all); x.stu = null; writeJSON(K_STASH, x); API.changed(); return stuCount(all);
     },
     dropStash: function () { writeJSON(K_STASH, null); },
-    exportMine: function () { var S = st.hooks.state(); return { account: API.who(), exported: new Date().toISOString(), data: partsOf(S, isParent()) }; },
+    exportMine: function () { var S = st.hooks.state(), o = { account: API.who(), exported: new Date().toISOString(), data: partsOf(S, isParent()) }, all = stuAll(); if (stuCount(all)) o.examStudents = all; return o; },
     /* Removes this account's data from the cloud (and the account itself when Firebase allows it). */
     deleteMine: function () {
       var uid = st.me.uid;
