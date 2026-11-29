@@ -1,7 +1,8 @@
 /* Pre-submission self-check: similarity with files the user chose. No DOM.
    Words are normalised (Arabic: alef forms, ya and alef maqsura, ta marbuta, hamza seats, diacritics and tatweel,
    as in hub/mod-cases.js; English: lower case, accents dropped; both: invisible characters dropped and Cyrillic or
-   Greek look-alikes folded to Latin, so those tricks cannot hide a match). Every run of 5 words is hashed and a
+   Greek look-alikes folded to Latin, so those tricks cannot hide a match; then light-stemmed by integrity-orig.js, so
+   clitics such as wa-, bi-, al- and plural endings do not hide a match either). Every run of 5 words is hashed and a
    subset is kept by winnowing (Schleimer, Wilkerson and Aiken, 2003; window 4, so any shared run of 8 or more words
    is guaranteed to be seen). Shared fingerprints are grown into the longest word-for-word passages, close passages
    are joined, and each passage is labelled by whether it sits inside quotation marks and is followed by a citation.
@@ -15,7 +16,9 @@
   function normTok(raw) {
     var s = I.text ? I.text.clean(raw) : String(raw).normalize('NFKC');
     s = C.foldAr(s.normalize('NFD').replace(/[̀-ͯ]/g, '')).toLowerCase();
-    return s.replace(/[^\p{L}\p{N}]/gu, '');
+    s = s.replace(/[^\p{L}\p{N}]/gu, '');
+    /* light stem from the originality engine, so «والطلاب» and «الطلاب» are the same word here too */
+    return I.orig && s ? I.orig.stem(s) : s;
   }
   function tokens(text) {
     var out = [], i = 0, n = text.length;

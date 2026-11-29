@@ -1,7 +1,7 @@
 Third-party code used by the pre-submission self-check (section "integrity"). Loaded only when needed.
 
 fflate.min.js        fflate 0.8.3 (UMD build), MIT licence, see LICENSE-fflate.txt. https://github.com/101arrowz/fflate
-                     Used for: inflating the parts of a .docx file.
+                     Used for: inflating the parts of a .docx file, and of an .xlsx data file in the fabrication-signals check.
 pdf.min.js           pdf.js (pdfjs-dist 6.5.438, legacy/build/pdf.min.mjs), Apache-2.0, see LICENSE-pdfjs.txt. https://github.com/mozilla/pdf.js
 pdf.worker.min.js    pdf.js worker (legacy/build/pdf.worker.min.mjs), same licence.
                      Renamed from .mjs to .js so every static host serves them with a JavaScript MIME type.
