@@ -10,7 +10,7 @@
   var S = {
     /* brand and page */
     'brand.home': ['أوسوم: الرئيسية', '', 'OSOM: home'],
-    'doc.title': ['أوسوم OSOM — منصة البحث النفسي وتنمية القدرات', '', 'OSOM — psychology research and child development'],
+    'doc.title': ['أوسوم OSOM: منصة عربية للبحث النفسي والقياس وتنمية الأطفال', '', 'OSOM — psychology research and child development'],
     'skip': ['انتقل إلى المحتوى', 'انتقل للمحتوى', 'Skip to content'],
     'nav.label': ['الأقسام', '', 'Sections'],
     'nav.more': ['المزيد', '', 'More'],

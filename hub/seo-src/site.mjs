@@ -360,13 +360,13 @@ export const SECTIONS = [
       name: 'المساعد «مُحكَم»',
       title: 'المساعد مُحكَم: اسأل عن بحثك النفسي | أوسوم OSOM',
       ogTitle: 'مُحكَم: مساعد يعمل معك في بحثك | أوسوم',
-      desc: 'اسأل مُحكَم عن خطوات بحثك واختيار الاختبار الإحصائي وحجم العينة، أو دعه يعمل معك خطوة بخطوة داخل المنصة. يعمل دون اتصال من قواعد ومعرفة داخل المنصة، وفي الوضع المتصل يستعين بنموذج لغوي عبر خادم المنصة.',
+      desc: 'اسأل مُحكَم عن خطوات بحثك واختيار الاختبار الإحصائي وحجم العينة، أو دعه يعمل معك خطوة بخطوة داخل المنصة. يعمل دون اتصال من قواعد ومعرفة داخل المنصة، وفي الوضع المتصل يستعين بنموذج لغوي لدى شركة خارجية عبر خادم المنصة.',
       h1: 'مُحكَم: مساعد يعمل معك في بحثك',
       lead: 'اسأله عن بحثك، أو دعه يعمل معك خطوة بخطوة داخل أقسام المنصة، وكل خطوة يتخذها تظهر لك في المحادثة.',
       points: [
         ['اسأله عن بحثك', 'عن اختيار الاختبار الإحصائي، وصياغة الفروض، وحجم العينة، ومعاني مفاهيم القياس والإحصاء.'],
         ['يعمل داخل المنصة', 'ينشئ مشروعًا، ويضيف المتغيرات، ويقترح الاختبار، ويحسب حجم العينة، ويبحث في مكتبة النظريات.'],
-        ['دون اتصال أو متصلًا', 'دون اتصال يجيب من قواعد وقاعدة معرفة داخل المنصة. وفي الوضع المتصل، حين يكون متاحًا، تُرسل رسائل المحادثة إلى خادم المنصة ليرد نموذج لغوي، ولا يحفظ الخادم المحادثات.'],
+        ['دون اتصال أو متصلًا', 'دون اتصال يجيب من قواعد وقاعدة معرفة داخل المنصة. وفي الوضع المتصل، حين يكون متاحًا، تمر رسائل المحادثة بخادم المنصة إلى نموذج لغوي لدى شركة خارجية (Cloudflare أو Google) ليرد عليها. خادم المنصة لا يحفظ المحادثات، لكن الخدمات المجانية لبعض هذه الشركات قد تحتفظ بالنص أو تستخدمه لتحسين نماذجها، لذلك لا تكتب أسماء أو بيانات تعرّف بأحد. والرسائل التي تخص حالة أو طفلًا أو طالبًا تذهب إلى نماذج Cloudflare وحدها.'],
         ['حدود واضحة', 'لا يشخّص، وتعليماته تمنعه من اختلاق الأرقام: يأخذها من كلامك أو من أدوات الحساب في المنصة.']
       ],
       who: 'للباحثين والطلبة والأخصائيين. لا يظهر على شاشات ألعاب الأطفال.',
@@ -379,13 +379,13 @@ export const SECTIONS = [
       name: 'The assistant (Muhkam)',
       title: 'Muhkam, the research assistant inside OSOM | OSOM',
       ogTitle: 'Muhkam: an assistant that works on your study with you | OSOM',
-      desc: 'Ask Muhkam about the steps of your study, choosing a statistical test or sample size, or let it work with you step by step inside the platform. Offline it answers from built-in rules and knowledge; online it uses a language model through the platform’s server.',
+      desc: 'Ask Muhkam about the steps of your study, choosing a statistical test or sample size, or let it work with you step by step inside the platform. Offline it answers from built-in rules and knowledge; online it uses a language model run by an outside company, through the platform’s server.',
       h1: 'Muhkam: an assistant that works on your study with you',
       lead: 'Ask about your research, or let it work with you step by step inside the platform’s sections. Every step it takes is shown in the conversation.',
       points: [
         ['Ask about your research', 'Choosing a statistical test, wording hypotheses, sample size, and what measurement and statistics concepts mean.'],
         ['Works inside the platform', 'It can create a project, add variables, suggest a test, calculate sample size and search the theory library.'],
-        ['Offline or online', 'Offline it answers from built-in rules and a knowledge base. In online mode, when available, your chat messages go to the platform’s server for a language model to answer; the server does not store conversations.'],
+        ['Offline or online', 'Offline it answers from built-in rules and a knowledge base. In online mode, when available, your chat messages pass through the platform’s server to a language model run by an outside company (Cloudflare or Google). The platform’s server does not store conversations, but the free services of some of these companies may keep the text or use it to improve their models, so do not write names or details that identify anyone. Messages about a case, a child or a student go only to Cloudflare’s models.'],
         ['Clear limits', 'It does not diagnose, and its instructions forbid inventing numbers: they must come from what you wrote or from the platform’s calculation tools.']
       ],
       who: 'Researchers, students and specialists. It never appears on children’s game screens.',
@@ -456,7 +456,7 @@ export const LANDING = {
       ['هل تشخّص المنصة طفلي أو تقيس ذكاءه؟', 'لا. ألعاب الأطفال أنشطة نمو وملاحظة، لا اختبارات مقننة. لا تعطي الطفل لقبًا ولا رقم ذكاء، ولا تعرض على ولي الأمر تشخيصًا. إن كان لديك قلق حقيقي فاستشر مختصًا.'],
       ['هل تغني عن المشرف أو المختص؟', 'لا. الاقتراحات مسودات تراجعها مع مشرفك، ومحاكي الأخصائي أداة تفكير للأخصائي المؤهل، لا حكم على الحالة.'],
       ['من أين جاء المحتوى العلمي؟', 'كُتبت نصوص النظريات بصياغة محافظة من المعرفة المتداولة في الكتب الجامعية، ورُوجعت المراجع على مصادرها، ويُذكر لكل نظرية مستوى أدلتها وحدودها. إن وجدت خطأ فأخبرنا من زر التواصل في المنصة.'],
-      ['هل يرسل المساعد ما أكتبه إلى مكان آخر؟', 'دون اتصال يجيب المساعد من قواعد ومعرفة داخل المنصة على جهازك. وفي الوضع المتصل، حين يكون متاحًا، تُرسل رسائل المحادثة إلى خادم المنصة ليرد نموذج لغوي، ولا يحفظ الخادم المحادثات، ويشرح المساعد ذلك قبل أن تبدأ.'],
+      ['هل يرسل المساعد ما أكتبه إلى مكان آخر؟', 'دون اتصال يجيب المساعد من قواعد ومعرفة داخل المنصة على جهازك. وفي الوضع المتصل، حين يكون متاحًا، تمر رسائل المحادثة بخادم المنصة إلى نموذج لغوي لدى شركة خارجية (Cloudflare أو Google) ليرد عليها. خادم المنصة لا يحفظ المحادثات، لكن الخدمات المجانية لبعض هذه الشركات قد تحتفظ بالنص أو تستخدمه لتحسين نماذجها، لذلك لا تكتب أسماء أو بيانات تعرّف بأحد. والرسائل التي تخص حالة أو طفلًا أو طالبًا تذهب إلى نماذج Cloudflare وحدها.'],
       ['بأي لغة تعمل؟', 'الواجهة بالفصحى أو بالإنجليزية، ويمكن اختيار العامية المصرية للواجهة. وبعض نصوص الأقسام ما زالت بالعربية فقط.'],
       ['هل تعمل على الهاتف؟', 'نعم، صُممت لتعمل على شاشة الهاتف وعلى الحاسوب.']
     ],
@@ -525,7 +525,7 @@ export const LANDING = {
       ['Does it diagnose my child or measure their IQ?', 'No. The children’s games are development and observation activities, not standardized tests. They never give a child a label or an IQ number and never show a parent a diagnosis. If you have a real concern, see a specialist.'],
       ['Does it replace a supervisor or a specialist?', 'No. Suggestions are drafts to review with your supervisor, and the case workbench is a thinking tool for qualified specialists, not a judgement on a case.'],
       ['Where does the scientific content come from?', 'The theory text is written conservatively from standard textbook knowledge, references were checked against their sources, and each theory states its evidence level and limits. If you find a mistake, tell us with the contact button inside OSOM.'],
-      ['Does the assistant send what I write anywhere?', 'Offline, the assistant answers from rules and knowledge built into OSOM on your device. In online mode, when available, chat messages go to the platform’s server for a language model to answer; the server does not store conversations, and the assistant explains this before you start.'],
+      ['Does the assistant send what I write anywhere?', 'Offline, the assistant answers from rules and knowledge built into OSOM on your device. In online mode, when available, chat messages pass through the platform’s server to a language model run by an outside company (Cloudflare or Google). The platform’s server does not store conversations, but the free services of some of these companies may keep the text or use it to improve their models, so do not write names or details that identify anyone. Messages about a case, a child or a student go only to Cloudflare’s models.'],
       ['Which languages?', 'The interface is in Modern Standard Arabic or English, with Egyptian Arabic as an interface option. Some section text is still in Arabic only.'],
       ['Does it work on a phone?', 'Yes, it is designed for phone and computer screens.']
     ],
