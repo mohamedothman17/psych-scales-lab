@@ -1,13 +1,38 @@
 /* Case-reasoning workbench. Decision support for a qualified adult: it lays out what was told, several competing
    hypotheses and ways to check them. It never diagnoses and never rules on a child.
    Routes: #cases, #cases/new, #cases/c/<id>.<tab>[.<arg>], #cases/print/<id>.<kind>[.<arg>], #cases/train[/<id>],
-   #cases/parent (the one screen a parent may open). Data lives in Hub.data('cases') on this device only. */
+   #cases/lib[/<id>], #cases/talk[/<id>] (interview practice), #cases/care (the specialist's own wellbeing page),
+   #cases/parent (the one screen a parent may open). Case data lives in Hub.data('cases') on this device; the wellbeing
+   page keeps its plan under its own browser key, outside the hub state (see data/cases-care.js). */
 (function () {
   'use strict';
   var H = window.Hub, esc = H.esc, $ = H.$, $$ = H.$$, K = null, RX = null, main = null;
   var INF = { spec: ['أ', 'الأخصائي'], parent: ['و', 'ولي الأمر'], teacher: ['م', 'المدرّس'] };
-  var TABS = [['story', 'الرواية والعناصر'], ['hyp', 'الفرضيات'], ['plans', 'خطط التأكد'], ['handle', 'التعامل'], ['sess', 'الجلسات والتقدّم'], ['file', 'الملف']];
+  var TABS = [['story', 'الرواية والعناصر'], ['hyp', 'الفرضيات'], ['plans', 'خطط التأكد'], ['pat', 'النمط المتكرر'], ['dx', 'التشخيصات المحتملة'], ['vis', 'الرؤية'], ['handle', 'التعامل'], ['sess', 'الجلسات والتقدّم'], ['file', 'الملف']];
   var DEPS = ['data/cases-data.js', 'data/cases-progress.js', 'data/cases-research.js'], loading = null;
+  /* Loaded only when a screen needs them: reasoning tabs, the case library with the interview trainer, and the
+     therapist's wellbeing page. */
+  var REASON = ['data/cases-ui.js', 'data/cases-engine.js', 'data/cases-dx.js', 'data/cases-reason.js'], LIB = REASON.concat(['data/cases-scen.js', 'data/cases-lib.js', 'data/cases-talk.js']), CARE = ['data/cases-ui.js', 'data/cases-care.js'];
+  var PLACES = ['البيت', 'الفصل', 'اللعب', 'مكان تاني'], EXTRA = {};
+  function load1(f, done) {
+    var e = EXTRA[f]; if (e === true) return done(true); if (e) { e.push(done); return; }
+    EXTRA[f] = [done];
+    var s = document.createElement('script'); s.src = f;
+    s.onload = function () { var q = EXTRA[f]; EXTRA[f] = true; q.forEach(function (g) { g(true); }); };
+    s.onerror = function () { var q = EXTRA[f]; delete EXTRA[f]; q.forEach(function (g) { g(false); }); };
+    document.head.appendChild(s);
+  }
+  function need(files, cb) { var i = 0, all = true; (function next() { if (i === files.length) return cb(all); load1(files[i++], function (ok) { all = all && ok; next(); }); })(); }
+  /* Runs a lazily loaded view only if the reader is still on the same address when its files arrive. */
+  function lazy(files, run) {
+    var at = location.hash;
+    need(files, function (ok) {
+      if (location.hash !== at) return;
+      if (!ok) { paint('<header class="head"><h1>محاكي الأخصائي</h1><p class="lead">هذا الجزء لم يُحمَّل. تأكد من الاتصال وحاول مرة أخرى.</p><p><a class="btn" href="#cases">رجوع للحالات</a></p></header>'); return; }
+      run();
+      if (window.HubMotion && window.HubMotion.after) window.HubMotion.after(main, 'cases');
+    });
+  }
 
   function D() {
     var d = H.data('cases');
@@ -255,7 +280,8 @@
   function vHome() {
     var d = D(), waiting = d.accounts.filter(function (a) { return !a.used; }), msg = '';
     function draw() {
-      var h = '<header class="head mcases-hero"><div><p class="mcases-kicker">محاكي الأخصائي للحالات الخاصة</p><h1 class="mega" data-reveal="words">احكي الحالة. <em>وافحص الفروض</em> قبل ما تحكم.</h1><p class="lead">اكتب اللي سمعته عن الطفل. هنطلّع العناصر المهمة، ونحط جنبها أكتر من تفسير، وخطط تتأكد بيها مين فيهم الأقرب.</p><p class="row"><a class="btn primary big" href="#cases/new" data-magnet>' + H.ic('plus') + 'حالة جديدة</a><a class="btn" href="#cases/train">حالات للتدريب</a></p></div>' + web() + '</header>' + disclaimer();
+      var h = '<header class="head mcases-hero"><div><p class="mcases-kicker">محاكي الأخصائي للحالات الخاصة</p><h1 class="mega" data-reveal="words">احكي الحالة. <em>وافحص الفروض</em> قبل ما تحكم.</h1><p class="lead">اكتب اللي سمعته عن الطفل. هنطلّع العناصر المهمة، ونحط جنبها أكتر من تفسير، وخطط تتأكد بيها مين فيهم الأقرب.</p><p class="row"><a class="btn primary big" href="#cases/new" data-magnet>' + H.ic('plus') + 'حالة جديدة</a><a class="btn" href="#cases/train">حالات للتدريب</a><a class="btn" href="#cases/lib">مكتبة الحالات والمقابلات</a></p></div>' + web() + '</header>' + disclaimer() +
+        '<ul class="mcases-doors"><li><a href="#cases/talk" class="d-talk"><strong>تدريب على المقابلة</strong><span>قابل ولي أمر وطفلًا افتراضيين، وانظر ما غطّيته وما فاتك.</span></a></li><li><a href="#cases/care" class="d-care"><strong>صحة المعالج</strong><span>صفحة خاصة بك: علامات الإنهاك، وأسئلة للإشراف، وخطتك للرعاية الذاتية.</span></a></li></ul>';
       if (waiting.length) h += '<section class="mcases-wait"><h2>رواية ولي الأمر <span class="num">' + waiting.length + '</span></h2><ul>' + waiting.map(function (a) { return '<li><div><strong>' + esc(a.kid.n || 'طفل') + '</strong><span class="small muted"> · ' + (a.kid.a ? esc(a.kid.a) + ' سنين · ' : '') + esc(a.kid.g || '') + ' · ' + fmtD(a.date) + (a.src === 'import' ? ' · مستوردة' : a.src === 'link' ? ' · من حساب مربوط' : '') + '</span><p class="small">' + esc(String(a.a.worry || '').slice(0, 110)) + '</p></div><span class="row"><button class="btn" type="button" data-act="acc2case" data-id="' + a.id + '">حوّلها لحالة</button><button class="btn icon" type="button" data-act="accdel" data-id="' + a.id + '" aria-label="امسح الرواية">' + H.ic('trash') + '</button></span></li>'; }).join('') + '</ul></section>';
       h += '<div class="sec"><h2>الحالات</h2><span class="row">' + (d.cases.length > 1 ? '<a class="btn" href="#cases/study">ادرس مجموعة حالات</a>' : '') + '<button class="btn" type="button" data-act="imp-open" aria-expanded="' + (msg !== '' || vHome.imp ? 'true' : 'false') + '">استورد رواية ولي أمر</button>' + (acctRole() === 'specialist' ? '<button class="btn" type="button" data-act="imp-link">من الحسابات المربوطة</button>' : '') + '</span></div>';
       if (vHome.imp) h += '<form class="card form mcases-imp" id="mcases-imp"><label for="imp-code">الصق الكود اللي بعته ولي الأمر</label><textarea id="imp-code" dir="ltr" placeholder="MLK1…"></textarea><label for="imp-file">أو افتح الملف (.json)</label><input type="file" id="imp-file" accept=".json,application/json"><p class="small err" role="alert" id="imp-err">' + esc(msg) + '</p><p class="form-end"><button class="btn primary" type="submit">استورد</button></p></form>';
@@ -328,6 +354,7 @@
   function vCase(id, tab, arg) {
     var c = getCase(id); if (!c) { paint('<header class="head"><h1>الحالة مش موجودة</h1><p class="lead">ممكن تكون اتمسحت، أو اتسجّلت على جهاز تاني.</p><p><a class="btn" href="#cases">رجوع للحالات</a></p></header>'); return; }
     tab = byId(TABS.map(function (t) { return { id: t[0] }; }), tab) ? tab : 'story';
+    if (tab === 'pat' || tab === 'dx' || tab === 'vis') { lazy(REASON, function () { window.HubCasesReason(API)[tab](c, arg); }); return; }
     ({ story: tStory, hyp: tHyp, plans: tPlans, handle: tHandle, file: tFile, sess: function (c, a) { window.HubCasesProgress(API).tab(c, a); } })[tab](c, arg);
   }
 
@@ -412,7 +439,7 @@
         var st = planState(c, pl), rec = pl.tests.some(function (t) { return chosen.indexOf(t) > -1; });
         h += '<li class="mcases-plan s-' + st[0] + (rec ? ' rec' : '') + '"><a href="#cases/c/' + c.id + '.plans.' + pl.id + '"><span class="mcases-pl">' + pl.L + '</span><span class="mcases-pt"><strong>' + esc(pl.t) + '</strong><small>' + esc(pl.why) + '</small><small class="mcases-ptest">بتفحص: ' + pl.tests.map(function (t) { return esc(byId(K.HYPS, t).t); }).join(' · ') + '</small></span><span class="mcases-pd"><b class="num">' + pl.days + '</b> يوم<i>' + st[1] + '</i>' + (rec ? '<em>مناسبة للي اخترته</em>' : '') + '</span></a></li>';
       });
-      h += '</ol><p class="mcases-next"><a class="btn primary" href="#cases/c/' + c.id + '.handle">كمّل: التعامل</a><a class="btn" href="#cases/c/' + c.id + '.hyp">شوف لوحة الفرضيات</a></p>' + disclaimer();
+      h += '</ol><p class="mcases-next"><a class="btn primary" href="#cases/c/' + c.id + '.pat">تابع: النمط المتكرر</a><a class="btn" href="#cases/c/' + c.id + '.hyp">شوف لوحة الفرضيات</a></p>' + disclaimer();
       paint(h); return;
     }
     var st = c.plans[p.id] || (c.plans[p.id] = { on: false, start: '', out: {}, notes: '' }), base = '#cases/c/' + c.id + '.plans';
@@ -423,7 +450,7 @@
     if (p.id === 'abc') {
       var ca = {}, cc = {}; c.abc.forEach(function (e) { ca[e.a] = (ca[e.a] || 0) + 1; cc[e.c] = (cc[e.c] || 0) + 1; });
       function bars(o, n) { var ks = Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }); return ks.length ? '<ul class="mcases-bars">' + ks.map(function (k) { return '<li><span>' + esc(k) + '</span><b class="num">' + o[k] + ' من ' + n + '</b><i data-w="' + Math.round(100 * o[k] / n) + '"></i></li>'; }).join('') + '</ul>' : ''; }
-      hh += '<section class="mcases-tool"><h3>سجل ABC <span class="num">' + c.abc.length + '</span></h3><form class="mcases-abc" id="mcases-abc"><div class="fld"><label for="abc-d">التاريخ</label><input type="date" id="abc-d" value="' + H.today() + '"></div><div class="fld"><label for="abc-p">المكان</label><select id="abc-p">' + H.opts(['البيت', 'الفصل', 'اللعب', 'مكان تاني'], 'البيت') + '</select></div><div class="fld"><label for="abc-a">قبل (A)</label><select id="abc-a">' + H.opts(ABC_A, '') + '</select></div><div class="fld"><label for="abc-b">السلوك (B)</label><input type="text" id="abc-b" maxlength="80"></div><div class="fld"><label for="abc-c">بعد (C)</label><select id="abc-c">' + H.opts(ABC_C, '') + '</select></div><button class="btn" type="submit">سجّل</button></form>' +
+      hh += '<section class="mcases-tool"><h3>سجل ABC <span class="num">' + c.abc.length + '</span></h3><form class="mcases-abc" id="mcases-abc"><div class="fld"><label for="abc-d">التاريخ</label><input type="date" id="abc-d" value="' + H.today() + '"></div><div class="fld"><label for="abc-p">المكان</label><select id="abc-p">' + H.opts(PLACES, 'البيت') + '</select></div><div class="fld"><label for="abc-a">قبل (A)</label><select id="abc-a">' + H.opts(ABC_A, '') + '</select></div><div class="fld"><label for="abc-b">السلوك (B)</label><input type="text" id="abc-b" maxlength="80"></div><div class="fld"><label for="abc-c">بعد (C)</label><select id="abc-c">' + H.opts(ABC_C, '') + '</select></div><button class="btn" type="submit">سجّل</button></form>' +
         (c.abc.length ? '<div class="mcases-pcols"><div><h4>اللي قبله</h4>' + bars(ca, c.abc.length) + '</div><div><h4>اللي بعده</h4>' + bars(cc, c.abc.length) + '</div></div><p class="small muted">دي أعداد من اللي سجّلته، مش نسب احتمال. النمط بيبان بعد 10 تسجيلات أو أكتر.</p><div class="tablewrap"><table class="mcases-log"><thead><tr><th>التاريخ</th><th>المكان</th><th>قبل</th><th>السلوك</th><th>بعد</th><th></th></tr></thead><tbody>' + c.abc.map(function (e, i) { return '<tr><td>' + fmtD(e.d) + '</td><td>' + esc(e.p) + '</td><td>' + esc(e.a) + '</td><td>' + esc(e.b) + '</td><td>' + esc(e.c) + '</td><td><button class="btn icon" type="button" data-act="abc-del" data-i="' + i + '" aria-label="امسح التسجيل">' + H.ic('trash') + '</button></td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</section>';
     }
     if (p.id === 'ab') {
@@ -642,7 +669,8 @@
   }
 
   /* ---------- router ---------- */
-  var API = { H: H, K: null, D: D, getCase: getCase, fmtD: fmtD, addDays: addDays, byId: byId, label: label, r2: r2, paint: paint, refocus: refocus, caseHead: caseHead, crumb: crumb, disclaimer: disclaimer, sc: sc, phaseChart: phaseChart, tally: tally, feeds: feeds, grid: grid, domains: domains, abSeries: abSeries, extract: extract, norm: norm, scan: scan, newCase: newCase, accCode: accCode, accParse: accParse, accPayload: accPayload, firstName: firstName, download: download, assistText: assistText, web: web };
+  var API = { H: H, K: null, D: D, getCase: getCase, fmtD: fmtD, addDays: addDays, byId: byId, label: label, r2: r2, paint: paint, refocus: refocus, caseHead: caseHead, crumb: crumb, disclaimer: disclaimer, sc: sc, phaseChart: phaseChart, tally: tally, feeds: feeds, grid: grid, domains: domains, abSeries: abSeries, extract: extract, norm: norm, scan: scan, newCase: newCase, accCode: accCode, accParse: accParse, accPayload: accPayload, firstName: firstName, download: download, assistText: assistText, web: web,
+    risks: risks, fiveDraft: fiveDraft, P5: P5, ABC_A: ABC_A, ABC_C: ABC_C, PLACES: PLACES, INF: INF, need: need, chipList: chipList, safePanel: safePanel };
   window.HubCases = API;
   function route(a, b) {
     var S = H.state(), parts = String(b || '').split('.');
@@ -651,6 +679,9 @@
     else if (a === 'c') vCase(parts[0], parts[1], parts[2]);
     else if (a === 'print') vPrint(parts[0], parts[1], parts[2]);
     else if (a === 'train') vTrain(b);
+    else if (a === 'lib') lazy(LIB, function () { window.HubCasesLib(API).view(parts); });
+    else if (a === 'talk') lazy(LIB, function () { window.HubCasesTalk(API).view(parts); });
+    else if (a === 'care') lazy(CARE, function () { window.HubCasesCare(API).view(); });
     else if ((a === 'research' || a === 'study') && window.HubCasesResearch) window.HubCasesResearch(API).view(a, parts);
     else vHome();
   }
