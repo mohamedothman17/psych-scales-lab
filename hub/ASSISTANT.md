@@ -16,35 +16,25 @@ A chat page at `#assistant` and a panel other pages can open. It has two layers:
 | `data/assistant-kb.js` | Knowledge base and crisis text |
 | `data/assistant-prompt.js` | Model instructions and the second-pass check instructions (copy of the server's) |
 | `data/assistant-config.js` | One line: the server address for all visitors (empty = offline only) |
+| `data/assistant-check.js` | Cross-check rules: known wrong claims and agreement words per knowledge-base entry |
 | `../worker/` | Cloudflare Worker, its tests and an Arabic deployment guide |
 
-## Provider order and why
+## Provider order, privacy and accuracy (server 2.0.0)
 
-Default order on the server is **Gemini (if a key is set) → Workers AI → nothing else**; Claude is used only when the
-owner writes `claude` into `PROVIDER_ORDER`. Reasoning: Workers AI is the zero-setup floor, since it needs only the
-Cloudflare account the owner is creating anyway, has no key to leak and has a free daily allocation (10,000 Neurons a
-day per Cloudflare's pricing page), but that allocation is small and the Arabic of open models is uneven. A Gemini key
-is also free to obtain and its Arabic and tool calling are generally stronger, so when the owner adds one it goes
-first, with Workers AI as the fallback when Gemini's free limits (which have been cut repeatedly and are now shown
-only in AI Studio) run out. Claude is the strongest option but is paid per token, so it never runs by default or as a
-silent fallback: a zero-budget owner must opt in. On-device models were rejected as a default: Chrome's built-in
-Prompt API is desktop-only with heavy hardware requirements and its documented languages do not include Arabic, and
-WebLLM/transformers.js need WebGPU, a flagship phone GPU and a download of hundreds of megabytes; both could be a
-later desktop opt-in but would also need CSP changes.
-
-What was verified by web search on 2026-11-27 and what was not:
-
-- Verified (search results quoting vendor pages): Workers AI free allocation of 10,000 Neurons/day, resetting 00:00 UTC,
-  with requests failing past it on the free plan; a July 2026 change moved some models to the paid plan; the Workers AI
-  catalogue marks models that support function calling; Chrome's Prompt API is available on desktop Chrome only (not
-  Android), needs about 22 GB free disk and more than 4 GB VRAM or 16 GB RAM, and lists English, Spanish, Japanese,
-  German and French; Anthropic's API accepts browser calls only with the `anthropic-dangerous-direct-browser-access`
-  header.
-- Not verified (vendor documentation hosts were unreachable from the build sandbox): which Workers AI models are still
-  on the free plan and support tools, and their Arabic quality; the exact current Gemini model id and free limits
-  (reports range from 20 to 1,500 requests/day); whether Gemini's free tier uses prompts for product improvement;
-  Workers and KV free-plan request limits; that Gemini's API accepts direct browser calls.
-- Claude model ids, prices and request rules were taken from Anthropic's current API reference, not from memory.
+- The server tries `PROVIDER_ORDER` (default `gemini,workers-ai`) and, inside each provider, an ordered model list
+  (`WORKERS_AI_MODELS` default Gemma 4 26B, Qwen 3.8 27B, Llama 3.3 70B; `OPENROUTER_MODELS`). Each attempt has a
+  first-content, silence and total timer; a provider that fails hands over to the next (a half answer is withdrawn
+  with a `reset` event). The page stops by itself after 15 s without any byte (the server sends keep-alives) and
+  answers offline with a clear message. The order is provisional until each model is measured with `/v1/eval`.
+- Requests with case, child, student or project data go only to `PRIVATE_PROVIDERS` (default Workers AI, Claude).
+  Gemini's free tier and OpenRouter's `:free` endpoints may keep or use prompts, so they only see general questions.
+  Details and sources: `worker/README.md` and the provider research notes kept outside the repository.
+- Accuracy: for factual and statistical questions the page sends the matching knowledge-base entry (`ground`) with
+  the question, then cross-checks the answer with `data/assistant-check.js`: a known wrong claim is replaced by the
+  knowledge-base answer with the reason; agreement shows «مستند إلى قاعدة المعرفة»; neither shows «مش متأكد» with the
+  knowledge-base answer one tap away. The optional second review goes to a different provider and sees the same
+  entry. Computed numbers that did not come from a tool are flagged.
+- The golden evaluation set (179 items with verified answers and sources) is `worker/eval/golden.json`.
 
 ## Tools
 
