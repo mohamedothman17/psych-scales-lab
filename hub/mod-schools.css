@@ -453,3 +453,11 @@ body.msch-big .msch-h1{font-size:clamp(2rem,1.4rem + 2vw,3rem)}
 /* the period picker: equal cells on one line, even at 360 px */
 .msch-pick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:520px}
 .msch-pick button{min-width:0;padding:0 4px}
+/* the hub gives every table a 720 px minimum; in the school room tables size to their content and scroll when wide */
+.msch table{min-width:0}
+.msch .msch-plan{min-width:720px}
+.msch .msch-grid{min-width:640px}
+.msch .msch-grid.master{min-width:max-content}
+.msch .msch-where{min-width:560px}
+.msch .msch-heat{min-width:320px}
+@media (max-width:860px){.msch .msch-grid{min-width:600px}}
