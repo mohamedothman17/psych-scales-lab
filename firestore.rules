@@ -88,14 +88,15 @@ service cloud.firestore {
     }
 
     // ---- admins: the site owner (email set at deploy time, never committed) or anyone holding an invite ----
-    function ownerEmail() { return '__OWNER_EMAIL__'; }
+    // the platform owner's sign-in emails (replace both placeholders when pasting; repeat the first if there is only one)
+    function ownerEmails() { return ['__OWNER_EMAIL__', '__OWNER_EMAIL_2__']; }
     function inviteDoc() { return /databases/$(database)/documents/invites/$(request.auth.token.email); }
     match /admins/{uid} {
       allow read: if isUser(uid) || isAdmin() || hubAdmin(['owner']);
       // labs admin (role 'admin'): the owner, or a lab invite (an invite without hubRole)
       allow create: if isUser(uid) && verified()
         && request.resource.data.keys().hasOnly(['role', 'email', 'name', 'added'])
-        && (request.auth.token.email == ownerEmail() || (exists(inviteDoc()) && !('hubRole' in get(inviteDoc()).data)))
+        && (request.auth.token.email in ownerEmails() || (exists(inviteDoc()) && !('hubRole' in get(inviteDoc()).data)))
         && request.resource.data.email == request.auth.token.email
         && isStr(request.resource.data.name, 60) && request.resource.data.role == 'admin'
         && request.resource.data.added == request.time;
@@ -188,7 +189,7 @@ service cloud.firestore {
     // researcher / specialist / student / teacher. Admin roles: owner (the email above), supervisor, support, content.
     function hubUserDoc(uid) { return /databases/$(database)/documents/hubUsers/$(uid); }
     function hubRolesOf(uid) { return exists(hubUserDoc(uid)) ? get(hubUserDoc(uid)).data.roles : []; }
-    function isOwner() { return verified() && request.auth.token.email == ownerEmail(); }
+    function isOwner() { return verified() && request.auth.token.email in ownerEmails(); }
     function hubAdminRole() { return isOwner() ? 'owner' : (exists(adminDoc()) ? get(adminDoc()).data.get('hubRole', '') : ''); }
     function hubAdmin(roles) { return verified() && hubAdminRole() in roles; }
     function isParentAcct() { return signedIn() && hubRolesOf(request.auth.uid) == ['parent']; }
